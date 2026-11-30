@@ -322,8 +322,8 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
     for b_keys in buckets.values():
         b_keys.sort(key=sort_key)
 
-    real_cap = max(1, int(round(max_per_class * 0.55)))
-    single_cap = max(1, int(round(max_per_class * 0.80)))
+    real_cap = max(1, int(round(max_per_class * 0.52)))
+    single_cap = max(1, int(round(max_per_class * 0.76)))
     kept_counts: Counter = Counter()
     kept_groups: set[str] = set()
 

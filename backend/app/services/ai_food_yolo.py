@@ -367,7 +367,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
         "default_serving_g": 360.0,
         "kcal_spread_ratio": 0.22,
     },
-    # 8 nhom Nuoc uong nhan hieu & bao bi cho v1.5 (50..57)
+    # 8 nhom Nuoc uong nhan hieu & bao bi cho v1.5 (50..57) - hieu chuan dung the tich & kcal bao bi VN (v1.9)
     {
         "class_code": "DRINK_COLA",
         "name_vi": "Nước ngọt Cola (Coca-Cola / Pepsi)",
@@ -375,68 +375,68 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
         "protein_per_100g": 0.0,
         "carbs_per_100g": 10.6,
         "fat_per_100g": 0.0,
-        "default_serving_g": 330.0,
-        "kcal_spread_ratio": 0.20,
+        "default_serving_g": 320.0,
+        "kcal_spread_ratio": 0.18,
     },
     {
         "class_code": "DRINK_CITRUS_SODA",
-        "name_vi": "Nước ngọt có gas (7Up / Sprite / Mirinda / Fanta)",
+        "name_vi": "Nước ngọt có gas (7Up / Sprite / Mirinda)",
         "kcal_per_100g": 41.0,
         "protein_per_100g": 0.0,
         "carbs_per_100g": 10.2,
         "fat_per_100g": 0.0,
-        "default_serving_g": 330.0,
-        "kcal_spread_ratio": 0.22,
+        "default_serving_g": 320.0,
+        "kcal_spread_ratio": 0.18,
     },
     {
         "class_code": "DRINK_ENERGY",
-        "name_vi": "Nước tăng lực (Sting / Warrior / Red Bull / 247)",
-        "kcal_per_100g": 62.0,
+        "name_vi": "Nước tăng lực (Sting / Warrior / Red Bull)",
+        "kcal_per_100g": 73.0,
         "protein_per_100g": 0.0,
-        "carbs_per_100g": 15.5,
+        "carbs_per_100g": 18.2,
         "fat_per_100g": 0.0,
         "default_serving_g": 330.0,
-        "kcal_spread_ratio": 0.22,
+        "kcal_spread_ratio": 0.14,
     },
     {
         "class_code": "DRINK_SPORTS_ISOTONIC",
-        "name_vi": "Nước điện giải / Thể thao (Revive / Pocari)",
+        "name_vi": "Nước điện giải (Revive / Pocari / Aquarius)",
         "kcal_per_100g": 26.0,
         "protein_per_100g": 0.0,
         "carbs_per_100g": 6.5,
         "fat_per_100g": 0.0,
         "default_serving_g": 500.0,
-        "kcal_spread_ratio": 0.22,
+        "kcal_spread_ratio": 0.20,
     },
     {
         "class_code": "DRINK_BOTTLED_TEA",
-        "name_vi": "Trà đóng chai (C2 / Không Độ / Tea+ / Boncha)",
-        "kcal_per_100g": 28.0,
+        "name_vi": "Trà đóng chai (Tea+ / C2 / Không Độ)",
+        "kcal_per_100g": 20.5,
         "protein_per_100g": 0.0,
-        "carbs_per_100g": 7.0,
+        "carbs_per_100g": 5.1,
         "fat_per_100g": 0.0,
-        "default_serving_g": 455.0,
-        "kcal_spread_ratio": 0.32,
+        "default_serving_g": 450.0,
+        "kcal_spread_ratio": 0.28,
     },
     {
         "class_code": "DRINK_BOTTLED_COFFEE",
-        "name_vi": "Cà phê đóng lon / chai (Highlands / Kirin / Nescafé / Birdy)",
-        "kcal_per_100g": 58.0,
-        "protein_per_100g": 1.6,
-        "carbs_per_100g": 9.5,
-        "fat_per_100g": 1.5,
-        "default_serving_g": 280.0,
-        "kcal_spread_ratio": 0.25,
+        "name_vi": "Cà phê lon / chai (Highlands / Kirin / Nescafé)",
+        "kcal_per_100g": 60.0,
+        "protein_per_100g": 1.8,
+        "carbs_per_100g": 9.8,
+        "fat_per_100g": 1.6,
+        "default_serving_g": 235.0,
+        "kcal_spread_ratio": 0.20,
     },
     {
         "class_code": "DRINK_MILK_CARTON",
-        "name_vi": "Sữa hộp / Sữa lúa mạch (Vinamilk / TH / Milo)",
-        "kcal_per_100g": 72.0,
-        "protein_per_100g": 3.1,
-        "carbs_per_100g": 9.5,
-        "fat_per_100g": 2.5,
-        "default_serving_g": 220.0,
-        "kcal_spread_ratio": 0.22,
+        "name_vi": "Sữa hộp / Lúa mạch (Vinamilk / TH / Milo)",
+        "kcal_per_100g": 70.0,
+        "protein_per_100g": 3.0,
+        "carbs_per_100g": 9.2,
+        "fat_per_100g": 2.4,
+        "default_serving_g": 180.0,
+        "kcal_spread_ratio": 0.20,
     },
     {
         "class_code": "DRINK_MINERAL_WATER",
@@ -461,13 +461,13 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_YOGURT_PROBIOTIC",
-        "name_vi": "Sữa chua uống / Sữa trái cây (Yakult / Probi / Nutriboost)",
-        "kcal_per_100g": 68.0,
+        "name_vi": "Sữa chua uống / Trái cây (Yakult / Nutriboost)",
+        "kcal_per_100g": 65.0,
         "protein_per_100g": 1.3,
-        "carbs_per_100g": 15.0,
-        "fat_per_100g": 0.1,
-        "default_serving_g": 130.0,
-        "kcal_spread_ratio": 0.30,
+        "carbs_per_100g": 14.5,
+        "fat_per_100g": 0.2,
+        "default_serving_g": 170.0,
+        "kcal_spread_ratio": 0.25,
     },
     {
         "class_code": "DRINK_BEER",
@@ -722,13 +722,13 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_KOMBUCHA_HERBAL",
-        "name_vi": "Trà thảo mộc / Bí đao / Kombucha (Dr. Thanh / Wonderfarm)",
-        "kcal_per_100g": 22.0,
+        "name_vi": "Trà bí đao / Thảo mộc (Wonderfarm / Dr. Thanh)",
+        "kcal_per_100g": 23.0,
         "protein_per_100g": 0.0,
-        "carbs_per_100g": 5.2,
+        "carbs_per_100g": 5.7,
         "fat_per_100g": 0.0,
         "default_serving_g": 330.0,
-        "kcal_spread_ratio": 0.25,
+        "kcal_spread_ratio": 0.24,
     },
     {
         "class_code": "DRINK_WINE_CIDER",
@@ -859,7 +859,7 @@ def compute_calorie_range(
     calories: float,
     spread_ratio: float = 0.12,
     min_span: int = 50,
-    max_span: int = 90,
+    max_span: int = 60,
     step_override: int | None = None,
 ) -> tuple[int, int, str]:
     """Quy doi muc calo diem sang khoang uoc chung (`~min - max kcal`) hep trong 50-100 kcal."""
@@ -918,7 +918,7 @@ def build_items(
 
     n_cal_items = max(1, sum(1 for _, _, entry, _ in valid if float(entry["kcal_per_100g"]) > 0.0))
     if n_cal_items == 1:
-        item_min_span, item_max_span, item_step = 50, 90, None
+        item_min_span, item_max_span, item_step = 50, 60, None
     else:
         item_min_span = max(15, 55 // n_cal_items)
         item_max_span = max(20, 80 // n_cal_items)
@@ -927,10 +927,9 @@ def build_items(
     items: list[dict[str, Any]] = []
     for det, code, entry, box in valid:
         area = bbox_area_ratio(box)
-        if code.startswith("DRINK_"):
-            # Do uong dong chai/lon co the tich co dinh hon mon dia; tranh phong dai 2.5x khi chup can canh
-            scale = max(0.75, min(1.25, area / max(REF_AREA_RATIO, 1e-6)))
-            grams = round(float(entry["default_serving_g"]) * scale, 1)
+        if code.startswith("DRINK_") or code == "BOTTLED_DRINK":
+            # Do uong dong chai/lon dung dung the tich quy chuan tren bao bi VN (khong phong dai theo cu ly chup)
+            grams = round(float(entry["default_serving_g"]), 1)
         else:
             grams = estimate_portion_grams(float(entry["default_serving_g"]), area)
         macros = compute_item_nutrition(entry, grams)
@@ -1345,10 +1344,13 @@ class FoodYoloService:
     # ----- duong dan, phien ban & trang thai ----- #
     def _manifest_candidate_files(self) -> list[str]:
         candidates: list[str] = []
+        remote_name = self._remote_download_spec()[2]
         for key in ("active_file", "fallback_file"):
             val = str(self._manifest.get(key) or "").strip()
             if val and val not in candidates:
                 candidates.append(val)
+        if remote_name and remote_name not in candidates:
+            candidates.append(remote_name)
         for name in DEFAULT_WEIGHT_FILES:
             if name not in candidates:
                 candidates.append(name)
@@ -1477,7 +1479,7 @@ class FoodYoloService:
         try:
             opts = ort.SessionOptions()
             opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-            default_threads = min(4, max(1, os.cpu_count() or 4))
+            default_threads = min(6, max(2, (os.cpu_count() or 8) // 2))
             threads = _env_int("VIGOR_FOOD_ORT_THREADS", default_threads)
             if threads and threads > 0:
                 opts.intra_op_num_threads = threads
@@ -1559,27 +1561,97 @@ class FoodYoloService:
             detections.append(Detection(class_code, float(box.conf[0]), (x1, y1, x2, y2)))
         return detections
 
+    @staticmethod
+    def _is_crimson_energy_pet(image, box_norm: tuple[float, float, float, float]) -> bool:
+        """Phan biet chai nhua do Sting Do / Warrior Dau voi nuoc khoang hoac sua chua."""
+        if np is None:
+            return False
+        arr = np.asarray(image)
+        if arr.ndim != 3 or arr.shape[2] < 3:
+            return False
+        h, w = arr.shape[:2]
+        x1, y1, x2, y2 = box_norm
+        bx1, by1 = max(0, int(x1 * w)), max(0, int(y1 * h))
+        bx2, by2 = min(w, int(x2 * w)), min(h, int(y2 * h))
+        bw, bh = bx2 - bx1, by2 - by1
+        if bw < 20 or bh < 40 or (bh / max(1, bw)) < 1.75:
+            return False
+        inner = arr[by1:by2, bx1 + int(bw * 0.20) : bx2 - int(bw * 0.20)].astype(np.float32)
+        ih = inner.shape[0]
+        if ih < 20 or inner.shape[1] < 8:
+            return False
+        mid = inner[int(ih * 0.40) : int(ih * 0.72)]
+        bot = inner[int(ih * 0.72) : int(ih * 0.95)]
+        mid_red = float(((mid[:, :, 0] - mid[:, :, 1] > 45) & (mid[:, :, 0] - mid[:, :, 2] > 45) & (mid[:, :, 0] > 105)).mean())
+        bot_red = float(((bot[:, :, 0] - bot[:, :, 1] > 35) & (bot[:, :, 0] - bot[:, :, 2] > 35) & (bot[:, :, 0] > 95)).mean())
+        mid_gb = float(0.5 * (mid[:, :, 1].mean() + mid[:, :, 2].mean()))
+        bot_r = float(bot[:, :, 0].mean())
+        return mid_red >= 0.60 and bot_red >= 0.28 and mid_gb < 85.0 and bot_r >= 105.0
+
+    @classmethod
+    def _disambiguate_crimson_energy_pet(cls, image, detections: list[Detection]) -> list[Detection]:
+        """Chuyen chai PET do trong bi nham thanh Isotronic/Yogurt/Water sang DRINK_ENERGY."""
+        disambiguate_from = {"DRINK_SPORTS_ISOTONIC", "DRINK_YOGURT_PROBIOTIC", "DRINK_MINERAL_WATER"}
+        return [
+            Detection("DRINK_ENERGY", d.confidence, d.bbox_norm)
+            if d.class_code in disambiguate_from and cls._is_crimson_energy_pet(image, d.bbox_norm)
+            else d
+            for d in detections
+        ]
+
     def _detect_peripheral_strips(self, image, detections: list[Detection]) -> list[Detection]:
-        """Tim them mon/chai nho o ria anh khi co 1 vat the cao hep chiem tien canh."""
-        if self._onnx_session is None or len(detections) != 1 or min(image.size) < 160:
+        """Tim them chai/lon phu o ria anh khi co 1 chai/ly cao hep chiem tien canh."""
+        if self._onnx_session is None or len(detections) != 1 or min(image.size) < 160 or np is None:
             return detections
         d0 = detections[0]
+        if not (
+            d0.class_code.startswith("DRINK_")
+            or d0.class_code in {"BOTTLED_DRINK", "COFFEE_MILK_TEA", "FRUIT_JUICE_SMOOTHIE", "WHEY_SHAKE"}
+        ):
+            return detections
         x1, y1, x2, y2 = d0.bbox_norm
         bw, bh = x2 - x1, y2 - y1
-        if bh < 0.65 or bw > 0.50:
+        if bh < 0.62 or bw > 0.50:
             return detections
-        strips: list[tuple[float, float, float, float]] = []
-        if (1.0 - x2) >= 0.28:
-            strips.append((max(0.0, x2 - 0.04), 0.10, 1.0, 0.90))
-        if x1 >= 0.28:
-            strips.append((0.0, 0.10, min(1.0, x1 + 0.04), 0.90))
-        if not strips:
+        left_gap = x1
+        right_gap = 1.0 - x2
+        if max(left_gap, right_gap) < 0.28:
             return detections
 
         w, h = image.size
+        sides: list[tuple[str, float, float, Any]] = []
+        if left_gap >= 0.28:
+            l_sub = image.crop((0, int(0.06 * h), int(min(1.0, x1 + 0.04) * w), int(0.94 * h)))
+            l_std = float(np.asarray(l_sub, dtype=np.float32).std())
+            sides.append(("left", left_gap, l_std, l_sub))
+        if right_gap >= 0.28:
+            r_sub = image.crop((int(max(0.0, x2 - 0.04) * w), int(0.06 * h), w, int(0.94 * h)))
+            r_std = float(np.asarray(r_sub, dtype=np.float32).std())
+            sides.append(("right", right_gap, r_std, r_sub))
+
+        valid_sides = [
+            s for s in sides if (s[1] >= 0.44 and s[2] >= 32.0) or (s[1] < 0.44 and s[2] >= 46.0)
+        ]
+        if not valid_sides:
+            return detections
+
+        side_name, gap, _, full_sub = max(valid_sides, key=lambda s: s[1] * s[2])
+        probes: list[tuple[float, float, float, float, Any]] = []
+        if side_name == "left":
+            if gap >= 0.45:
+                probes.append((0.0, 0.30, min(0.45, x1 - 0.02), 0.96, None))
+            probes.append((0.0, 0.06, min(1.0, x1 + 0.04), 0.94, full_sub))
+        else:
+            if gap >= 0.45:
+                probes.append((max(0.55, x2 + 0.02), 0.30, 1.0, 0.96, None))
+            probes.append((max(0.0, x2 - 0.04), 0.06, 1.0, 0.94, full_sub))
+
         out = list(detections)
-        for sx1, sy1, sx2, sy2 in strips:
-            sub = image.crop((int(sx1 * w), int(sy1 * h), int(sx2 * w), int(sy2 * h)))
+        for sx1, sy1, sx2, sy2, cached_sub in probes:
+            sub = cached_sub if cached_sub is not None else image.crop((int(sx1 * w), int(sy1 * h), int(sx2 * w), int(sy2 * h)))
+            if float(np.asarray(sub, dtype=np.float32).std()) < 32.0:
+                continue
+            found = False
             for sd in self._detect_onnx(sub):
                 if sd.confidence < 0.34 or not (0.15 <= bbox_area_ratio(sd.bbox_norm) <= 0.85):
                     continue
@@ -1590,7 +1662,62 @@ class FoodYoloService:
                 gbox = (gx1, gy1, gx2, gy2)
                 if (gx2 - gx1) <= 0.50 and bbox_area_ratio(gbox) < 0.45 and bbox_iou(gbox, d0.bbox_norm) < 0.15:
                     out.append(Detection(sd.class_code, sd.confidence, gbox))
+                    found = True
+            if found:
+                break
         return out
+
+    def _refine_uncertain_items(self, image, detections: list[Detection]) -> list[Detection]:
+        """Zoom-xac minh lai chai/ly phu co do tin cay thap trong khung hinh nhieu vat the."""
+        if self._onnx_session is None or len(detections) < 2 or min(image.size) < 160:
+            return detections
+        w, h = image.size
+        refined: list[Detection] = []
+        for det in detections:
+            area = bbox_area_ratio(det.bbox_norm)
+            is_drink = det.class_code.startswith("DRINK_") or det.class_code in {
+                "BOTTLED_DRINK",
+                "COFFEE_MILK_TEA",
+                "FRUIT_JUICE_SMOOTHIE",
+            }
+            if det.confidence >= 0.45 or area >= 0.28 or not is_drink:
+                refined.append(det)
+                continue
+            x1, y1, x2, y2 = det.bbox_norm
+            mx = (x2 - x1) * 0.22
+            my = (y2 - y1) * 0.22
+            cx1, cy1 = max(0.0, x1 - mx), max(0.0, y1 - my)
+            cx2, cy2 = min(1.0, x2 + mx), min(1.0, y2 + my)
+            pw, ph = int((cx2 - cx1) * w), int((cy2 - cy1) * h)
+            if pw < 64 or ph < 64:
+                refined.append(det)
+                continue
+            sub = image.crop((int(cx1 * w), int(cy1 * h), int(cx2 * w), int(cy2 * h)))
+            candidates = [
+                sd
+                for sd in self._detect_onnx(sub)
+                if 0.18 <= ((sd.bbox_norm[0] + sd.bbox_norm[2]) * 0.5) <= 0.82
+                and 0.18 <= ((sd.bbox_norm[1] + sd.bbox_norm[3]) * 0.5) <= 0.82
+                and bbox_area_ratio(sd.bbox_norm) >= 0.18
+            ]
+            if not candidates:
+                refined.append(det)
+                continue
+            best_sd = max(candidates, key=lambda sd: sd.confidence)
+            if (
+                best_sd.confidence >= max(0.48, det.confidence + 0.10)
+                and not (best_sd.class_code == "DRINK_WINE_CIDER" and det.class_code != "DRINK_WINE_CIDER")
+            ):
+                gx1 = cx1 + best_sd.bbox_norm[0] * (cx2 - cx1)
+                gy1 = cy1 + best_sd.bbox_norm[1] * (cy2 - cy1)
+                gx2 = cx1 + best_sd.bbox_norm[2] * (cx2 - cx1)
+                gy2 = cy1 + best_sd.bbox_norm[3] * (cy2 - cy1)
+                gbox = (gx1, gy1, gx2, gy2)
+                use_box = gbox if bbox_iou(gbox, det.bbox_norm) >= 0.45 else det.bbox_norm
+                refined.append(Detection(best_sd.class_code, best_sd.confidence, use_box))
+            else:
+                refined.append(det)
+        return refined
 
     def detect(self, image) -> list[Detection]:
         self._ensure_loaded()
@@ -1604,7 +1731,11 @@ class FoodYoloService:
         self._ensure_loaded()
         started = time.perf_counter()
         detections = self.detect(image)
+        detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)
         detections = self._detect_peripheral_strips(image, detections)
+        detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)
+        detections = self._refine_uncertain_items(image, detections)
+        detections = self._disambiguate_crimson_energy_pet(image, detections)
         inference_ms = int(round((time.perf_counter() - started) * 1000))
         return build_response_payload(
             detections,

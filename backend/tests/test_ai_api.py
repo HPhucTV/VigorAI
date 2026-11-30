@@ -388,6 +388,32 @@ def test_branded_beverages_and_zero_calorie_mineral_water():
     assert milk_items[0]["protein_g"] > 0 and milk_items[0]["carbs_g"] > 0
 
 
+def test_packaged_drinks_use_fixed_packaging_ml_and_label_calibrated_kcal():
+    seeded = {e["class_code"]: e for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG}
+
+    # Sting / Warrior (330 ml) khong bi phong thanh ~402 ml du chup xa hay chup can canh
+    for box in ((0.10, 0.35, 0.32, 0.80), (0.15, 0.05, 0.85, 0.95)):
+        energy = build_items([Detection("DRINK_ENERGY", 0.91, box)], seeded)[0]
+        assert energy["estimated_grams"] == 330.0
+        assert 210 <= energy["calories_min"] <= 258 <= energy["calories_max"] <= 275
+        assert 50 <= (energy["calories_max"] - energy["calories_min"]) <= 60
+
+    # Tea+ 450 ml (90 kcal, 22.5g C)
+    tea = build_items([Detection("DRINK_BOTTLED_TEA", 0.89, (0.20, 0.10, 0.80, 0.95))], seeded)[0]
+    assert tea["estimated_grams"] == 450.0
+    assert 65 <= tea["calories_min"] <= 90 <= tea["calories_max"] <= 125
+    assert 50 <= (tea["calories_max"] - tea["calories_min"]) <= 60
+
+    # Wonderfarm Bi Dao 310-360 ml (76-77.5 kcal)
+    herbal = build_items([Detection("DRINK_KOMBUCHA_HERBAL", 0.88, (0.25, 0.15, 0.75, 0.85))], seeded)[0]
+    assert herbal["estimated_grams"] == 330.0
+    assert 50 <= herbal["calories_min"] <= 76 <= herbal["calories_max"] <= 110
+
+    # Highlands Ca Phe Sua 235 ml
+    coffee = build_items([Detection("DRINK_BOTTLED_COFFEE", 0.90, (0.25, 0.15, 0.75, 0.85))], seeded)[0]
+    assert coffee["estimated_grams"] == 235.0
+
+
 def test_manifest_json_is_valid_and_matches_core_classes():
     manifest_path = PROJECT_ROOT / "ai_models" / "model_b_manifest.json"
     assert manifest_path.is_file()
@@ -847,7 +873,7 @@ def test_real_onnx_inference_end_to_end(client, monkeypatch):
     test_dir = next(
         (
             REPO_ROOT / "ai_research" / "datasets" / name / "images" / "test"
-            for name in ("model_b_v11", "model_b_v10", "model_b_v9", "model_b_v8", "model_b_v7", "model_b_v6", "model_b_v5", "model_b_v4", "model_b_v3", "model_b_v2")
+            for name in ("model_b_v12", "model_b_v11", "model_b_v10", "model_b_v9", "model_b_v8", "model_b_v7", "model_b_v6", "model_b_v5", "model_b_v4", "model_b_v3", "model_b_v2")
             if (REPO_ROOT / "ai_research" / "datasets" / name / "images" / "test").is_dir()
         ),
         REPO_ROOT / "ai_research" / "datasets" / "model_b_v2" / "images" / "test",

@@ -417,7 +417,7 @@ class _FoodBboxPainter extends CustomPainter {
         maxLines: 1,
         ellipsis: '…',
         textDirection: TextDirection.ltr,
-      )..layout(maxWidth: (size.width - 8).clamp(60.0, size.width));
+      )..layout(maxWidth: (size.width * 0.52).clamp(110.0, size.width - 8));
 
       final boxW = (textPainter.width + 4).clamp(0.0, size.width);
       final boxLeft =

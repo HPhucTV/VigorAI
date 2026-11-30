@@ -1,0 +1,1375 @@
+{
+  "model_file": "food_yolo_v1.onnx",
+  "model_sha256": "6a248199ea5a94f4a435ff497414ba0cc8cc676707a12f80ef638b1ca329c34e",
+  "backend": "onnxruntime",
+  "dataset": "C:\\Users\\ASUS\\Downloads\\VigorAI\\ai_research\\datasets\\model_b_v12\\data.yaml",
+  "split": "test",
+  "num_images": 1997,
+  "metrics_at_operating_conf": {
+    "operating_conf": 0.3,
+    "active_classes": 100,
+    "precision": 0.8712,
+    "recall": 0.9029,
+    "f1_score": 0.8868,
+    "map50": 0.9388,
+    "per_class_ap50": {
+      "ALMONDS": 0.9882,
+      "APPLE": 0.875,
+      "AVOCADO": 0.995,
+      "BANANA": 0.9114,
+      "BANH_BAO": 0.995,
+      "BANH_BEO_BOT_LOC": 0.9432,
+      "BANH_CHUNG_TET": 0.9606,
+      "BANH_CUON": 0.9763,
+      "BANH_GIO": 0.9915,
+      "BANH_MI_THIT": 0.8994,
+      "BANH_PIA_TRUNG_THU": 0.9769,
+      "BANH_TRANG_NUONG": 0.9526,
+      "BANH_XEO": 0.995,
+      "BEEF_PHO": 0.9467,
+      "BEEF_STEAK": 0.9065,
+      "BOILED_CHICKEN_BREAST": 0.9883,
+      "BOILED_EGG": 0.995,
+      "BOTTLED_DRINK": 0.8678,
+      "BO_KHO": 0.9595,
+      "BROCCOLI": 0.8096,
+      "BROWN_RICE": 0.5773,
+      "BUN_BO_HUE": 0.9446,
+      "BUN_CHA": 0.907,
+      "BUN_DAU": 0.9763,
+      "BUN_MAM": 0.9364,
+      "BUN_RIEU": 0.956,
+      "BURGER_PIZZA_FASTFOOD": 0.7322,
+      "CABBAGE_SPINACH": 0.995,
+      "CAKE_MUFFIN_PASTRY": 0.8371,
+      "CANH_CHUA_CA": 0.995,
+      "CARROT_VEG": 0.916,
+      "CA_CHIEN_NUONG": 0.9494,
+      "CA_KHO_TO": 0.995,
+      "CHAO_THIT": 0.8025,
+      "CHERRY_TOMATO": 0.9754,
+      "CHE_TROINUOC": 0.9554,
+      "CHIPS_POPCORN_SNACK": 0.8522,
+      "CHOCOLATE_CANDY": 0.8236,
+      "COFFEE_MILK_TEA": 0.9774,
+      "COM_CHIEN": 0.9444,
+      "COM_GA_XOI_MO": 0.9166,
+      "COM_TAM_SUON": 0.995,
+      "COM_XANH": 0.9857,
+      "COOKIE_BISCUIT": 0.8634,
+      "CORN_BOILED": 0.9666,
+      "CROISSANT_SWEET_BREAD": 0.9296,
+      "CUCUMBER": 0.9912,
+      "DONUT_WAFFLE_PANCAKE": 0.7568,
+      "DRAGON_FRUIT": 0.995,
+      "DRINK_BEER": 0.9834,
+      "DRINK_BOTTLED_COFFEE": 0.9795,
+      "DRINK_BOTTLED_TEA": 0.9941,
+      "DRINK_CITRUS_SODA": 0.9554,
+      "DRINK_COCONUT_WATER": 0.7997,
+      "DRINK_COLA": 0.9743,
+      "DRINK_ENERGY": 0.9641,
+      "DRINK_KOMBUCHA_HERBAL": 0.9819,
+      "DRINK_MILK_CARTON": 0.9332,
+      "DRINK_MINERAL_WATER": 0.995,
+      "DRINK_SOY_NUT_MILK": 0.9882,
+      "DRINK_SPORTS_ISOTONIC": 0.9945,
+      "DRINK_WINE_CIDER": 0.9884,
+      "DRINK_YOGURT_PROBIOTIC": 0.9487,
+      "FRENCH_FRIES": 0.9854,
+      "FRIED_EGG": 0.995,
+      "FRUIT_JUICE_SMOOTHIE": 0.895,
+      "GOI_CUON_NEM": 0.995,
+      "GRAPES": 0.995,
+      "GREEK_YOGURT": 0.9811,
+      "GREEN_SALAD": 0.9004,
+      "GRILLED_CHICKEN_BREAST": 0.8999,
+      "HU_TIEU": 0.9292,
+      "ICE_CREAM_DESSERT": 0.91,
+      "LEAN_PORK": 0.9554,
+      "MANGO": 0.9875,
+      "MI_QUANG_XAO": 0.9674,
+      "NEM_CHUA_NUONG": 0.8797,
+      "OATMEAL": 0.9062,
+      "OC_HAI_SAN": 0.9886,
+      "ORANGE_CITRUS": 0.8863,
+      "PEANUT_BUTTER": 0.969,
+      "PINEAPPLE": 0.9627,
+      "RAU_MUONG_XAO": 0.995,
+      "SALMON_FILLET": 0.995,
+      "SPAGHETTI_PASTA": 0.909,
+      "STEAMED_SHRIMP": 0.9207,
+      "STIR_FRIED_BEEF": 0.9747,
+      "STRAWBERRY_BERRY": 0.9291,
+      "SUP_CUA": 0.9875,
+      "SUSHI_ROLL": 0.9635,
+      "SWEET_POTATO": 0.9314,
+      "THIT_KHO_TRUNG": 0.995,
+      "TOFU": 0.8689,
+      "TRUNG_VIT_LON": 0.9415,
+      "TUNA_CANNED": 0.9639,
+      "WATERMELON": 0.9579,
+      "WHEY_SHAKE": 0.994,
+      "WHITE_RICE": 0.9538,
+      "WHOLE_WHEAT_BREAD": 0.9753,
+      "XOI_MAN": 0.7756
+    },
+    "per_class_details": {
+      "ALMONDS": {
+        "gt_boxes": 32,
+        "tp": 31,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.9394,
+        "recall": 0.9688,
+        "f1": 0.9538,
+        "ap50": 0.9882
+      },
+      "APPLE": {
+        "gt_boxes": 47,
+        "tp": 39,
+        "fp": 8,
+        "fn": 8,
+        "precision": 0.8298,
+        "recall": 0.8298,
+        "f1": 0.8298,
+        "ap50": 0.875
+      },
+      "AVOCADO": {
+        "gt_boxes": 12,
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 0.995
+      },
+      "BANANA": {
+        "gt_boxes": 78,
+        "tp": 70,
+        "fp": 15,
+        "fn": 8,
+        "precision": 0.8235,
+        "recall": 0.8974,
+        "f1": 0.8589,
+        "ap50": 0.9114
+      },
+      "BANH_BAO": {
+        "gt_boxes": 6,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231,
+        "ap50": 0.995
+      },
+      "BANH_BEO_BOT_LOC": {
+        "gt_boxes": 35,
+        "tp": 31,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.9394,
+        "recall": 0.8857,
+        "f1": 0.9118,
+        "ap50": 0.9432
+      },
+      "BANH_CHUNG_TET": {
+        "gt_boxes": 32,
+        "tp": 30,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9091,
+        "recall": 0.9375,
+        "f1": 0.9231,
+        "ap50": 0.9606
+      },
+      "BANH_CUON": {
+        "gt_boxes": 29,
+        "tp": 28,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0.875,
+        "recall": 0.9655,
+        "f1": 0.918,
+        "ap50": 0.9763
+      },
+      "BANH_GIO": {
+        "gt_boxes": 30,
+        "tp": 29,
+        "fp": 3,
+        "fn": 1,
+        "precision": 0.9062,
+        "recall": 0.9667,
+        "f1": 0.9355,
+        "ap50": 0.9915
+      },
+      "BANH_MI_THIT": {
+        "gt_boxes": 19,
+        "tp": 17,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.8095,
+        "recall": 0.8947,
+        "f1": 0.85,
+        "ap50": 0.8994
+      },
+      "BANH_PIA_TRUNG_THU": {
+        "gt_boxes": 30,
+        "tp": 29,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.9355,
+        "recall": 0.9667,
+        "f1": 0.9508,
+        "ap50": 0.9769
+      },
+      "BANH_TRANG_NUONG": {
+        "gt_boxes": 23,
+        "tp": 20,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.9524,
+        "recall": 0.8696,
+        "f1": 0.9091,
+        "ap50": 0.9526
+      },
+      "BANH_XEO": {
+        "gt_boxes": 36,
+        "tp": 36,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.973,
+        "recall": 1.0,
+        "f1": 0.9863,
+        "ap50": 0.995
+      },
+      "BEEF_PHO": {
+        "gt_boxes": 12,
+        "tp": 11,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9167,
+        "f1": 0.9565,
+        "ap50": 0.9467
+      },
+      "BEEF_STEAK": {
+        "gt_boxes": 39,
+        "tp": 33,
+        "fp": 7,
+        "fn": 6,
+        "precision": 0.825,
+        "recall": 0.8462,
+        "f1": 0.8354,
+        "ap50": 0.9065
+      },
+      "BOILED_CHICKEN_BREAST": {
+        "gt_boxes": 16,
+        "tp": 16,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.8889,
+        "recall": 1.0,
+        "f1": 0.9412,
+        "ap50": 0.9883
+      },
+      "BOILED_EGG": {
+        "gt_boxes": 16,
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 0.995
+      },
+      "BOTTLED_DRINK": {
+        "gt_boxes": 41,
+        "tp": 35,
+        "fp": 14,
+        "fn": 6,
+        "precision": 0.7143,
+        "recall": 0.8537,
+        "f1": 0.7778,
+        "ap50": 0.8678
+      },
+      "BO_KHO": {
+        "gt_boxes": 15,
+        "tp": 14,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9333,
+        "f1": 0.9655,
+        "ap50": 0.9595
+      },
+      "BROCCOLI": {
+        "gt_boxes": 64,
+        "tp": 46,
+        "fp": 10,
+        "fn": 18,
+        "precision": 0.8214,
+        "recall": 0.7188,
+        "f1": 0.7667,
+        "ap50": 0.8096
+      },
+      "BROWN_RICE": {
+        "gt_boxes": 4,
+        "tp": 3,
+        "fp": 3,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.75,
+        "f1": 0.6,
+        "ap50": 0.5773
+      },
+      "BUN_BO_HUE": {
+        "gt_boxes": 19,
+        "tp": 19,
+        "fp": 4,
+        "fn": 0,
+        "precision": 0.8261,
+        "recall": 1.0,
+        "f1": 0.9048,
+        "ap50": 0.9446
+      },
+      "BUN_CHA": {
+        "gt_boxes": 30,
+        "tp": 26,
+        "fp": 6,
+        "fn": 4,
+        "precision": 0.8125,
+        "recall": 0.8667,
+        "f1": 0.8387,
+        "ap50": 0.907
+      },
+      "BUN_DAU": {
+        "gt_boxes": 14,
+        "tp": 14,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.875,
+        "recall": 1.0,
+        "f1": 0.9333,
+        "ap50": 0.9763
+      },
+      "BUN_MAM": {
+        "gt_boxes": 31,
+        "tp": 27,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.9643,
+        "recall": 0.871,
+        "f1": 0.9153,
+        "ap50": 0.9364
+      },
+      "BUN_RIEU": {
+        "gt_boxes": 18,
+        "tp": 17,
+        "fp": 3,
+        "fn": 1,
+        "precision": 0.85,
+        "recall": 0.9444,
+        "f1": 0.8947,
+        "ap50": 0.956
+      },
+      "BURGER_PIZZA_FASTFOOD": {
+        "gt_boxes": 47,
+        "tp": 29,
+        "fp": 7,
+        "fn": 18,
+        "precision": 0.8056,
+        "recall": 0.617,
+        "f1": 0.6988,
+        "ap50": 0.7322
+      },
+      "CABBAGE_SPINACH": {
+        "gt_boxes": 22,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 0.995
+      },
+      "CAKE_MUFFIN_PASTRY": {
+        "gt_boxes": 37,
+        "tp": 28,
+        "fp": 5,
+        "fn": 9,
+        "precision": 0.8485,
+        "recall": 0.7568,
+        "f1": 0.8,
+        "ap50": 0.8371
+      },
+      "CANH_CHUA_CA": {
+        "gt_boxes": 18,
+        "tp": 18,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9474,
+        "recall": 1.0,
+        "f1": 0.973,
+        "ap50": 0.995
+      },
+      "CARROT_VEG": {
+        "gt_boxes": 15,
+        "tp": 13,
+        "fp": 5,
+        "fn": 2,
+        "precision": 0.7222,
+        "recall": 0.8667,
+        "f1": 0.7879,
+        "ap50": 0.916
+      },
+      "CA_CHIEN_NUONG": {
+        "gt_boxes": 22,
+        "tp": 21,
+        "fp": 5,
+        "fn": 1,
+        "precision": 0.8077,
+        "recall": 0.9545,
+        "f1": 0.875,
+        "ap50": 0.9494
+      },
+      "CA_KHO_TO": {
+        "gt_boxes": 18,
+        "tp": 18,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 0.995
+      },
+      "CHAO_THIT": {
+        "gt_boxes": 31,
+        "tp": 24,
+        "fp": 4,
+        "fn": 7,
+        "precision": 0.8571,
+        "recall": 0.7742,
+        "f1": 0.8136,
+        "ap50": 0.8025
+      },
+      "CHERRY_TOMATO": {
+        "gt_boxes": 17,
+        "tp": 16,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.8889,
+        "recall": 0.9412,
+        "f1": 0.9143,
+        "ap50": 0.9754
+      },
+      "CHE_TROINUOC": {
+        "gt_boxes": 30,
+        "tp": 29,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9667,
+        "recall": 0.9667,
+        "f1": 0.9667,
+        "ap50": 0.9554
+      },
+      "CHIPS_POPCORN_SNACK": {
+        "gt_boxes": 62,
+        "tp": 45,
+        "fp": 3,
+        "fn": 17,
+        "precision": 0.9375,
+        "recall": 0.7258,
+        "f1": 0.8182,
+        "ap50": 0.8522
+      },
+      "CHOCOLATE_CANDY": {
+        "gt_boxes": 46,
+        "tp": 35,
+        "fp": 9,
+        "fn": 11,
+        "precision": 0.7955,
+        "recall": 0.7609,
+        "f1": 0.7778,
+        "ap50": 0.8236
+      },
+      "COFFEE_MILK_TEA": {
+        "gt_boxes": 37,
+        "tp": 36,
+        "fp": 11,
+        "fn": 1,
+        "precision": 0.766,
+        "recall": 0.973,
+        "f1": 0.8571,
+        "ap50": 0.9774
+      },
+      "COM_CHIEN": {
+        "gt_boxes": 9,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8889,
+        "f1": 0.9412,
+        "ap50": 0.9444
+      },
+      "COM_GA_XOI_MO": {
+        "gt_boxes": 12,
+        "tp": 10,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.9091,
+        "recall": 0.8333,
+        "f1": 0.8696,
+        "ap50": 0.9166
+      },
+      "COM_TAM_SUON": {
+        "gt_boxes": 11,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 0.995
+      },
+      "COM_XANH": {
+        "gt_boxes": 13,
+        "tp": 13,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.8667,
+        "recall": 1.0,
+        "f1": 0.9286,
+        "ap50": 0.9857
+      },
+      "COOKIE_BISCUIT": {
+        "gt_boxes": 56,
+        "tp": 46,
+        "fp": 12,
+        "fn": 10,
+        "precision": 0.7931,
+        "recall": 0.8214,
+        "f1": 0.807,
+        "ap50": 0.8634
+      },
+      "CORN_BOILED": {
+        "gt_boxes": 21,
+        "tp": 19,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.95,
+        "recall": 0.9048,
+        "f1": 0.9268,
+        "ap50": 0.9666
+      },
+      "CROISSANT_SWEET_BREAD": {
+        "gt_boxes": 60,
+        "tp": 53,
+        "fp": 6,
+        "fn": 7,
+        "precision": 0.8983,
+        "recall": 0.8833,
+        "f1": 0.8908,
+        "ap50": 0.9296
+      },
+      "CUCUMBER": {
+        "gt_boxes": 15,
+        "tp": 15,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "ap50": 0.9912
+      },
+      "DONUT_WAFFLE_PANCAKE": {
+        "gt_boxes": 66,
+        "tp": 50,
+        "fp": 19,
+        "fn": 16,
+        "precision": 0.7246,
+        "recall": 0.7576,
+        "f1": 0.7407,
+        "ap50": 0.7568
+      },
+      "DRAGON_FRUIT": {
+        "gt_boxes": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 0.995
+      },
+      "DRINK_BEER": {
+        "gt_boxes": 36,
+        "tp": 35,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9722,
+        "recall": 0.9722,
+        "f1": 0.9722,
+        "ap50": 0.9834
+      },
+      "DRINK_BOTTLED_COFFEE": {
+        "gt_boxes": 33,
+        "tp": 31,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.9688,
+        "recall": 0.9394,
+        "f1": 0.9538,
+        "ap50": 0.9795
+      },
+      "DRINK_BOTTLED_TEA": {
+        "gt_boxes": 42,
+        "tp": 42,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.9333,
+        "recall": 1.0,
+        "f1": 0.9655,
+        "ap50": 0.9941
+      },
+      "DRINK_CITRUS_SODA": {
+        "gt_boxes": 84,
+        "tp": 84,
+        "fp": 27,
+        "fn": 0,
+        "precision": 0.7568,
+        "recall": 1.0,
+        "f1": 0.8615,
+        "ap50": 0.9554
+      },
+      "DRINK_COCONUT_WATER": {
+        "gt_boxes": 9,
+        "tp": 7,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.7778,
+        "recall": 0.7778,
+        "f1": 0.7778,
+        "ap50": 0.7997
+      },
+      "DRINK_COLA": {
+        "gt_boxes": 52,
+        "tp": 50,
+        "fp": 7,
+        "fn": 2,
+        "precision": 0.8772,
+        "recall": 0.9615,
+        "f1": 0.9174,
+        "ap50": 0.9743
+      },
+      "DRINK_ENERGY": {
+        "gt_boxes": 36,
+        "tp": 34,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.9189,
+        "recall": 0.9444,
+        "f1": 0.9315,
+        "ap50": 0.9641
+      },
+      "DRINK_KOMBUCHA_HERBAL": {
+        "gt_boxes": 38,
+        "tp": 36,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.9474,
+        "recall": 0.9474,
+        "f1": 0.9474,
+        "ap50": 0.9819
+      },
+      "DRINK_MILK_CARTON": {
+        "gt_boxes": 39,
+        "tp": 35,
+        "fp": 3,
+        "fn": 4,
+        "precision": 0.9211,
+        "recall": 0.8974,
+        "f1": 0.9091,
+        "ap50": 0.9332
+      },
+      "DRINK_MINERAL_WATER": {
+        "gt_boxes": 41,
+        "tp": 41,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9762,
+        "recall": 1.0,
+        "f1": 0.988,
+        "ap50": 0.995
+      },
+      "DRINK_SOY_NUT_MILK": {
+        "gt_boxes": 39,
+        "tp": 38,
+        "fp": 5,
+        "fn": 1,
+        "precision": 0.8837,
+        "recall": 0.9744,
+        "f1": 0.9268,
+        "ap50": 0.9882
+      },
+      "DRINK_SPORTS_ISOTONIC": {
+        "gt_boxes": 40,
+        "tp": 39,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.975,
+        "f1": 0.9873,
+        "ap50": 0.9945
+      },
+      "DRINK_WINE_CIDER": {
+        "gt_boxes": 38,
+        "tp": 37,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.9487,
+        "recall": 0.9737,
+        "f1": 0.961,
+        "ap50": 0.9884
+      },
+      "DRINK_YOGURT_PROBIOTIC": {
+        "gt_boxes": 35,
+        "tp": 33,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.9429,
+        "recall": 0.9429,
+        "f1": 0.9429,
+        "ap50": 0.9487
+      },
+      "FRENCH_FRIES": {
+        "gt_boxes": 36,
+        "tp": 35,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0.8974,
+        "recall": 0.9722,
+        "f1": 0.9333,
+        "ap50": 0.9854
+      },
+      "FRIED_EGG": {
+        "gt_boxes": 9,
+        "tp": 9,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9,
+        "recall": 1.0,
+        "f1": 0.9474,
+        "ap50": 0.995
+      },
+      "FRUIT_JUICE_SMOOTHIE": {
+        "gt_boxes": 43,
+        "tp": 36,
+        "fp": 6,
+        "fn": 7,
+        "precision": 0.8571,
+        "recall": 0.8372,
+        "f1": 0.8471,
+        "ap50": 0.895
+      },
+      "GOI_CUON_NEM": {
+        "gt_boxes": 16,
+        "tp": 16,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9412,
+        "recall": 1.0,
+        "f1": 0.9697,
+        "ap50": 0.995
+      },
+      "GRAPES": {
+        "gt_boxes": 14,
+        "tp": 14,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9333,
+        "recall": 1.0,
+        "f1": 0.9655,
+        "ap50": 0.995
+      },
+      "GREEK_YOGURT": {
+        "gt_boxes": 20,
+        "tp": 20,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.8696,
+        "recall": 1.0,
+        "f1": 0.9302,
+        "ap50": 0.9811
+      },
+      "GREEN_SALAD": {
+        "gt_boxes": 37,
+        "tp": 34,
+        "fp": 13,
+        "fn": 3,
+        "precision": 0.7234,
+        "recall": 0.9189,
+        "f1": 0.8095,
+        "ap50": 0.9004
+      },
+      "GRILLED_CHICKEN_BREAST": {
+        "gt_boxes": 59,
+        "tp": 49,
+        "fp": 6,
+        "fn": 10,
+        "precision": 0.8909,
+        "recall": 0.8305,
+        "f1": 0.8596,
+        "ap50": 0.8999
+      },
+      "HU_TIEU": {
+        "gt_boxes": 36,
+        "tp": 33,
+        "fp": 8,
+        "fn": 3,
+        "precision": 0.8049,
+        "recall": 0.9167,
+        "f1": 0.8571,
+        "ap50": 0.9292
+      },
+      "ICE_CREAM_DESSERT": {
+        "gt_boxes": 38,
+        "tp": 33,
+        "fp": 7,
+        "fn": 5,
+        "precision": 0.825,
+        "recall": 0.8684,
+        "f1": 0.8462,
+        "ap50": 0.91
+      },
+      "LEAN_PORK": {
+        "gt_boxes": 22,
+        "tp": 20,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.8696,
+        "recall": 0.9091,
+        "f1": 0.8889,
+        "ap50": 0.9554
+      },
+      "MANGO": {
+        "gt_boxes": 11,
+        "tp": 10,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9091,
+        "recall": 0.9091,
+        "f1": 0.9091,
+        "ap50": 0.9875
+      },
+      "MI_QUANG_XAO": {
+        "gt_boxes": 36,
+        "tp": 34,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.9444,
+        "recall": 0.9444,
+        "f1": 0.9444,
+        "ap50": 0.9674
+      },
+      "NEM_CHUA_NUONG": {
+        "gt_boxes": 34,
+        "tp": 30,
+        "fp": 8,
+        "fn": 4,
+        "precision": 0.7895,
+        "recall": 0.8824,
+        "f1": 0.8333,
+        "ap50": 0.8797
+      },
+      "OATMEAL": {
+        "gt_boxes": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875,
+        "ap50": 0.9062
+      },
+      "OC_HAI_SAN": {
+        "gt_boxes": 34,
+        "tp": 33,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.9429,
+        "recall": 0.9706,
+        "f1": 0.9565,
+        "ap50": 0.9886
+      },
+      "ORANGE_CITRUS": {
+        "gt_boxes": 14,
+        "tp": 12,
+        "fp": 7,
+        "fn": 2,
+        "precision": 0.6316,
+        "recall": 0.8571,
+        "f1": 0.7273,
+        "ap50": 0.8863
+      },
+      "PEANUT_BUTTER": {
+        "gt_boxes": 24,
+        "tp": 23,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9583,
+        "recall": 0.9583,
+        "f1": 0.9583,
+        "ap50": 0.969
+      },
+      "PINEAPPLE": {
+        "gt_boxes": 14,
+        "tp": 13,
+        "fp": 3,
+        "fn": 1,
+        "precision": 0.8125,
+        "recall": 0.9286,
+        "f1": 0.8667,
+        "ap50": 0.9627
+      },
+      "RAU_MUONG_XAO": {
+        "gt_boxes": 13,
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 0.995
+      },
+      "SALMON_FILLET": {
+        "gt_boxes": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "ap50": 0.995
+      },
+      "SPAGHETTI_PASTA": {
+        "gt_boxes": 17,
+        "tp": 17,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.85,
+        "recall": 1.0,
+        "f1": 0.9189,
+        "ap50": 0.909
+      },
+      "STEAMED_SHRIMP": {
+        "gt_boxes": 35,
+        "tp": 29,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0.9355,
+        "recall": 0.8286,
+        "f1": 0.8788,
+        "ap50": 0.9207
+      },
+      "STIR_FRIED_BEEF": {
+        "gt_boxes": 15,
+        "tp": 15,
+        "fp": 3,
+        "fn": 0,
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "ap50": 0.9747
+      },
+      "STRAWBERRY_BERRY": {
+        "gt_boxes": 17,
+        "tp": 13,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.9286,
+        "recall": 0.7647,
+        "f1": 0.8387,
+        "ap50": 0.9291
+      },
+      "SUP_CUA": {
+        "gt_boxes": 11,
+        "tp": 11,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9167,
+        "recall": 1.0,
+        "f1": 0.9565,
+        "ap50": 0.9875
+      },
+      "SUSHI_ROLL": {
+        "gt_boxes": 12,
+        "tp": 11,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.9167,
+        "recall": 0.9167,
+        "f1": 0.9167,
+        "ap50": 0.9635
+      },
+      "SWEET_POTATO": {
+        "gt_boxes": 10,
+        "tp": 10,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "ap50": 0.9314
+      },
+      "THIT_KHO_TRUNG": {
+        "gt_boxes": 6,
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "ap50": 0.995
+      },
+      "TOFU": {
+        "gt_boxes": 23,
+        "tp": 19,
+        "fp": 5,
+        "fn": 4,
+        "precision": 0.7917,
+        "recall": 0.8261,
+        "f1": 0.8085,
+        "ap50": 0.8689
+      },
+      "TRUNG_VIT_LON": {
+        "gt_boxes": 21,
+        "tp": 19,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.95,
+        "recall": 0.9048,
+        "f1": 0.9268,
+        "ap50": 0.9415
+      },
+      "TUNA_CANNED": {
+        "gt_boxes": 28,
+        "tp": 27,
+        "fp": 5,
+        "fn": 1,
+        "precision": 0.8438,
+        "recall": 0.9643,
+        "f1": 0.9,
+        "ap50": 0.9639
+      },
+      "WATERMELON": {
+        "gt_boxes": 16,
+        "tp": 15,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9375,
+        "f1": 0.9677,
+        "ap50": 0.9579
+      },
+      "WHEY_SHAKE": {
+        "gt_boxes": 28,
+        "tp": 28,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9655,
+        "recall": 1.0,
+        "f1": 0.9825,
+        "ap50": 0.994
+      },
+      "WHITE_RICE": {
+        "gt_boxes": 37,
+        "tp": 33,
+        "fp": 7,
+        "fn": 4,
+        "precision": 0.825,
+        "recall": 0.8919,
+        "f1": 0.8571,
+        "ap50": 0.9538
+      },
+      "WHOLE_WHEAT_BREAD": {
+        "gt_boxes": 15,
+        "tp": 14,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0.7778,
+        "recall": 0.9333,
+        "f1": 0.8485,
+        "ap50": 0.9753
+      },
+      "XOI_MAN": {
+        "gt_boxes": 23,
+        "tp": 19,
+        "fp": 6,
+        "fn": 4,
+        "precision": 0.76,
+        "recall": 0.8261,
+        "f1": 0.7917,
+        "ap50": 0.7756
+      }
+    }
+  },
+  "recommended_conf_by_f1": {
+    "conf": 0.45,
+    "precision": 0.9159,
+    "recall": 0.8744,
+    "f1_score": 0.8947
+  },
+  "conf_threshold_sweep": [
+    {
+      "conf": 0.2,
+      "precision": 0.8249,
+      "recall": 0.9143,
+      "f1_score": 0.8673
+    },
+    {
+      "conf": 0.25,
+      "precision": 0.853,
+      "recall": 0.9094,
+      "f1_score": 0.8803
+    },
+    {
+      "conf": 0.3,
+      "precision": 0.8712,
+      "recall": 0.9029,
+      "f1_score": 0.8868
+    },
+    {
+      "conf": 0.35,
+      "precision": 0.8845,
+      "recall": 0.8961,
+      "f1_score": 0.8903
+    },
+    {
+      "conf": 0.4,
+      "precision": 0.9021,
+      "recall": 0.8844,
+      "f1_score": 0.8931
+    },
+    {
+      "conf": 0.45,
+      "precision": 0.9159,
+      "recall": 0.8744,
+      "f1_score": 0.8947
+    },
+    {
+      "conf": 0.5,
+      "precision": 0.9305,
+      "recall": 0.8601,
+      "f1_score": 0.8939
+    }
+  ],
+  "cpu_latency": {
+    "samples": 1997,
+    "inference_mean_ms": 145.32,
+    "inference_median_ms": 132.0,
+    "inference_p95_ms": 206.0,
+    "e2e_mean_ms": 150.83,
+    "e2e_p95_ms": 220.01
+  },
+  "kpi_target": {
+    "map50": 0.8,
+    "precision": 0.82,
+    "recall": 0.78,
+    "f1": 0.8,
+    "inference_ms": 150.0
+  },
+  "kpi_pass": {
+    "map50>=0.80": true,
+    "precision>=0.82": true,
+    "recall>=0.78": true,
+    "f1>=0.80": true,
+    "cpu_inference_mean<150ms": true,
+    "e2e<3000ms": true
+  },
+  "sample_api_outputs": [
+    {
+      "image": "branded-beverages__05c1437ffa12__16833c125b.jpg",
+      "inference_time_ms": 105,
+      "model_version": "food_yolo_v1",
+      "detected_items": [
+        {
+          "class_code": "DRINK_BOTTLED_COFFEE",
+          "name_vi": "Cà phê lon / chai (Highlands / Kirin / Nescafé)",
+          "confidence": 0.936,
+          "bbox_norm": [
+            0.301,
+            0.1012,
+            0.6887,
+            0.9191
+          ],
+          "estimated_grams": 235.0,
+          "calories": 141.0,
+          "protein_g": 4.2,
+          "carbs_g": 23.0,
+          "fat_g": 3.8,
+          "calories_min": 110,
+          "calories_max": 170,
+          "calories_range_label": "~110 – 170 kcal"
+        }
+      ],
+      "total_nutrition": {
+        "calories": 141.0,
+        "protein_g": 4.2,
+        "carbs_g": 23.0,
+        "fat_g": 3.8,
+        "calories_min": 110,
+        "calories_max": 170,
+        "calories_range_label": "~110 – 170 kcal"
+      },
+      "disclaimer": "Lượng calo được AI ước chừng trong khoảng tham khảo từ hình ảnh (nước lọc đóng chai không đường ~0 kcal); bạn có thể kéo thanh trượt để chỉnh khẩu phần."
+    },
+    {
+      "image": "branded-beverages__05ff3241521f__ff8858f25f.jpg",
+      "inference_time_ms": 211,
+      "model_version": "food_yolo_v1",
+      "detected_items": [
+        {
+          "class_code": "DRINK_ENERGY",
+          "name_vi": "Nước tăng lực (Sting / Warrior / Red Bull)",
+          "confidence": 0.96,
+          "bbox_norm": [
+            0.2905,
+            0.0777,
+            0.7089,
+            0.9284
+          ],
+          "estimated_grams": 330.0,
+          "calories": 240.9,
+          "protein_g": 0.0,
+          "carbs_g": 60.1,
+          "fat_g": 0.0,
+          "calories_min": 210,
+          "calories_max": 270,
+          "calories_range_label": "~210 – 270 kcal"
+        }
+      ],
+      "total_nutrition": {
+        "calories": 240.9,
+        "protein_g": 0.0,
+        "carbs_g": 60.1,
+        "fat_g": 0.0,
+        "calories_min": 210,
+        "calories_max": 270,
+        "calories_range_label": "~210 – 270 kcal"
+      },
+      "disclaimer": "Lượng calo được AI ước chừng trong khoảng tham khảo từ hình ảnh (nước lọc đóng chai không đường ~0 kcal); bạn có thể kéo thanh trượt để chỉnh khẩu phần."
+    },
+    {
+      "image": "branded-beverages__088970c159b6__7d2cc84971.jpg",
+      "inference_time_ms": 107,
+      "model_version": "food_yolo_v1",
+      "detected_items": [
+        {
+          "class_code": "DRINK_ENERGY",
+          "name_vi": "Nước tăng lực (Sting / Warrior / Red Bull)",
+          "confidence": 0.772,
+          "bbox_norm": [
+            0.0076,
+            0.1653,
+            0.7977,
+            0.8336
+          ],
+          "estimated_grams": 330.0,
+          "calories": 240.9,
+          "protein_g": 0.0,
+          "carbs_g": 60.1,
+          "fat_g": 0.0,
+          "calories_min": 210,
+          "calories_max": 270,
+          "calories_range_label": "~210 – 270 kcal"
+        }
+      ],
+      "total_nutrition": {
+        "calories": 240.9,
+        "protein_g": 0.0,
+        "carbs_g": 60.1,
+        "fat_g": 0.0,
+        "calories_min": 210,
+        "calories_max": 270,
+        "calories_range_label": "~210 – 270 kcal"
+      },
+      "disclaimer": "Lượng calo được AI ước chừng trong khoảng tham khảo từ hình ảnh (nước lọc đóng chai không đường ~0 kcal); bạn có thể kéo thanh trượt để chỉnh khẩu phần."
+    },
+    {
+      "image": "branded-beverages__0b0761e71ff5__93aed4d57d.jpg",
+      "inference_time_ms": 102,
+      "model_version": "food_yolo_v1",
+      "detected_items": [
+        {
+          "class_code": "DRINK_ENERGY",
+          "name_vi": "Nước tăng lực (Sting / Warrior / Red Bull)",
+          "confidence": 0.805,
+          "bbox_norm": [
+            0.3852,
+            0.2343,
+            0.6407,
+            0.7511
+          ],
+          "estimated_grams": 330.0,
+          "calories": 240.9,
+          "protein_g": 0.0,
+          "carbs_g": 60.1,
+          "fat_g": 0.0,
+          "calories_min": 210,
+          "calories_max": 270,
+          "calories_range_label": "~210 – 270 kcal"
+        }
+      ],
+      "total_nutrition": {
+        "calories": 240.9,
+        "protein_g": 0.0,
+        "carbs_g": 60.1,
+        "fat_g": 0.0,
+        "calories_min": 210,
+        "calories_max": 270,
+        "calories_range_label": "~210 – 270 kcal"
+      },
+      "disclaimer": "Lượng calo được AI ước chừng trong khoảng tham khảo từ hình ảnh (nước lọc đóng chai không đường ~0 kcal); bạn có thể kéo thanh trượt để chỉnh khẩu phần."
+    },
+    {
+      "image": "branded-beverages__0e9a3ddf0887__8b81e091a3.jpg",
+      "inference_time_ms": 99,
+      "model_version": "food_yolo_v1",
+      "detected_items": [
+        {
+          "class_code": "DRINK_ENERGY",
+          "name_vi": "Nước tăng lực (Sting / Warrior / Red Bull)",
+          "confidence": 0.851,
+          "bbox_norm": [
+            0.2703,
+            0.0009,
+            0.7363,
+            0.9912
+          ],
+          "estimated_grams": 330.0,
+          "calories": 240.9,
+          "protein_g": 0.0,
+          "carbs_g": 60.1,
+          "fat_g": 0.0,
+          "calories_min": 210,
+          "calories_max": 270,
+          "calories_range_label": "~210 – 270 kcal"
+        }
+      ],
+      "total_nutrition": {
+        "calories": 240.9,
+        "protein_g": 0.0,
+        "carbs_g": 60.1,
+        "fat_g": 0.0,
+        "calories_min": 210,
+        "calories_max": 270,
+        "calories_range_label": "~210 – 270 kcal"
+      },
+      "disclaimer": "Lượng calo được AI ước chừng trong khoảng tham khảo từ hình ảnh (nước lọc đóng chai không đường ~0 kcal); bạn có thể kéo thanh trượt để chỉnh khẩu phần."
+    }
+  ]
+}
