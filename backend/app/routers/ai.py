@@ -59,6 +59,10 @@ async def load_catalog_map(db: AsyncSession | None) -> dict[str, dict]:
             "fat_per_100g": row.fat_per_100g,
             "default_serving_g": row.default_serving_g,
         }
+    # Bao dam nhom nuoc uong dong chai/lon luon dung thong so nhan bao bi VN moi nhat
+    for entry in EXTENDED_BEVERAGE_SNACK_CATALOG:
+        if entry["class_code"].startswith("DRINK_"):
+            catalog[entry["class_code"]] = dict(entry)
     return catalog
 
 

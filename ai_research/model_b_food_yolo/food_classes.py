@@ -260,7 +260,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "DRINK_ENERGY",
-        ("drink-energy", "sting", "red bull", "redbull", "monster", "monsters", "energy drink", "wake up 247", "number 1", "nuoc tang luc"),
+        ("drink-energy", "sting", "sting dâu", "sting đỏ", "warrior", "red bull", "redbull", "monster", "monsters", "energy drink", "wake up 247", "number 1", "nuoc tang luc"),
     ),
     (
         "DRINK_SPORTS_ISOTONIC",
@@ -268,11 +268,11 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "DRINK_BOTTLED_TEA",
-        ("drink-bottled-tea", "c2", "c2 tea", "tra xanh 0 do", "tea plus", "olong tea", "fuzetea", "liptonbrisk", "pureleaf", "nestea", "arizonateas", "tra dong chai"),
+        ("drink-bottled-tea", "c2", "c2 tea", "tra xanh 0 do", "không độ", "tea plus", "olong tea", "fuzetea", "boncha", "liptonbrisk", "pureleaf", "nestea", "arizonateas", "tra dong chai"),
     ),
     (
         "DRINK_BOTTLED_COFFEE",
-        ("drink-bottled-coffee", "kirin latte", "starbucks_bottled_frappuccino", "starbucks_doubleshot", "nescafe can", "bottled coffee", "canned coffee", "ca phe dong chai", "ca phe lon"),
+        ("drink-bottled-coffee", "highlands", "birdy", "kirin latte", "starbucks_bottled_frappuccino", "starbucks_doubleshot", "nescafe can", "bottled coffee", "canned coffee", "ca phe dong chai", "ca phe lon"),
     ),
     (
         "DRINK_MILK_CARTON",
@@ -297,7 +297,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "DRINK_YOGURT_PROBIOTIC",
-        ("drink-yogurt-probiotic", "yakult", "probi", "betagen", "actimel", "calpis", "drinking yogurt", "sữa chua uống"),
+        ("drink-yogurt-probiotic", "yakult", "probi", "betagen", "nutriboost", "fristi", "susu", "actimel", "calpis", "drinking yogurt", "sữa chua uống"),
     ),
     (
         "DRINK_BEER",
@@ -333,7 +333,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ("CARROT_VEG", ("carrot-veg", "carrot", "cà rốt")),
     ("CABBAGE_SPINACH", ("cabbage-spinach", "cabbage", "spinach", "bắp cải", "rau bina")),
     ("DRINK_SOY_NUT_MILK", ("drink-soy-nut-milk", "soy milk", "soymilk", "vinasoy", "fami", "almond milk", "oat milk", "sữa đậu nành", "sữa hạt")),
-    ("DRINK_KOMBUCHA_HERBAL", ("drink-kombucha-herbal", "kombucha", "herbal tea can", "trà kombucha", "trà thảo mộc")),
+    ("DRINK_KOMBUCHA_HERBAL", ("drink-kombucha-herbal", "kombucha", "wonderfarm", "bi dao", "bí đao", "dr thanh", "sâm bí đao", "herbal tea can", "trà kombucha", "trà thảo mộc")),
     ("DRINK_WINE_CIDER", ("drink-wine-cider", "wine bottle", "cider", "rượu vang", "nước táo lên men")),
 ]
 

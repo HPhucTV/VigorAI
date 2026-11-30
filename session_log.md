@@ -17,6 +17,29 @@
 
 ---
 
+## Phiên 53 — 2026-11-30 21:20 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Nâng cấp **AI Model B** lên **`yolov8s-gymfood-v1.9` (`100/100` lớp hoạt động, `103` mục catalog)** theo phản hồi 9 ảnh thực tế (bảng Nutrition Facts Wonderfarm Trà Bí Đao `360ml/76kcal`, `310ml/25kcal/100ml`, Tea+ `450ml/20kcal/100ml`, Sting Đỏ `330ml/258kcal` + ảnh chụp app đơn `~569ml` Tea+ / `~402ml` Sting + ảnh 2 chai gạch men `Sting Đỏ + Tea+ 1L` bị nhận nhầm sang `DRINK_YOGURT_PROBIOTIC 32%` và pill tràn sang chai thứ 2).
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Hiệu chuẩn cố định thể tích `ml` & Calo theo bao bì thương mại Việt Nam ([ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [ai.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/routers/ai.py)):**
+   - Cố định khẩu phần `1.0x default_serving_g` cho đồ uống đóng chai/lon (`DRINK_*`, `BOTTLED_DRINK`): `Tea+ 450 ml (~65–120 kcal)`, `Sting / Warrior / Red Bull 330 ml (~210–270 kcal)`, `Bí Đao / Dr. Thanh / Herbal 330 ml (~50–105 kcal)`, `Highlands 235 ml (~110–170 kcal)`, `Coca / Pepsi / 7Up / Mirinda 320 ml (~100–160 kcal)`, `Revive 500 ml (~100–160 kcal)`, `Vinamilk / Milo 180 ml (~100–160 kcal)`, `Fami 200 ml (~80–135 kcal)`. Thu hẹp spread đơn món về `50–60 kcal`, đa món giữ `50–100 kcal`.
+   - Thêm vòng lặp bảo vệ cuối `load_catalog_map()` ngăn bản ghi `FOOD_CATALOG_SEED` cũ ghi đè thông số bao bì mới.
+2. **Sửa quét đa chai & tối ưu tốc độ ONNX CPU ([ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [food_scan_screen.dart](file:///C:/Users/ASUS/Downloads/VigorAI/mobile/lib/features/health/food_scan/presentation/food_scan_screen.dart)):**
+   - Cập nhật `_load_onnx()` lên `min(6, max(2, cpu_count//2))` luồng; thu hẹp `_detect_peripheral_strips()` chọn 1 phía rìa hứa hẹn nhất + quét thêm góc dưới `(0.30..0.96)` cạnh chai 1L (ngưỡng `0.34`), kèm `_refine_uncertain_items()` chỉ áp dụng cho đồ uống (`conf < 0.45`) và `_is_crimson_energy_pet()` / `_disambiguate_crimson_energy_pet()` tách chai nhựa đỏ trong Sting Đỏ / Warrior Dâu khỏi `DRINK_SPORTS_ISOTONIC` / `DRINK_YOGURT_PROBIOTIC` (`0/116` dương tính giả trên tập test).
+   - Giới hạn chiều rộng pill `_FoodBboxPainter` trên Mobile tối đa `(size.width * 0.52).clamp(110.0, size.width - 8)` với `TextOverflow.ellipsis` để không đè lên chai bên cạnh.
+3. **Dữ liệu `model_b_v12` (`23.443` ảnh) & Huấn luyện `v1.9` trên Colab T4 (`8 epochs`, `AdamW`, `lr0=0.00004`, `close_mosaic=4`):**
+   - Bổ sung alias VN vào [food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py), nâng tỷ lệ `multi-item-v18` lên `24%` (`3.015` cảnh đa món góc chụp nghiêng xuống + nền gạch men/bàn sáng, hiệu ứng chai PET rỗng cổ trên không màu + mực nước thật), và dọn thư mục tạm `ai_research/datasets/model_b_v12` sau đánh giá.
+
+### Kiểm chứng & Phát hành
+- **Colab T4 (`Epoch 8/8` best):** `mAP@0.5 = 0.9421`, `mAP@0.5:0.95 = 0.8197`, `P = 0.9301`, `R = 0.8796`, `F1 = 0.9041`, `7.72 ms/ảnh`.
+- **ONNX Runtime CPU (`1.997` ảnh `test`, 6/6 KPI PASS):** **`mAP@0.5 = 0.9388`**, **`P = 0.8712`** (`0.9159` tại Best-F1 `0.8947`), **`R = 0.9029`**, **`F1 = 0.8868`**, **`infer mean = 145.32 ms`** (`p50 = 132.0 ms`, `p95 = 206.0 ms`), `e2e = 150.83 ms`.
+- **Ảnh thực tế & An toàn:** `PACKAGING_CALIBRATION_PASS = True`, `USER_6PHOTOS_PASS = True` (`6/6`, gồm `Sting + Tea+` trả `DRINK_ENERGY 330ml` + `DRINK_BOTTLED_TEA 450ml`), `OVERALL_BEVERAGE_SAFETY_PASS = True`, `pytest backend/tests/test_ai_api.py -q` pass 100%, `flutter test` -> **49 passed**.
+- **Railway Production (`https://vigorai-api-production.up.railway.app`) & APK:** Upload `food_yolo_v1.onnx` (`44.901.748` bytes, `sha256: 6a248199ea5a94f4a435ff497414ba0cc8cc676707a12f80ef638b1ca329c34e`), deploy `f63a8509-1eda-48c0-8bcc-10151e9f1288` (`SUCCESS`), test HTTPS JPEG trả đủ 2 chai; build `VigorAI-test-ai.apk` (`70.680.884` bytes, `sha256: 4ced6877dc4f09032d6fc482e5056212bbd38023b99e690168446d843ea5d0e7`).
+
+---
+
 ## Phiên 52 — 2026-11-28 22:02 | Thành viên: M1 + M3 + M4 | Task: Xử lý Xung đột & Hợp nhất PR #24 (`vu` $\rightarrow$ `main`) — AI Model B `v1.8` + Cầu nối Railway Production
 - **Mục tiêu phiên:** Giải quyết toàn bộ xung đột khi hợp nhất PR #24 (`vu`, `364d199b` — AI Model B `v1.6`/`v1.7`/`v1.8` `100/100` lớp) vào `main` (`f1c9cfe` — kiểm toán Taskboard Phiên 47 + cầu nối AI `VIGOR_AI_UPSTREAM_URL` & khóa stub Production Phiên 48) mà không làm mất bất kỳ dữ liệu hay tính năng nào từ hai nhánh.
 - **Những file đã hợp nhất / xử lý (`0` file `[LOCKED STUB]` bị chạm):**

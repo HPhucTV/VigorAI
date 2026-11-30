@@ -39,6 +39,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--imgsz", type=int, default=640)
     p.add_argument("--batch", type=int, default=16, help="-1 de tu chon theo VRAM")
     p.add_argument("--close-mosaic", type=int, default=10, help="so epoch cuoi tat mosaic augmentation")
+    p.add_argument("--optimizer", default="auto", help="auto | AdamW | SGD")
+    p.add_argument("--lr0", type=float, default=0.01, help="initial learning rate")
+    p.add_argument("--warmup-epochs", type=float, default=3.0, help="warmup epochs")
     p.add_argument("--device", default="auto", help="auto | cpu | 0 (GPU dau tien)")
     p.add_argument("--patience", type=int, default=30, help="dung som neu khong cai thien")
     p.add_argument("--seed", type=int, default=42)
@@ -158,6 +161,9 @@ def main(argv: list[str] | None = None) -> int:
         fliplr=0.5,
         mosaic=1.0,
         close_mosaic=args.close_mosaic,
+        optimizer=args.optimizer,
+        lr0=args.lr0,
+        warmup_epochs=args.warmup_epochs,
     )
 
     best = Path(model.trainer.best)
