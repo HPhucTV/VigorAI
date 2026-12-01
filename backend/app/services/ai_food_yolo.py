@@ -97,7 +97,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "COOKIE_BISCUIT",
-        "name_vi": "Bánh quy / Biscuit",
+        "name_vi": "Bánh quy (Oreo / Cosy / AFC / Danisa)",
         "kcal_per_100g": 480.0,
         "protein_per_100g": 5.5,
         "carbs_per_100g": 64.0,
@@ -107,7 +107,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "CAKE_MUFFIN_PASTRY",
-        "name_vi": "Bánh ngọt / Bánh kem / Muffin",
+        "name_vi": "Bánh ngọt / Bông lan (Chocopie / Custas / Solite)",
         "kcal_per_100g": 345.0,
         "protein_per_100g": 5.0,
         "carbs_per_100g": 48.0,
@@ -137,7 +137,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "CHIPS_POPCORN_SNACK",
-        "name_vi": "Bánh snack / Bỏng ngô / Hạt ăn vặt",
+        "name_vi": "Bánh snack / Bim bim (Oishi / Poca / Lay's)",
         "kcal_per_100g": 510.0,
         "protein_per_100g": 6.5,
         "carbs_per_100g": 53.0,
@@ -147,7 +147,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "CHOCOLATE_CANDY",
-        "name_vi": "Sô-cô-la / Kẹo ngọt",
+        "name_vi": "Sô-cô-la / Kẹo thanh (KitKat / Snickers / M&M's)",
         "kcal_per_100g": 525.0,
         "protein_per_100g": 5.2,
         "carbs_per_100g": 59.0,
@@ -740,7 +740,138 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
         "default_serving_g": 150.0,
         "kcal_spread_ratio": 0.22,
     },
+    # Mo rong Trai cay VN & Banh keo dong goi v2.0 (100..111)
+    {
+        "class_code": "GUAVA",
+        "name_vi": "Ổi tươi",
+        "kcal_per_100g": 38.0,
+        "protein_per_100g": 2.6,
+        "carbs_per_100g": 8.9,
+        "fat_per_100g": 0.9,
+        "default_serving_g": 180.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "PAPAYA",
+        "name_vi": "Đu đủ chín",
+        "kcal_per_100g": 43.0,
+        "protein_per_100g": 0.5,
+        "carbs_per_100g": 10.8,
+        "fat_per_100g": 0.3,
+        "default_serving_g": 200.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "POMELO_GRAPEFRUIT",
+        "name_vi": "Bưởi da xanh / Bưởi năm roi",
+        "kcal_per_100g": 38.0,
+        "protein_per_100g": 0.8,
+        "carbs_per_100g": 9.6,
+        "fat_per_100g": 0.1,
+        "default_serving_g": 200.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "PEAR_FRUIT",
+        "name_vi": "Lê tươi",
+        "kcal_per_100g": 57.0,
+        "protein_per_100g": 0.4,
+        "carbs_per_100g": 15.2,
+        "fat_per_100g": 0.1,
+        "default_serving_g": 180.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "PEACH_PLUM_APRICOT",
+        "name_vi": "Đào / Mận / Mơ tươi",
+        "kcal_per_100g": 44.0,
+        "protein_per_100g": 0.8,
+        "carbs_per_100g": 10.5,
+        "fat_per_100g": 0.3,
+        "default_serving_g": 150.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "KIWI_MELON",
+        "name_vi": "Kiwi / Dưa lưới",
+        "kcal_per_100g": 52.0,
+        "protein_per_100g": 1.0,
+        "carbs_per_100g": 12.5,
+        "fat_per_100g": 0.4,
+        "default_serving_g": 160.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "LYCHEE_LONGAN_RAMBUTAN",
+        "name_vi": "Vải / Nhãn / Chôm chôm / Măng cụt",
+        "kcal_per_100g": 68.0,
+        "protein_per_100g": 0.9,
+        "carbs_per_100g": 16.8,
+        "fat_per_100g": 0.3,
+        "default_serving_g": 150.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "JACKFRUIT_DURIAN",
+        "name_vi": "Mít / Sầu riêng",
+        "kcal_per_100g": 115.0,
+        "protein_per_100g": 1.6,
+        "carbs_per_100g": 25.0,
+        "fat_per_100g": 1.8,
+        "default_serving_g": 150.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "WAFER_RICE_CRACKER",
+        "name_vi": "Bánh xốp / Bánh gạo (Nabati / One One / Ichi / Richy)",
+        "kcal_per_100g": 475.0,
+        "protein_per_100g": 5.8,
+        "carbs_per_100g": 68.0,
+        "fat_per_100g": 19.5,
+        "default_serving_g": 45.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "GUMMY_HARD_CANDY",
+        "name_vi": "Kẹo dẻo / Kẹo mút / Thạch (Haribo / Chupa Chups / Alpenliebe)",
+        "kcal_per_100g": 355.0,
+        "protein_per_100g": 3.5,
+        "carbs_per_100g": 82.0,
+        "fat_per_100g": 1.2,
+        "default_serving_g": 35.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "DRIED_FRUIT_NUT_SNACK",
+        "name_vi": "Trái cây sấy / Mứt / Hạt ăn vặt (Vinamit / Xoài sấy / Nho khô)",
+        "kcal_per_100g": 380.0,
+        "protein_per_100g": 3.8,
+        "carbs_per_100g": 68.0,
+        "fat_per_100g": 10.5,
+        "default_serving_g": 45.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "PROTEIN_ENERGY_BAR",
+        "name_vi": "Thanh Protein Bar / Bánh ngũ cốc Granola",
+        "kcal_per_100g": 395.0,
+        "protein_per_100g": 22.0,
+        "carbs_per_100g": 44.0,
+        "fat_per_100g": 14.5,
+        "default_serving_g": 45.0,
+        "kcal_spread_ratio": 0.20,
+    },
 ]
+
+PACKAGED_SNACK_CODES = frozenset({
+    "COOKIE_BISCUIT",
+    "CHIPS_POPCORN_SNACK",
+    "CHOCOLATE_CANDY",
+    "WAFER_RICE_CRACKER",
+    "GUMMY_HARD_CANDY",
+    "DRIED_FRUIT_NUT_SNACK",
+    "PROTEIN_ENERGY_BAR",
+})
 
 AI_MODELS_DIR = Path(__file__).resolve().parents[2] / "ai_models"
 DEFAULT_MANIFEST_PATH = AI_MODELS_DIR / "model_b_manifest.json"
@@ -930,6 +1061,11 @@ def build_items(
         if code.startswith("DRINK_") or code == "BOTTLED_DRINK":
             # Do uong dong chai/lon dung dung the tich quy chuan tren bao bi VN (khong phong dai theo cu ly chup)
             grams = round(float(entry["default_serving_g"]), 1)
+        elif code in PACKAGED_SNACK_CODES:
+            # Banh keo dong goi giu trong dai [0.75x, 1.30x] khau phan chuan goi/thanh VN
+            raw_grams = estimate_portion_grams(float(entry["default_serving_g"]), area)
+            default_g = float(entry["default_serving_g"])
+            grams = round(max(default_g * 0.75, min(default_g * 1.30, raw_grams)), 1)
         else:
             grams = estimate_portion_grams(float(entry["default_serving_g"]), area)
         macros = compute_item_nutrition(entry, grams)
@@ -1183,16 +1319,15 @@ def decode_yolov8_output(
 
     boxes_xywh = arr[:, :4]
     class_scores = arr[:, 4:]
-    class_ids = np.argmax(class_scores, axis=1)
-    confidences = class_scores[np.arange(class_scores.shape[0]), class_ids]
-
-    mask = confidences >= conf_threshold
+    max_scores = class_scores.max(axis=1)
+    mask = max_scores >= conf_threshold
     if not np.any(mask):
         return []
 
     boxes_xywh = boxes_xywh[mask]
-    class_ids = class_ids[mask]
-    confidences = confidences[mask]
+    filtered_scores = class_scores[mask]
+    class_ids = np.argmax(filtered_scores, axis=1)
+    confidences = filtered_scores[np.arange(filtered_scores.shape[0]), class_ids]
 
     # xywh (letterbox pixels) -> xyxy (original image normalized [0, 1])
     half_w = boxes_xywh[:, 2] * 0.5

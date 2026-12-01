@@ -315,7 +315,7 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
         src = groups[g][0]["src"]
         if src.startswith("multi-item"):
             buckets["synth_multi"].append(g)
-        elif src.startswith("vn-beverages"):
+        elif src.startswith(("vn-beverages", "v20-synth")):
             buckets["synth_single"].append(g)
         else:
             buckets["real"].append(g)

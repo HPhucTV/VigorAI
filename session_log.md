@@ -17,6 +17,29 @@
 
 ---
 
+## Phiên 54 — 2026-12-01 17:35 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Mở rộng **AI Model B** lên **`yolov8s-gymfood-v2.0` (`112/112` lớp hoạt động, `115` mục catalog)** theo yêu cầu người dùng nhằm nhận diện phong phú hơn **trái cây Việt Nam** và **các loại bánh kẹo, snack đóng gói**, giữ nguyên khả năng quét đa món và triển khai nóng lên Railway Production.
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Mở rộng danh mục từ `100` $\rightarrow$ `112` lớp ([food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py), [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [ai.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/routers/ai.py)):**
+   - Thêm **8 nhóm trái cây VN** (`100..107`): `GUAVA` (Ổi), `PAPAYA` (Đu đủ), `POMELO_GRAPEFRUIT` (Bưởi), `PEAR_FRUIT` (Lê), `PEACH_PLUM_APRICOT` (Đào/Mận/Mơ), `KIWI_MELON` (Kiwi/Dưa lưới), `LYCHEE_LONGAN_RAMBUTAN` (Vải/Nhãn/Chôm chôm/Măng cụt), `JACKFRUIT_DURIAN` (Mít/Sầu riêng).
+   - Thêm **4 nhóm bánh kẹo & ăn vặt đóng gói** (`108..111`): `WAFER_RICE_CRACKER` (Nabati/One One/Ichi/Richy), `GUMMY_HARD_CANDY` (Haribo/Chupa Chups/Alpenliebe/Thạch), `DRIED_FRUIT_NUT_SNACK` (Vinamit/Xoài sấy/Nho khô), `PROTEIN_ENERGY_BAR` (Protein Bar/Granola), kèm alias thương hiệu VN (`Oreo`, `Cosy`, `AFC`, `Danisa`, `Goute`, `Chocopie`, `Custas`, `Solite`, `Oishi`, `Poca`, `Lay's`, `Swing`, `KitKat`, `Snickers`, `M&M's`).
+   - Giới hạn khẩu phần bánh kẹo đóng gói (`PACKAGED_SNACK_CODES`) trong dải `[0.75x, 1.30x]` gói/thanh chuẩn và tối ưu `decode_yolov8_output()` pre-mask trước `argmax`.
+2. **Dữ liệu `model_b_v13` (`26.222` ảnh) & Phẫu thuật đầu phân loại `100 -> 112` trên Colab T4 (`10 epochs`, `AdamW`, `lr0=0.00015`):**
+   - Thu thập qua HuggingFace API/Parquet (`henningheyen/LVIS_Fruits_And_Vegetables`, `SunnyAgarwal4274/Food_Ingredients`, `PedroSampaio/fruits-360` `936` cutout), Wikimedia Commons, OpenFoodFacts Search v3 & Tiki (`100` cutout bánh kẹo), tổng hợp `v20-fruits-sweets`, `v20-synth-fruits-sweets` và `multi-item-v20` (`254–380` ảnh gốc cho mỗi lớp mới `100..111`).
+   - Cập nhật [prepare_dataset.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/prepare_dataset.py) nhận diện `v20-synth*`; gộp 17 nguồn (`--max-images-per-class 340`) tạo `model_b_v13` (`19.349 train / 4.581 val / 2.292 test`, `112/112` lớp hoạt động, `0` lỗi bbox / rò rỉ).
+   - Copy trọng số đầu phân loại `[:100]` (`SURGERY_100_TO_112_OK: full=349, sliced=6, names=112`), huấn luyện 10 epochs trên Tesla T4 (`Epoch 10 val: mAP@0.5 = 0.91408, mAP@0.5:0.95 = 0.78983, P = 0.90139, R = 0.84943`), export ONNX opset 17 + `onnxslim` -> [food_yolo_v1.onnx](file:///C:/Users/ASUS/Downloads/VigorAI/backend/ai_models/weights/food_yolo_v1.onnx) (`44.920.614` bytes, shape `[1, 116, 8400]`, `sha256: 75aa4b175bee552eb1697adc2b1fcc133487a12a6b85f287f7488b3c166eef9f`).
+
+### Kiểm chứng & Phát hành
+- **ONNX Runtime CPU (`2.292` ảnh `test`, 6/6 KPI PASS):** **`mAP@0.5 = 0.9201`** (`>= 0.80`), **`P = 0.8720`** (`>= 0.82`; `0.9221` tại Best-F1 `0.8697`), **`R = 0.8612`** (`>= 0.78`), **`F1 = 0.8666`** (`>= 0.80`), **`infer mean = 99.3 ms`** (`p50 = 96.0 ms`, `p95 = 114.0 ms`), **`e2e = 104.33 ms`**.
+- **Trái cây & Bánh kẹo (`240` ảnh held-out / `16` lớp + đa món `v20`):** Recall tổng đạt **`209/240 (87.1%)`** (`LYCHEE_LONGAN_RAMBUTAN`, `WAFER_RICE_CRACKER`, `PROTEIN_ENERGY_BAR` đạt `100%`; `GUAVA`, `PEAR_FRUIT`, `KIWI_MELON`, `GUMMY_HARD_CANDY`, `CHIPS_POPCORN_SNACK`, `CHOCOLATE_CANDY` đạt `93.3%`).
+- **Hồi quy & Unit tests:** `OVERALL_BEVERAGE_SAFETY_PASS = True` (`12/12`), `PACKAGING_CALIBRATION_PASS = True`, `verify_v19` đạt `4/6` (`Sting + Tea+`, `Sting solo` x2, `Highlands solo 0.925` pass; ghi nhận edge case 2 lon `Warrior + Highlands` cạnh nhau cần bổ sung cặp khó ở `v2.1`), `pytest backend/tests/test_ai_api.py -q` -> **`40 passed`**.
+- **Railway Production (`https://vigorai-api-production.up.railway.app`):** Upload `food_yolo_v1.onnx` lên S3 `ai_models/food_yolo_v1.onnx`, deploy `ef52c2ec-694f-4159-9f97-22ca95a124a0` (`SUCCESS`), `GET /food-model/info` trả `yolov8s-gymfood-v2.0` (`112` classes, `115` catalog items), `POST /food-analyze` HTTPS xác minh `PAPAYA` (`0.984`) & `WAFER_RICE_CRACKER` (`0.947`, `53.1g`). Giữ nguyên APK `VigorAI-test-ai.apk` (`70.680.884` bytes, giao diện render động theo JSON server).
+
+---
+
 ## Phiên 53 — 2026-11-30 21:20 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
 
 ### Mục tiêu & Ngữ cảnh

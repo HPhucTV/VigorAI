@@ -360,7 +360,7 @@ def test_seed_catalog_covers_all_core_classes():
     seeded = {e["class_code"]: e for e in FOOD_CATALOG_SEED}
     for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG:
         seeded.setdefault(e["class_code"], e)
-    assert len(classes.CLASS_CODES) == 100
+    assert len(classes.CLASS_CODES) == 112
     for code in classes.CLASS_CODES:
         assert code in seeded, f"{code} thieu trong catalog"
         for key in ("name_vi", "kcal_per_100g", "protein_per_100g", "carbs_per_100g", "fat_per_100g", "default_serving_g"):
@@ -414,13 +414,45 @@ def test_packaged_drinks_use_fixed_packaging_ml_and_label_calibrated_kcal():
     assert coffee["estimated_grams"] == 235.0
 
 
+def test_v20_fruits_and_packaged_sweets_catalog_and_portion_bounds():
+    seeded = {e["class_code"]: e for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG}
+    new_v20_codes = (
+        "GUAVA",
+        "PAPAYA",
+        "POMELO_GRAPEFRUIT",
+        "PEAR_FRUIT",
+        "PEACH_PLUM_APRICOT",
+        "KIWI_MELON",
+        "LYCHEE_LONGAN_RAMBUTAN",
+        "JACKFRUIT_DURIAN",
+        "WAFER_RICE_CRACKER",
+        "GUMMY_HARD_CANDY",
+        "DRIED_FRUIT_NUT_SNACK",
+        "PROTEIN_ENERGY_BAR",
+    )
+    for code in new_v20_codes:
+        items = build_items([Detection(code, 0.90, (0.20, 0.15, 0.80, 0.85))], seeded)
+        assert len(items) == 1
+        item = items[0]
+        assert item["class_code"] == code
+        assert 0 < item["calories_min"] <= item["calories"] <= item["calories_max"]
+        assert item["estimated_grams"] > 0
+
+    # Banh keo dong goi giu trong dai [0.75x, 1.30x] khau phan chuan goi/thanh VN
+    for snack_code in food.PACKAGED_SNACK_CODES:
+        default_g = float(seeded[snack_code]["default_serving_g"])
+        for box in ((0.40, 0.40, 0.52, 0.55), (0.05, 0.05, 0.95, 0.95)):
+            item = build_items([Detection(snack_code, 0.91, box)], seeded)[0]
+            assert round(default_g * 0.75, 1) <= item["estimated_grams"] <= round(default_g * 1.30, 1)
+
+
 def test_manifest_json_is_valid_and_matches_core_classes():
     manifest_path = PROJECT_ROOT / "ai_models" / "model_b_manifest.json"
     assert manifest_path.is_file()
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert data["model_version"]
     assert data["active_file"].endswith(".onnx")
-    assert len(data["classes"]) in (18, 30, 40, 50, 58, 69, 100)
+    assert len(data["classes"]) in (18, 30, 40, 50, 58, 69, 100, 112)
     assert data["imgsz"] == 640
 
 
@@ -873,7 +905,7 @@ def test_real_onnx_inference_end_to_end(client, monkeypatch):
     test_dir = next(
         (
             REPO_ROOT / "ai_research" / "datasets" / name / "images" / "test"
-            for name in ("model_b_v12", "model_b_v11", "model_b_v10", "model_b_v9", "model_b_v8", "model_b_v7", "model_b_v6", "model_b_v5", "model_b_v4", "model_b_v3", "model_b_v2")
+            for name in ("model_b_v13", "model_b_v12", "model_b_v11", "model_b_v10", "model_b_v9", "model_b_v8", "model_b_v7", "model_b_v6", "model_b_v5", "model_b_v4", "model_b_v3", "model_b_v2")
             if (REPO_ROOT / "ai_research" / "datasets" / name / "images" / "test").is_dir()
         ),
         REPO_ROOT / "ai_research" / "datasets" / "model_b_v2" / "images" / "test",
