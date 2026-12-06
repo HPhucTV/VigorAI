@@ -280,11 +280,40 @@ def collect_items(
     return items, stats, unmapped, mapping_log
 
 
-def _group_has_oversized_box(members: list[dict], area_thresh: float = 0.55) -> int:
+DRINK_CLASS_IDS = frozenset(i for i, c in enumerate(CLASS_CODES) if c.startswith("DRINK_") or c == "BOTTLED_DRINK")
+CHIPS_CLASS_ID = CLASS_CODES.index("CHIPS_POPCORN_SNACK")
+BOOSTED_SWEET_IDS = frozenset(
+    CLASS_CODES.index(c)
+    for c in (
+        "CAKE_MUFFIN_PASTRY",
+        "COOKIE_BISCUIT",
+        "WAFER_RICE_CRACKER",
+        "CHOCOLATE_CANDY",
+        "GUMMY_HARD_CANDY",
+        "CROISSANT_SWEET_BREAD",
+        "DRIED_FRUIT_NUT_SNACK",
+        "PROTEIN_ENERGY_BAR",
+    )
+)
+TIER0_PREFIXES = ("v21-", "multi-item-v21", "vn-beverages-v18")
+TIER1_PREFIXES = ("multi-item-v18", "v20-")
+
+
+def _group_has_oversized_box(
+    members: list[dict],
+    drink_area_thresh: float = 0.55,
+    general_area_thresh: float = 0.93,
+) -> int:
     for m in members:
         for ln in m["lines"]:
             parts = ln.split()
-            if len(parts) >= 5 and (float(parts[3]) * float(parts[4])) > area_thresh:
+            if len(parts) < 5:
+                continue
+            cid = int(parts[0])
+            area = float(parts[3]) * float(parts[4])
+            if (cid in DRINK_CLASS_IDS and area > drink_area_thresh) or (
+                cid not in DRINK_CLASS_IDS and area > general_area_thresh
+            ):
                 return 1
     return 0
 
@@ -307,40 +336,60 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
     for cs in group_classes.values():
         freq.update(cs)
 
-    def sort_key(g: str) -> tuple[int, int]:
-        return (_group_has_oversized_box(groups[g]), min(freq[c] for c in group_classes[g]))
+    def sort_key(g: str) -> tuple[int, int, int]:
+        src = groups[g][0]["src"]
+        tier = 0 if src.startswith(TIER0_PREFIXES) else (1 if src.startswith(TIER1_PREFIXES) else 2)
+        return (_group_has_oversized_box(groups[g]), tier, min(freq[c] for c in group_classes[g]))
 
     buckets: dict[str, list[str]] = {"real": [], "synth_single": [], "synth_multi": []}
     for g in group_keys:
         src = groups[g][0]["src"]
         if src.startswith("multi-item"):
             buckets["synth_multi"].append(g)
-        elif src.startswith("vn-beverages"):
+        elif src.startswith(("vn-beverages", "v20-synth", "v21-snacks-synth")):
             buckets["synth_single"].append(g)
         else:
             buckets["real"].append(g)
     for b_keys in buckets.values():
         b_keys.sort(key=sort_key)
 
-    real_cap = max(1, int(round(max_per_class * 0.52)))
-    single_cap = max(1, int(round(max_per_class * 0.76)))
+    def class_cap(cid: int, stage: str) -> int:
+        if cid == CHIPS_CLASS_ID:
+            full = max(1, int(round(max_per_class * 2.50)))
+            caps = {"real": min(185, full), "synth_single": min(540, full), "full": full}
+        elif cid in DRINK_CLASS_IDS:
+            full = max_per_class
+            caps = {
+                "real": max(1, int(round(full * 0.30))),
+                "synth_single": max(1, int(round(full * 0.78))),
+                "full": full,
+            }
+        else:
+            full = max_per_class
+            caps = {
+                "real": max(1, int(round(full * 0.52))),
+                "synth_single": max(1, int(round(full * 0.76))),
+                "full": full,
+            }
+        return caps.get(stage, full)
+
     kept_counts: Counter = Counter()
     kept_groups: set[str] = set()
 
-    def take_pass(keys: list[str], cap: int) -> None:
+    def take_pass(keys: list[str], stage: str) -> None:
         for g in keys:
             if g in kept_groups:
                 continue
             cs = group_classes[g]
-            if any(kept_counts[c] < cap for c in cs):
+            if any(kept_counts[c] < class_cap(c, stage) for c in cs):
                 kept_groups.add(g)
                 kept_counts.update(cs)
 
-    take_pass(buckets["real"], real_cap)
-    take_pass(buckets["synth_single"], single_cap)
-    take_pass(buckets["synth_multi"], max_per_class)
-    take_pass(buckets["real"], max_per_class)
-    take_pass(buckets["synth_single"], max_per_class)
+    take_pass(buckets["real"], "real")
+    take_pass(buckets["synth_single"], "synth_single")
+    take_pass(buckets["synth_multi"], "full")
+    take_pass(buckets["real"], "full")
+    take_pass(buckets["synth_single"], "full")
 
     kept_items = [it for it in items if it["group"] in kept_groups]
     dropped = len(items) - len(kept_items)

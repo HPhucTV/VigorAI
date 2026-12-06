@@ -22,6 +22,7 @@ from app.schemas.ai_schema import (
 )
 from app.services.ai_food_yolo import (
     EXTENDED_BEVERAGE_SNACK_CATALOG,
+    PACKAGED_SNACK_CODES,
     FoodModelUnavailable,
     InvalidImageError,
     get_food_service,
@@ -59,9 +60,9 @@ async def load_catalog_map(db: AsyncSession | None) -> dict[str, dict]:
             "fat_per_100g": row.fat_per_100g,
             "default_serving_g": row.default_serving_g,
         }
-    # Bao dam nhom nuoc uong dong chai/lon luon dung thong so nhan bao bi VN moi nhat
+    # Bao dam nhom nuoc uong & banh keo dong goi VN luon dung ten/thong so nhan bao bi moi nhat
     for entry in EXTENDED_BEVERAGE_SNACK_CATALOG:
-        if entry["class_code"].startswith("DRINK_"):
+        if entry["class_code"].startswith("DRINK_") or entry["class_code"] in PACKAGED_SNACK_CODES:
             catalog[entry["class_code"]] = dict(entry)
     return catalog
 
