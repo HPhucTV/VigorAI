@@ -107,7 +107,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "CAKE_MUFFIN_PASTRY",
-        "name_vi": "Bánh ngọt / Bông lan (Chocopie / Custas / Solite)",
+        "name_vi": "Bánh ngọt / Bông lan (Chocopie / Custas / Solite / C'est Bon)",
         "kcal_per_100g": 345.0,
         "protein_per_100g": 5.0,
         "carbs_per_100g": 48.0,
@@ -137,7 +137,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "CHIPS_POPCORN_SNACK",
-        "name_vi": "Bánh snack / Bim bim (Oishi / Poca / Lay's)",
+        "name_vi": "Bánh snack / Bim bim (Poca / Oishi / Toonies / Lay's / Swing)",
         "kcal_per_100g": 510.0,
         "protein_per_100g": 6.5,
         "carbs_per_100g": 53.0,
@@ -833,7 +833,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "GUMMY_HARD_CANDY",
-        "name_vi": "Kẹo dẻo / Kẹo mút / Thạch (Haribo / Chupa Chups / Alpenliebe)",
+        "name_vi": "Kẹo dẻo / Kẹo mút / Kẹo cứng (Haribo / Chupa Chups / Alpenliebe / Mentos)",
         "kcal_per_100g": 355.0,
         "protein_per_100g": 3.5,
         "carbs_per_100g": 82.0,
@@ -1734,32 +1734,186 @@ class FoodYoloService:
             for d in detections
         ]
 
+    def _zoomout_single_pass(
+        self,
+        image,
+        pad_scale: float = 1.42,
+        min_conf: float | None = None,
+    ) -> list[Detection]:
+        """Thu nho khung hinh bang dem nen trung vi bien (1 luot, khong xoay)."""
+        if self._onnx_session is None or np is None or min(image.size) < 96:
+            return []
+        try:
+            from PIL import Image
+        except ImportError:
+            return []
+
+        w, h = image.size
+        arr = np.asarray(image)
+        if arr.ndim != 3 or arr.shape[2] < 3:
+            return []
+        k = min(6, max(1, min(w, h) // 16))
+        strips = np.concatenate(
+            [
+                arr[:k, :, :3].reshape(-1, 3),
+                arr[-k:, :, :3].reshape(-1, 3),
+                arr[:, :k, :3].reshape(-1, 3),
+                arr[:, -k:, :3].reshape(-1, 3),
+            ],
+            axis=0,
+        )
+        med = np.median(strips, axis=0)
+        bg_rgb = (int(med[0]), int(med[1]), int(med[2]))
+        pad_w = max(w + 2, int(round(w * pad_scale)))
+        pad_h = max(h + 2, int(round(h * pad_scale)))
+        ox = (pad_w - w) // 2
+        oy = (pad_h - h) // 2
+        canvas = Image.new("RGB", (pad_w, pad_h), bg_rgb)
+        canvas.paste(image, (ox, oy))
+
+        thresh = self.conf if min_conf is None else min_conf
+        mapped: list[Detection] = []
+        for det in self._detect_onnx(canvas):
+            if det.confidence < thresh:
+                continue
+            gx1 = float(np.clip((det.bbox_norm[0] * pad_w - ox) / w, 0.0, 1.0))
+            gy1 = float(np.clip((det.bbox_norm[1] * pad_h - oy) / h, 0.0, 1.0))
+            gx2 = float(np.clip((det.bbox_norm[2] * pad_w - ox) / w, 0.0, 1.0))
+            gy2 = float(np.clip((det.bbox_norm[3] * pad_h - oy) / h, 0.0, 1.0))
+            gbox = (gx1, gy1, gx2, gy2)
+            if (gx2 - gx1) > MIN_BOX_SIDE and (gy2 - gy1) > MIN_BOX_SIDE and bbox_area_ratio(gbox) >= 0.12:
+                mapped.append(Detection(det.class_code, det.confidence, gbox))
+        return suppress_cross_class_duplicates(mapped, self.cross_class_iou)
+
+    def _detect_zoomout_closeup(
+        self,
+        image,
+        pad_scale: float = 1.42,
+        min_conf: float | None = None,
+        allow_rot: bool = True,
+    ) -> list[Detection]:
+        """Thu nho khung hinh va kiem tra them goc xoay 90/270 khi goi snack bi nham/nam ngang."""
+        mapped = self._zoomout_single_pass(image, pad_scale=pad_scale, min_conf=min_conf)
+        if not allow_rot or self._onnx_session is None or np is None or min(image.size) < 96:
+            return mapped
+
+        ambiguous_foil = {"GUMMY_HARD_CANDY", "WAFER_RICE_CRACKER", "CHOCOLATE_CANDY", "CROISSANT_SWEET_BREAD"}
+        need_rot = (not mapped) or (
+            len(mapped) == 1 and mapped[0].class_code in ambiguous_foil and mapped[0].confidence < 0.72
+        )
+        if not need_rot:
+            return mapped
+
+        best_rot: tuple[Detection, int] | None = None
+        comp_cls = mapped[0].class_code if mapped else None
+        for deg in (90, 270):
+            rot_im = image.rotate(deg, expand=True)
+            rot_dets = self._zoomout_single_pass(rot_im, pad_scale=1.35, min_conf=min_conf)
+            chips = [d for d in rot_dets if d.class_code == "CHIPS_POPCORN_SNACK" and d.confidence >= 0.45]
+            if not chips:
+                continue
+            top_c = max(chips, key=lambda d: d.confidence)
+            comp_c = max((d.confidence for d in rot_dets if comp_cls and d.class_code == comp_cls), default=0.0)
+            if top_c.confidence - comp_c >= 0.12:
+                if best_rot is None or top_c.confidence > best_rot[0].confidence:
+                    best_rot = (top_c, deg)
+
+        if best_rot is None:
+            return mapped
+        top_c, deg = best_rot
+        if mapped:
+            return [Detection("CHIPS_POPCORN_SNACK", max(mapped[0].confidence, top_c.confidence), mapped[0].bbox_norm)]
+
+        rx1, ry1, rx2, ry2 = top_c.bbox_norm
+        if deg == 90:
+            gbox = (
+                float(np.clip(1.0 - ry2, 0.0, 1.0)),
+                float(np.clip(rx1, 0.0, 1.0)),
+                float(np.clip(1.0 - ry1, 0.0, 1.0)),
+                float(np.clip(rx2, 0.0, 1.0)),
+            )
+        else:
+            gbox = (
+                float(np.clip(ry1, 0.0, 1.0)),
+                float(np.clip(1.0 - rx2, 0.0, 1.0)),
+                float(np.clip(ry2, 0.0, 1.0)),
+                float(np.clip(1.0 - rx1, 0.0, 1.0)),
+            )
+        return [Detection("CHIPS_POPCORN_SNACK", top_c.confidence, gbox)]
+
+    def _detect_dominant_lowconf_fallback(self, image) -> list[Detection]:
+        """Cuu vat the don doc ap dao lop thu 2 khi ca luot chinh va zoomout deu rong."""
+        if self._onnx_session is None or np is None:
+            return []
+        blob, scale, left, top, orig_w, orig_h = letterbox_image(image, self.imgsz)
+        with self._lock:
+            raw = self._onnx_session.run(None, {self._onnx_input_name: blob})[0]
+        arr = raw[0] if raw.ndim == 3 else raw
+        expected_dim = 4 + len(self._onnx_names)
+        if expected_dim <= 4 or arr.ndim != 2:
+            return []
+        if arr.shape[0] != expected_dim:
+            if arr.shape[1] == expected_dim:
+                arr = arr.T
+            else:
+                return []
+        cls_max = arr[4:, :].max(axis=1)
+        if cls_max.size < 2:
+            return []
+        order = np.argsort(-cls_max)
+        top1 = float(cls_max[order[0]])
+        top2 = float(cls_max[order[1]])
+        if top1 < 0.22 or top2 > top1 * 0.28:
+            return []
+        dets = decode_yolov8_output(
+            raw_output=raw,
+            names=self._onnx_names,
+            scale=scale,
+            pad_left=left,
+            pad_top=top,
+            orig_w=orig_w,
+            orig_h=orig_h,
+            conf_threshold=0.22,
+            iou_threshold=self.iou,
+        )
+        dets = suppress_cross_class_duplicates(dets, self.cross_class_iou)
+        if len(dets) == 1 and 0.08 <= bbox_area_ratio(dets[0].bbox_norm) <= 0.88:
+            return dets
+        return []
+
     def _detect_peripheral_strips(self, image, detections: list[Detection]) -> list[Detection]:
-        """Tim them chai/lon phu o ria anh khi co 1 chai/ly cao hep chiem tien canh."""
+        """Tim them chai/lon hoac goi snack phu o ria anh khi 1 vat the chi chiem mot nua khung hinh."""
         if self._onnx_session is None or len(detections) != 1 or min(image.size) < 160 or np is None:
             return detections
         d0 = detections[0]
-        if not (
-            d0.class_code.startswith("DRINK_")
-            or d0.class_code in {"BOTTLED_DRINK", "COFFEE_MILK_TEA", "FRUIT_JUICE_SMOOTHIE", "WHEY_SHAKE"}
-        ):
+        is_drink = d0.class_code.startswith("DRINK_") or d0.class_code in {
+            "BOTTLED_DRINK",
+            "COFFEE_MILK_TEA",
+            "FRUIT_JUICE_SMOOTHIE",
+            "WHEY_SHAKE",
+        }
+        is_snack_pack = d0.class_code in PACKAGED_SNACK_CODES
+        if not (is_drink or is_snack_pack):
             return detections
         x1, y1, x2, y2 = d0.bbox_norm
         bw, bh = x2 - x1, y2 - y1
-        if bh < 0.62 or bw > 0.50:
+        if is_drink and (bh < 0.62 or bw > 0.50):
             return detections
+        if is_snack_pack and (bh < 0.24 or bw > 0.48):
+            return detections
+        gap_thresh = 0.40 if is_snack_pack else 0.28
         left_gap = x1
         right_gap = 1.0 - x2
-        if max(left_gap, right_gap) < 0.28:
+        if max(left_gap, right_gap) < gap_thresh:
             return detections
 
         w, h = image.size
         sides: list[tuple[str, float, float, Any]] = []
-        if left_gap >= 0.28:
+        if left_gap >= gap_thresh:
             l_sub = image.crop((0, int(0.06 * h), int(min(1.0, x1 + 0.04) * w), int(0.94 * h)))
             l_std = float(np.asarray(l_sub, dtype=np.float32).std())
             sides.append(("left", left_gap, l_std, l_sub))
-        if right_gap >= 0.28:
+        if right_gap >= gap_thresh:
             r_sub = image.crop((int(max(0.0, x2 - 0.04) * w), int(0.06 * h), w, int(0.94 * h)))
             r_std = float(np.asarray(r_sub, dtype=np.float32).std())
             sides.append(("right", right_gap, r_std, r_sub))
@@ -1774,33 +1928,50 @@ class FoodYoloService:
         probes: list[tuple[float, float, float, float, Any]] = []
         if side_name == "left":
             if gap >= 0.45:
-                probes.append((0.0, 0.30, min(0.45, x1 - 0.02), 0.96, None))
+                left_tight_x2 = min(0.56, x1 - 0.02) if is_snack_pack else min(0.45, x1 - 0.02)
+                probes.append((0.0, 0.28 if is_snack_pack else 0.30, left_tight_x2, 0.94 if is_snack_pack else 0.96, None))
             probes.append((0.0, 0.06, min(1.0, x1 + 0.04), 0.94, full_sub))
         else:
             if gap >= 0.45:
-                probes.append((max(0.55, x2 + 0.02), 0.30, 1.0, 0.96, None))
+                right_tight_x1 = max(0.44, x2 + 0.02) if is_snack_pack else max(0.55, x2 + 0.02)
+                probes.append((right_tight_x1, 0.28 if is_snack_pack else 0.30, 1.0, 0.94 if is_snack_pack else 0.96, None))
             probes.append((max(0.0, x2 - 0.04), 0.06, 1.0, 0.94, full_sub))
 
-        out = list(detections)
+        max_sub_w = 0.56 if is_snack_pack else 0.50
+        max_sub_area = 0.50 if is_snack_pack else 0.45
+        min_direct_conf = 0.30 if is_snack_pack else 0.34
+        min_box_area = 0.12 if is_snack_pack else 0.15
+        max_box_area = 0.88 if is_snack_pack else 0.85
         for sx1, sy1, sx2, sy2, cached_sub in probes:
             sub = cached_sub if cached_sub is not None else image.crop((int(sx1 * w), int(sy1 * h), int(sx2 * w), int(sy2 * h)))
             if float(np.asarray(sub, dtype=np.float32).std()) < 32.0:
                 continue
-            found = False
-            for sd in self._detect_onnx(sub):
-                if sd.confidence < 0.34 or not (0.15 <= bbox_area_ratio(sd.bbox_norm) <= 0.85):
-                    continue
+            sub_dets = [
+                sd
+                for sd in self._detect_onnx(sub)
+                if sd.confidence >= min_direct_conf and min_box_area <= bbox_area_ratio(sd.bbox_norm) <= max_box_area
+            ]
+            if is_snack_pack and (not sub_dets or max(sd.confidence for sd in sub_dets) < 0.50):
+                zoom_dets = [
+                    sd
+                    for sd in self._detect_zoomout_closeup(sub, min_conf=0.32, allow_rot=False)
+                    if min_box_area <= bbox_area_ratio(sd.bbox_norm) <= max_box_area
+                ]
+                if zoom_dets and max(sd.confidence for sd in zoom_dets) > max((sd.confidence for sd in sub_dets), default=0.0):
+                    sub_dets = zoom_dets
+            sub_dets = suppress_cross_class_duplicates(sub_dets, self.cross_class_iou)
+            mapped_probe: list[Detection] = []
+            for sd in sub_dets:
                 gx1 = sx1 + sd.bbox_norm[0] * (sx2 - sx1)
                 gy1 = sy1 + sd.bbox_norm[1] * (sy2 - sy1)
                 gx2 = sx1 + sd.bbox_norm[2] * (sx2 - sx1)
                 gy2 = sy1 + sd.bbox_norm[3] * (sy2 - sy1)
                 gbox = (gx1, gy1, gx2, gy2)
-                if (gx2 - gx1) <= 0.50 and bbox_area_ratio(gbox) < 0.45 and bbox_iou(gbox, d0.bbox_norm) < 0.15:
-                    out.append(Detection(sd.class_code, sd.confidence, gbox))
-                    found = True
-            if found:
-                break
-        return out
+                if (gx2 - gx1) <= max_sub_w and bbox_area_ratio(gbox) < max_sub_area and bbox_iou(gbox, d0.bbox_norm) < 0.15:
+                    mapped_probe.append(Detection(sd.class_code, sd.confidence, gbox))
+            if mapped_probe:
+                return list(detections) + mapped_probe
+        return list(detections)
 
     def _refine_uncertain_items(self, image, detections: list[Detection]) -> list[Detection]:
         """Zoom-xac minh lai chai/ly phu co do tin cay thap trong khung hinh nhieu vat the."""
@@ -1866,6 +2037,10 @@ class FoodYoloService:
         self._ensure_loaded()
         started = time.perf_counter()
         detections = self.detect(image)
+        if not detections:
+            detections = self._detect_zoomout_closeup(image)
+        if not detections:
+            detections = self._detect_dominant_lowconf_fallback(image)
         detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)
         detections = self._detect_peripheral_strips(image, detections)
         detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)

@@ -928,3 +928,106 @@ def test_real_onnx_inference_end_to_end(client, monkeypatch):
                 assert item["estimated_grams"] > 0
                 assert item["calories"] >= 0
         assert detected_any, "Model ONNX khong phat hien duoc mon nao trong 5 anh test dau tien"
+
+
+def test_detect_zoomout_closeup_maps_normalized_coordinates():
+    from PIL import Image
+
+    svc = FoodYoloService()
+    svc._onnx_session = object()
+    svc.conf = 0.30
+    img = Image.new("RGB", (200, 200), (210, 210, 210))
+    # 1.42x padding of 200 -> pad=284, ox=42, oy=42; inner [42..242] -> padded norm [42/284..242/284]
+    calls = []
+
+    def _fake_onnx(canvas):
+        calls.append(canvas.size)
+        return [Detection("CHIPS_POPCORN_SNACK", 0.72, (42 / 284.0, 56 / 284.0, 242 / 284.0, 228 / 284.0))]
+
+    svc._detect_onnx = _fake_onnx
+    out = svc._detect_zoomout_closeup(img)
+    assert calls == [(284, 284)]
+    assert len(out) == 1
+    assert out[0].class_code == "CHIPS_POPCORN_SNACK"
+    assert out[0].bbox_norm == pytest.approx((0.0, 14 / 200.0, 1.0, 186 / 200.0), abs=0.01)
+
+
+def test_detect_peripheral_strips_finds_adjacent_snack_pack():
+    from PIL import Image
+    import numpy as np
+
+    svc = FoodYoloService()
+    svc._onnx_session = object()
+    svc.conf = 0.30
+    arr = np.random.default_rng(7).integers(20, 235, size=(240, 320, 3), dtype=np.uint8)
+    img = Image.fromarray(arr, mode="RGB")
+
+    d0 = Detection("CHIPS_POPCORN_SNACK", 0.65, (0.04, 0.35, 0.42, 0.75))
+    svc._detect_onnx = lambda sub: [Detection("CHIPS_POPCORN_SNACK", 0.61, (0.15, 0.25, 0.80, 0.75))]
+
+    out = svc._detect_peripheral_strips(img, [d0])
+    assert len(out) == 2
+    assert all(d.class_code == "CHIPS_POPCORN_SNACK" for d in out)
+    assert out[1].bbox_norm[0] > 0.40
+
+
+def test_detect_zoomout_closeup_rotates_horizontal_snack_pack():
+    from PIL import Image
+
+    svc = FoodYoloService()
+    svc._onnx_session = object()
+    svc.conf = 0.30
+    img = Image.new("RGB", (300, 200), (210, 210, 210))
+
+    def _fake_single_pass(im, pad_scale=1.42, min_conf=None):
+        if im.size == (300, 200):
+            return [Detection("WAFER_RICE_CRACKER", 0.58, (0.12, 0.15, 0.88, 0.85))]
+        if im.size == (200, 300):
+            return [
+                Detection("CHIPS_POPCORN_SNACK", 0.74, (0.15, 0.12, 0.85, 0.88)),
+                Detection("WAFER_RICE_CRACKER", 0.10, (0.15, 0.12, 0.85, 0.88)),
+            ]
+        return []
+
+    svc._zoomout_single_pass = _fake_single_pass
+    out = svc._detect_zoomout_closeup(img)
+    assert len(out) == 1
+    assert out[0].class_code == "CHIPS_POPCORN_SNACK"
+    assert out[0].confidence == pytest.approx(0.74, abs=1e-4)
+    assert out[0].bbox_norm == (0.12, 0.15, 0.88, 0.85)
+
+
+def test_detect_dominant_lowconf_fallback_requires_clear_margin():
+    from PIL import Image
+    import numpy as np
+
+    class _FakeSession:
+        def __init__(self, raw):
+            self._raw = raw
+
+        def run(self, *_args, **_kwargs):
+            return [self._raw]
+
+    svc = FoodYoloService()
+    svc._onnx_input_name = "images"
+    svc._onnx_names = {0: "DRINK_BOTTLED_COFFEE", 1: "WHOLE_WHEAT_BREAD", 2: "APPLE"}
+    svc.conf = 0.30
+    svc.iou = 0.45
+    svc.imgsz = 640
+    img = Image.new("RGB", (240, 240), (230, 230, 230))
+
+    # Case 1: Clear margin (top1=0.25 vs top2=0.03 <= 0.25*0.28) -> recovers item
+    raw_clear = np.zeros((1, 7, 4), dtype=np.float32)
+    raw_clear[0, :4, 0] = [320.0, 320.0, 160.0, 320.0]
+    raw_clear[0, 4, 0] = 0.25
+    raw_clear[0, 5, 0] = 0.03
+    svc._onnx_session = _FakeSession(raw_clear)
+    out_clear = svc._detect_dominant_lowconf_fallback(img)
+    assert len(out_clear) == 1
+    assert out_clear[0].class_code == "DRINK_BOTTLED_COFFEE"
+
+    # Case 2: Ambiguous (top1=0.25 vs top2=0.15 > 0.25*0.28) -> stays empty
+    raw_ambig = raw_clear.copy()
+    raw_ambig[0, 5, 0] = 0.15
+    svc._onnx_session = _FakeSession(raw_ambig)
+    assert svc._detect_dominant_lowconf_fallback(img) == []

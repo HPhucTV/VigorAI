@@ -17,6 +17,28 @@
 
 ---
 
+## Phiên 55 — 2026-12-06 13:10 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Nâng cấp **AI Model B** lên **`yolov8s-gymfood-v2.1` (`112/112` lớp hoạt động, `115` mục catalog)** theo **5 ảnh thực tế** người dùng chụp gói bim bim `Poca Sữa Chua Dâu`, `Orion Toonies` (đặt ngang / cận cảnh) & `Poca Mực Cay Đặc Biệt` (loá đèn & 2 gói cạnh nhau), xử lý triệt để tình trạng nhận nhầm thành kẹo dẻo / bánh pía / sô-cô-la và bỏ sót gói thứ 2 hoặc ảnh sát ống kính.
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Dữ liệu `model_b_v17` (`27.027` ảnh, `112/112` lớp hoạt động) & 4 nhịp hiệu chỉnh trên Colab T4:**
+   - Cập nhật [prepare_dataset.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/prepare_dataset.py): giới hạn ngưỡng lọc bbox quá khổ `0.55` chỉ áp dụng cho `DRINK_CLASS_IDS` (giữ `0.93` cho bánh snack/đồ ăn cận cảnh), ưu tiên `TIER0_PREFIXES = ("v21-", "multi-item-v21", "vn-beverages-v18")`, cân bằng riêng từng lớp (nâng `CHIPS_POPCORN_SNACK` lên `2.50x`, giữ `vn-beverages-v18` đơn `Kirin Latte / Highlands / Sting / Tea+`, trả kẹo dẻo/sô-cô-la/bánh xốp về `1.0x`).
+   - Dựng `model_b_v17` (**`19.851 train / 4.787 val / 2.389 test`**, `112/112` lớp, `min_train: BROWN_RICE = 31`, `566` hộp `v21*` cho `CHIPS_POPCORN_SNACK` với nền gạch men, `50%` loá sáng bóng đèn, `60%` biến thể màu vị & `35%` cận cảnh).
+   - Warm-start 5 epochs trên Google Colab **Tesla T4** (`AdamW`, `lr0=0.000045`, `close_mosaic=2` từ checkpoint sạch `r3_best`), đạt Colab test `mAP@0.5 = 0.9473`, `P = 0.9264`, `R = 0.8893`, `F1 = 0.9075`, export [food_yolo_v1.onnx](file:///C:/Users/ASUS/Downloads/VigorAI/backend/ai_models/weights/food_yolo_v1.onnx) (`44.920.606` bytes, `sha256: 744abeed58b0d1f041b238d37326cba86b9b904fc7a9c6dd16f79b3d2e85d6f5`, shape `[1, 116, 8400]`).
+2. **Tinh chỉnh suy luận & danh mục ([food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py), [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [test_ai_api.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/tests/test_ai_api.py)):**
+   - Thêm alias thương hiệu Việt (`Toonies`, `O'Star`, `Swing`, `Karamucho`, `Cheetos`, `Doritos`, `Pringles`, `Tipo`, `Kinh Đô`, `Hura`, `Milo Cube`, `Mentos`, `Dynamite`, `Sugus`, `Playmore`, `Kẹo dừa`, `Zai Zai`).
+   - Nâng cấp `FoodYoloService`: tách `_zoomout_single_pass()` + xoay `90°/270°` trong `_detect_zoomout_closeup()` cho gói snack nằm ngang/bị nhiễu bề mặt bóng, bổ sung `_detect_dominant_lowconf_fallback()` (chỉ chạy khi cả lượt chính và zoom-out đều rỗng và `top1 >= 0.22`, `top2 <= 0.28 * top1`), mở rộng `_detect_peripheral_strips()` hỗ trợ `PACKAGED_SNACK_CODES` (`max(0.44, x2 + 0.02)` kèm zoom-out sub-crop).
+
+### Kiểm chứng & Phát hành
+- **ONNX Runtime CPU (`2.389` ảnh `test`, 6/6 KPI PASS, `VIGOR_FOOD_ORT_THREADS=4`):** **`mAP@0.5 = 0.9467`**, **`P = 0.8922`** (`0.9212` tại Best-F1 `0.9074`), **`R = 0.9100`**, **`F1 = 0.9010`**, **`infer mean = 119.4 ms`** (`p50 = 110.0 ms`, `p95 = 159.0 ms`), `e2e = 123.75 ms` (`CHIPS_POPCORN_SNACK AP50 = 0.9712`).
+- **5 ảnh thực tế snack VN (`verify_v21_user_snacks.py`):** **`5/5 PASS`** (`Poca Sữa Chua Dâu 0.671`, `Orion Toonies nằm ngang 0.682`, `Orion Toonies cận cảnh 0.659`, `Poca Mực Cay loá sáng 0.511`, `Toonies 0.697 + Poca Mực Cay 0.369`).
+- **Hồi quy & Unit tests:** `OVERALL_BEVERAGE_SAFETY_PASS = True` (`6/6`, khôi phục sạch `Kirin Latte nền sáng img3`), `verify_v20_fruits_sweets` đạt **`224/240 (93.3%)`** (`100%` trên `CHIPS_POPCORN_SNACK`, `WAFER_RICE_CRACKER`, `GUMMY_HARD_CANDY`, `4/4` đa món), `pytest backend/tests/test_ai_api.py -q` $\rightarrow$ **`44 passed`**.
+- **Railway Production (`https://vigorai-api-production.up.railway.app`):** Upload `food_yolo_v1.onnx` lên S3 `gym3d-assets-5d0aytya2fro`, cập nhật biến môi trường `VIGOR_FOOD_MODEL_*` & `VIGOR_FOOD_ORT_THREADS=4`, deploy **`e75feae1-08fe-4f4f-88af-468a68f6152c`** (`SUCCESS`), xác minh live HTTPS `GET /food-model/info` (`yolov8s-gymfood-v2.1`, `112` classes, `115` catalog, `stub_fallback_enabled: false`) & `POST /food-analyze` trên ảnh `Orion Toonies` trả `CHIPS_POPCORN_SNACK (0.641, 58.5g)`. Dọn sạch `model_b_v17` trên máy + file zip tạm trên S3.
+
+---
+
 ## Phiên 54 — 2026-12-01 17:35 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
 
 ### Mục tiêu & Ngữ cảnh
