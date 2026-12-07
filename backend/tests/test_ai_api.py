@@ -438,10 +438,10 @@ def test_v20_fruits_and_packaged_sweets_catalog_and_portion_bounds():
         assert 0 < item["calories_min"] <= item["calories"] <= item["calories_max"]
         assert item["estimated_grams"] > 0
 
-    # Banh keo dong goi giu trong dai [0.75x, 1.30x] khau phan chuan goi/thanh VN
+    # Banh keo dong goi giu trong dai [0.75x, 1.30x] khau phan chuan goi/thanh VN (khau phan don le < 9% giu o muc 5..14g)
     for snack_code in food.PACKAGED_SNACK_CODES:
         default_g = float(seeded[snack_code]["default_serving_g"])
-        for box in ((0.40, 0.40, 0.52, 0.55), (0.05, 0.05, 0.95, 0.95)):
+        for box in ((0.30, 0.30, 0.65, 0.65), (0.05, 0.05, 0.95, 0.95)):
             item = build_items([Detection(snack_code, 0.91, box)], seeded)[0]
             assert round(default_g * 0.75, 1) <= item["estimated_grams"] <= round(default_g * 1.30, 1)
 
@@ -1031,3 +1031,24 @@ def test_detect_dominant_lowconf_fallback_requires_clear_margin():
     raw_ambig[0, 5, 0] = 0.15
     svc._onnx_session = _FakeSession(raw_ambig)
     assert svc._detect_dominant_lowconf_fallback(img) == []
+
+
+def test_v22_brand_aliases_and_single_piece_candy_portion():
+    sys.path.insert(0, str(REPO_ROOT / "ai_research" / "model_b_food_yolo"))
+    from food_classes import resolve_class  # noqa: E402
+
+    assert resolve_class("abben bcaa") == "DRINK_ENERGY"
+    assert resolve_class("kopiko") == "GUMMY_HARD_CANDY"
+    assert resolve_class("chuối laba") == "BANANA"
+
+    cat = {e["class_code"]: dict(e) for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG}
+    # Goi nho le (< 9% khung hinh): 5.0..14.0g (< 60 kcal)
+    small_det = Detection("GUMMY_HARD_CANDY", 0.80, (0.30, 0.30, 0.48, 0.48))
+    small_item = build_items([small_det], cat)[0]
+    assert 5.0 <= small_item["estimated_grams"] <= 14.0
+    assert small_item["calories"] < 60.0
+
+    # Ca goi lon: giu nguyen clamp [0.75x, 1.30x] cua default_serving_g (35g -> 26.3..45.5g)
+    bag_det = Detection("GUMMY_HARD_CANDY", 0.85, (0.15, 0.20, 0.85, 0.75))
+    bag_item = build_items([bag_det], cat)[0]
+    assert 26.3 <= bag_item["estimated_grams"] <= 45.5

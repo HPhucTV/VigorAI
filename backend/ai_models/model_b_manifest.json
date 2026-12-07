@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "model_version": "yolov8s-gymfood-v2.1",
+  "model_version": "yolov8s-gymfood-v2.2",
   "architecture": "YOLOv8s",
   "active_file": "food_yolo_v1.onnx",
   "fallback_file": "food_yolo_v1.pt",
-  "sha256": "744abeed58b0d1f041b238d37326cba86b9b904fc7a9c6dd16f79b3d2e85d6f5",
+  "sha256": "0ddd6ba8f8c0749900acb0e9d61d9b4c68c9483cec4ab20919dc9688d4df20c4",
   "download_url": "",
   "imgsz": 640,
   "conf_threshold": 0.3,
@@ -239,21 +239,21 @@
     "PROTEIN_ENERGY_BAR"
   ],
   "metrics": {
-    "dataset": "model_b_v17 (27027 images: 19851 train / 4787 val / 2389 test, 112/112 active classes)",
-    "onnx_precision": 0.8922,
-    "onnx_recall": 0.91,
-    "onnx_f1": 0.901,
-    "onnx_map50": 0.9467,
-    "cpu_inference_mean_ms": 119.4,
+    "dataset": "model_b_v18 (28996 images: 21283 train / 5143 val / 2570 test, 112/112 active classes)",
+    "onnx_precision": 0.8933,
+    "onnx_recall": 0.9112,
+    "onnx_f1": 0.9022,
+    "onnx_map50": 0.9458,
+    "cpu_inference_mean_ms": 119.82,
     "cpu_inference_p50_ms": 110.0,
-    "cpu_inference_p95_ms": 159.0,
-    "cpu_e2e_mean_ms": 123.75,
-    "colab_val_epoch": 4,
-    "colab_val_map50": 0.945,
-    "colab_val_map50_95": 0.83385,
-    "colab_val_precision": 0.92124,
-    "colab_val_recall": 0.90182,
-    "colab_val_f1": 0.9114
+    "cpu_inference_p95_ms": 152.0,
+    "cpu_e2e_mean_ms": 124.13,
+    "colab_val_epoch": 6,
+    "colab_val_map50": 0.95351,
+    "colab_val_map50_95": 0.84998,
+    "colab_val_precision": 0.9285,
+    "colab_val_recall": 0.91113,
+    "colab_val_f1": 0.9197
   },
-  "notes": "Trong so v2.1 (112/112 lop hoat dong — 115 muc catalog): dai tu toan dien nhom banh snack/bim bim (Poca, Orion Toonies, Oishi, Swing, O'Star, Lay's), banh ngot (Chocopie, Custas, Solite, C'est Bon), banh quy (Oreo, Cosy, AFC, Danisa, Goute) va keo keo (Haribo, Chupa Chups, Alpenliebe, Mentos, KitKat) voi anh can canh, dat ngang, tay cam & loa sang be mat tui bong."
+  "notes": "Trong so v2.2 (112/112 lop hoat dong — 115 muc catalog): mo rong nhan hieu keo VN (Kopiko goi & vien le, Alpenliebe, Oishi, Mentos, Haribo, Hi-Chew), nuoc tang luc & nuoc ngot VN (ABBEN BCAA 5 vi ke ca chai nhua trong da uong can, Sting, Warrior, Red Bull, Mirinda, 7Up, Pepsi) va chuoi / trai cay boc mang co sieu thi co tem nhan."
 }
