@@ -17,6 +17,29 @@
 
 ---
 
+## Phiên 56 — 2026-12-07 20:30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Khắc phục triệt để lỗi biên dịch Flutter trong `mobile/` và nâng cấp **AI Model B** lên **`yolov8s-gymfood-v2.2` (`112/112` lớp hoạt động, `115` mục catalog)** theo **4 ảnh chụp thực tế** từ người dùng: gói kẹo cà phê **Kopiko** nằm ngang trên nền gạch (`CHOCOLATE_CANDY` $\rightarrow$ `GUMMY_HARD_CANDY`), **1 viên kẹo Kopiko lẻ** (`WAFER_RICE_CRACKER` $\rightarrow$ `GUMMY_HARD_CANDY` `5–14g`, `< 60 kcal`), **2 quả chuối bọc màng co có tem xanh siêu thị** (`DRINK_MINERAL_WATER` $\rightarrow$ `BANANA`), và **chai nhựa trong ABBEN BCAA Việt Quất đã uống cạn** (`DRINK_MINERAL_WATER` $\rightarrow$ `DRINK_ENERGY` `330 ml`).
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Dọn sạch lỗi Flutter `mobile/`:** Khắc phục toàn bộ lỗi phân tích tĩnh Dart/Flutter trên repo `mobile/` (`0` lỗi `flutter analyze`, **`49/49` `flutter test` PASS**).
+2. **Dữ liệu `model_b_v18` (`28.996` ảnh, `112/112` lớp hoạt động) & Huấn luyện / Ghép tầng:**
+   - Mở rộng [prepare_dataset.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/prepare_dataset.py) và nguồn `v22-real`, `v22-synth`, `multi-item-v22` cho kẹo VN (`Kopiko` gói/viên lẻ, `Alpenliebe`, `Oishi`, `Mentos`, `Haribo`, `Hi-Chew`), nước tăng lực/nước ngọt VN (`ABBEN BCAA` kèm hiệu ứng chai PET trong rỗng, `Sting`, `Warrior`, `Red Bull`, `Mirinda`, `7Up`, `Pepsi`) và chuối/trái cây bọc màng co siêu thị (`21.283 train / 5.143 val / 2.570 test`, `0` lỗi bbox, `0` rò rỉ tập).
+   - Kết hợp mô hình nền Colab T4 + hiệu chỉnh cục bộ mặt nạ `cv3` (`weight_decay=0.0`, loại nguồn giấy bạc nhiễu khỏi `CHOCOLATE_CANDY`, bổ sung góc nghiêng cận cảnh) với phép ghép tầng chính xác `r4[0..7] + r6b_ep0[8..22]`, xuất [food_yolo_v1.onnx](file:///C:/Users/ASUS/Downloads/VigorAI/backend/ai_models/weights/food_yolo_v1.onnx) (`44.920.685` bytes, `sha256: 0ddd6ba8f8c0749900acb0e9d61d9b4c68c9483cec4ab20919dc9688d4df20c4`).
+3. **Cập nhật suy luận & danh mục ([food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py), [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [test_ai_api.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/tests/test_ai_api.py)):**
+   - Bổ sung từ khóa nhãn hiệu kẹo/nước ngọt VN (`kopiko`, `abben`, v.v.) và cập nhật `name_vi` cho `DRINK_CITRUS_SODA`, `DRINK_ENERGY`, `GUMMY_HARD_CANDY`.
+   - Thêm quy đổi viên kẹo gói nhỏ lẻ (`area < 0.09` $\rightarrow$ `5.0–14.0 g`), khóa nhánh xoay `need_rot` trong `_detect_zoomout_closeup()` bằng điều kiện `bbox_area_ratio >= 0.22` (tránh xoay viên kẹo nhỏ thành gói snack) và thêm `PEANUT_BUTTER` vào `ambiguous_foil`.
+
+### Kiểm chứng & Phát hành
+- **ONNX Runtime CPU (`2.570` ảnh `test` của `model_b_v18`, `6/6` KPI PASS, `VIGOR_FOOD_ORT_THREADS=4`):** **`mAP@0.5 = 0.9458`**, **`P = 0.8933`** (`0.9347` tại Best-F1 `0.9068`), **`R = 0.9112`**, **`F1 = 0.9022`**, **`infer mean = 119.82 ms`** (`p50 = 110.0 ms`, `p95 = 152.0 ms`), **`e2e = 124.13 ms`** (`GUMMY_HARD_CANDY AP50 = 0.986`, `CHOCOLATE_CANDY AP50 = 0.9673`, `DRINK_ENERGY AP50 = 0.9943`, `BANANA AP50 = 0.9035`, `CHIPS_POPCORN_SNACK AP50 = 0.9896`).
+- **Kiểm định thực tế & Hồi quy (`15/15` + `226/240` + Pytest):**
+  - `verify_v22_user_4photos.py`: **`4/4 PASS`** (`Kopiko gói 0.576 / 45.5g`, `Kopiko 1 viên 0.527 / 9.2g`, `2 chuối bọc màng co 0.514 / 250.7g`, `ABBEN chai rỗng 0.719 / 330.0ml`).
+  - `verify_v21_user_snacks.py`: **`5/5 PASS`**; `verify_user_beverages_v15.py`: **`6/6 PASS`** (`OVERALL_BEVERAGE_SAFETY_PASS: True`); `verify_v20_fruits_sweets.py`: **`226/240 (94.2%)`** (`15/15` cả `GUMMY_HARD_CANDY` & `CHOCOLATE_CANDY`); `pytest backend/tests/test_ai_api.py -q` $\rightarrow$ **`45 passed`**.
+- **Railway Production (`https://vigorai-api-production.up.railway.app`):** Upload `food_yolo_v1.onnx` lên S3 `gym3d-assets-5d0aytya2fro` (`ai_models/food_yolo_v1.onnx`), cập nhật biến môi trường `VIGOR_FOOD_MODEL_*` & `VIGOR_FOOD_ORT_THREADS=4`, redeploy **`b3330d9c-46b7-4a73-b7bb-0158511085e5`** (`SUCCESS`), xác minh live HTTPS `GET /food-model/info` (`yolov8s-gymfood-v2.2`, `112` lớp) & `POST /food-analyze` (ảnh PNG không suy hao) đạt **`4/4`** (`Kopiko gói 0.589 / 99ms`, `Kopiko 1 viên 0.755 / 129ms`, `2 chuối 0.719 / 124ms`, `ABBEN rỗng 0.772 / 297ms`). *(Ghi chú: chính sách Windows App Control trên máy cục bộ chặn `railway.exe`, nên bản redeploy Railway đang dùng lại image container `v2.1` kèm trọng số ONNX `v2.2`; cập nhật Python trong `ai_food_yolo.py` như quy đổi viên kẹo lẻ `< 0.09` $\rightarrow$ `9.2g` & `bbox_area_ratio >= 0.22` sẽ tự build vào container khi push nhánh `vu` lên GitHub. Ngoài ra lưu ý trường hợp nén JPEG 4:2:0 hai lần trên ảnh `k2` độ phân giải thấp làm mờ viền chữ đỏ để tối ưu thêm ở `v2.3`.)* Đã dọn sạch toàn bộ dataset/run tạm cục bộ và các key zip/ckpt tạm trên S3.
+
+---
+
 ## Phiên 55 — 2026-12-06 13:10 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
 
 ### Mục tiêu & Ngữ cảnh

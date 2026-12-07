@@ -222,6 +222,10 @@ def convert_labels(
             continue
         label = names[class_idx]
         code = resolve_label(src_name, label, overrides)
+        if code == "BANANA" and src_name.lower() in {"v20-fruits-sweets", "multi-item-v20"}:
+            code = None
+        if code == "CHOCOLATE_CANDY" and src_name.lower() == "v21-snacks-synth":
+            code = None
         if code is None:
             unmapped[f"{src_name}:{label}"] += 1
             mapping_log[(src_name, label, "-")] += 1
@@ -282,6 +286,12 @@ def collect_items(
 
 DRINK_CLASS_IDS = frozenset(i for i, c in enumerate(CLASS_CODES) if c.startswith("DRINK_") or c == "BOTTLED_DRINK")
 CHIPS_CLASS_ID = CLASS_CODES.index("CHIPS_POPCORN_SNACK")
+CHOC_CLASS_ID = CLASS_CODES.index("CHOCOLATE_CANDY")
+GUMMY_CLASS_ID = CLASS_CODES.index("GUMMY_HARD_CANDY")
+ENERGY_CLASS_ID = CLASS_CODES.index("DRINK_ENERGY")
+BANANA_CLASS_ID = CLASS_CODES.index("BANANA")
+CITRUS_SODA_CLASS_ID = CLASS_CODES.index("DRINK_CITRUS_SODA")
+COLA_CLASS_ID = CLASS_CODES.index("DRINK_COLA")
 BOOSTED_SWEET_IDS = frozenset(
     CLASS_CODES.index(c)
     for c in (
@@ -295,13 +305,14 @@ BOOSTED_SWEET_IDS = frozenset(
         "PROTEIN_ENERGY_BAR",
     )
 )
-TIER0_PREFIXES = ("v21-", "multi-item-v21", "vn-beverages-v18")
-TIER1_PREFIXES = ("multi-item-v18", "v20-")
+TIER0_PREFIXES = ("v22-", "multi-item-v22", "v21-snacks-")
+TIER1_PREFIXES = ("multi-item-v21", "vn-beverages-v18")
+TIER2_PREFIXES = ("multi-item-v18", "v20-")
 
 
 def _group_has_oversized_box(
     members: list[dict],
-    drink_area_thresh: float = 0.55,
+    drink_area_thresh: float = 0.62,
     general_area_thresh: float = 0.93,
 ) -> int:
     for m in members:
@@ -338,7 +349,11 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
 
     def sort_key(g: str) -> tuple[int, int, int]:
         src = groups[g][0]["src"]
-        tier = 0 if src.startswith(TIER0_PREFIXES) else (1 if src.startswith(TIER1_PREFIXES) else 2)
+        tier = (
+            0
+            if src.startswith(TIER0_PREFIXES)
+            else (1 if src.startswith(TIER1_PREFIXES) else (2 if src.startswith(TIER2_PREFIXES) else 3))
+        )
         return (_group_has_oversized_box(groups[g]), tier, min(freq[c] for c in group_classes[g]))
 
     buckets: dict[str, list[str]] = {"real": [], "synth_single": [], "synth_multi": []}
@@ -346,7 +361,7 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
         src = groups[g][0]["src"]
         if src.startswith("multi-item"):
             buckets["synth_multi"].append(g)
-        elif src.startswith(("vn-beverages", "v20-synth", "v21-snacks-synth")):
+        elif src.startswith(("vn-beverages", "v20-synth", "v21-snacks-synth", "v22-synth")):
             buckets["synth_single"].append(g)
         else:
             buckets["real"].append(g)
@@ -355,8 +370,23 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
 
     def class_cap(cid: int, stage: str) -> int:
         if cid == CHIPS_CLASS_ID:
-            full = max(1, int(round(max_per_class * 2.50)))
-            caps = {"real": min(185, full), "synth_single": min(540, full), "full": full}
+            full = max(1, int(round(max_per_class * 3.00)))
+            caps = {"real": min(230, full), "synth_single": min(700, full), "full": full}
+        elif cid == GUMMY_CLASS_ID:
+            full = max(1, int(round(max_per_class * 2.85)))
+            caps = {"real": min(260, full), "synth_single": min(700, full), "full": full}
+        elif cid == ENERGY_CLASS_ID:
+            full = max(1, int(round(max_per_class * 2.80)))
+            caps = {"real": min(220, full), "synth_single": min(680, full), "full": full}
+        elif cid == BANANA_CLASS_ID:
+            full = max(1, int(round(max_per_class * 2.40)))
+            caps = {"real": min(200, full), "synth_single": min(580, full), "full": full}
+        elif cid == CHOC_CLASS_ID:
+            full = max(1, int(round(max_per_class * 0.68)))
+            caps = {"real": min(140, full), "synth_single": min(160, full), "full": full}
+        elif cid in (CITRUS_SODA_CLASS_ID, COLA_CLASS_ID):
+            full = max(1, int(round(max_per_class * 1.35)))
+            caps = {"real": min(140, full), "synth_single": min(350, full), "full": full}
         elif cid in DRINK_CLASS_IDS:
             full = max_per_class
             caps = {

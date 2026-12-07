@@ -1,0 +1,4615 @@
+{
+  "classes": [
+    "WHITE_RICE",
+    "BROWN_RICE",
+    "GRILLED_CHICKEN_BREAST",
+    "BOILED_EGG",
+    "FRIED_EGG",
+    "BEEF_STEAK",
+    "SALMON_FILLET",
+    "STEAMED_SHRIMP",
+    "TOFU",
+    "SWEET_POTATO",
+    "BROCCOLI",
+    "GREEN_SALAD",
+    "BANANA",
+    "APPLE",
+    "BEEF_PHO",
+    "COM_TAM_SUON",
+    "BANH_MI_THIT",
+    "BUN_CHA",
+    "BOTTLED_DRINK",
+    "COFFEE_MILK_TEA",
+    "FRUIT_JUICE_SMOOTHIE",
+    "COOKIE_BISCUIT",
+    "CAKE_MUFFIN_PASTRY",
+    "DONUT_WAFFLE_PANCAKE",
+    "CROISSANT_SWEET_BREAD",
+    "CHIPS_POPCORN_SNACK",
+    "CHOCOLATE_CANDY",
+    "ICE_CREAM_DESSERT",
+    "FRENCH_FRIES",
+    "BURGER_PIZZA_FASTFOOD",
+    "RAU_MUONG_XAO",
+    "BUN_BO_HUE",
+    "COM_CHIEN",
+    "XOI_MAN",
+    "GOI_CUON_NEM",
+    "BUN_DAU",
+    "CHAO_THIT",
+    "BANH_CUON",
+    "BANH_GIO",
+    "COM_XANH",
+    "CANH_CHUA_CA",
+    "BANH_XEO",
+    "BUN_RIEU",
+    "HU_TIEU",
+    "BANH_BAO",
+    "BANH_CHUNG_TET",
+    "THIT_KHO_TRUNG",
+    "CA_KHO_TO",
+    "MI_QUANG_XAO",
+    "COM_GA_XOI_MO",
+    "DRINK_COLA",
+    "DRINK_CITRUS_SODA",
+    "DRINK_ENERGY",
+    "DRINK_SPORTS_ISOTONIC",
+    "DRINK_BOTTLED_TEA",
+    "DRINK_BOTTLED_COFFEE",
+    "DRINK_MILK_CARTON",
+    "DRINK_MINERAL_WATER",
+    "AVOCADO",
+    "CUCUMBER",
+    "CHERRY_TOMATO",
+    "LEAN_PORK",
+    "ALMONDS",
+    "OATMEAL",
+    "GREEK_YOGURT",
+    "WHEY_SHAKE",
+    "DRINK_COCONUT_WATER",
+    "DRINK_YOGURT_PROBIOTIC",
+    "DRINK_BEER",
+    "STIR_FRIED_BEEF",
+    "BOILED_CHICKEN_BREAST",
+    "TUNA_CANNED",
+    "PEANUT_BUTTER",
+    "WHOLE_WHEAT_BREAD",
+    "BANH_BEO_BOT_LOC",
+    "BANH_TRANG_NUONG",
+    "BO_KHO",
+    "BUN_MAM",
+    "NEM_CHUA_NUONG",
+    "SUP_CUA",
+    "CA_CHIEN_NUONG",
+    "TRUNG_VIT_LON",
+    "OC_HAI_SAN",
+    "BANH_PIA_TRUNG_THU",
+    "CHE_TROINUOC",
+    "SUSHI_ROLL",
+    "SPAGHETTI_PASTA",
+    "WATERMELON",
+    "ORANGE_CITRUS",
+    "MANGO",
+    "PINEAPPLE",
+    "GRAPES",
+    "DRAGON_FRUIT",
+    "STRAWBERRY_BERRY",
+    "CORN_BOILED",
+    "CARROT_VEG",
+    "CABBAGE_SPINACH",
+    "DRINK_SOY_NUT_MILK",
+    "DRINK_KOMBUCHA_HERBAL",
+    "DRINK_WINE_CIDER",
+    "GUAVA",
+    "PAPAYA",
+    "POMELO_GRAPEFRUIT",
+    "PEAR_FRUIT",
+    "PEACH_PLUM_APRICOT",
+    "KIWI_MELON",
+    "LYCHEE_LONGAN_RAMBUTAN",
+    "JACKFRUIT_DURIAN",
+    "WAFER_RICE_CRACKER",
+    "GUMMY_HARD_CANDY",
+    "DRIED_FRUIT_NUT_SNACK",
+    "PROTEIN_ENERGY_BAR"
+  ],
+  "images_per_split": {
+    "train": 21283,
+    "val": 5143,
+    "test": 2570
+  },
+  "stats": {
+    "images_scanned": 50398,
+    "images_duplicate_dropped": 746,
+    "boxes_dropped_unmapped": 3357,
+    "images_dropped_no_valid_box": 1961,
+    "boxes_invalid": 3,
+    "images_dropped_class_cap": 17346
+  },
+  "augment_copies_dropped_from_val_test": 1349,
+  "per_class": {
+    "DRINK_CITRUS_SODA": {
+      "train": {
+        "images": 373,
+        "boxes": 619
+      },
+      "val": {
+        "images": 101,
+        "boxes": 153
+      },
+      "test": {
+        "images": 40,
+        "boxes": 45
+      }
+    },
+    "DRINK_MINERAL_WATER": {
+      "train": {
+        "images": 277,
+        "boxes": 277
+      },
+      "val": {
+        "images": 81,
+        "boxes": 81
+      },
+      "test": {
+        "images": 39,
+        "boxes": 39
+      }
+    },
+    "DRINK_SPORTS_ISOTONIC": {
+      "train": {
+        "images": 353,
+        "boxes": 353
+      },
+      "val": {
+        "images": 91,
+        "boxes": 91
+      },
+      "test": {
+        "images": 45,
+        "boxes": 45
+      }
+    },
+    "DRINK_BOTTLED_COFFEE": {
+      "train": {
+        "images": 340,
+        "boxes": 340
+      },
+      "val": {
+        "images": 85,
+        "boxes": 85
+      },
+      "test": {
+        "images": 48,
+        "boxes": 48
+      }
+    },
+    "DRINK_BOTTLED_TEA": {
+      "train": {
+        "images": 308,
+        "boxes": 308
+      },
+      "val": {
+        "images": 87,
+        "boxes": 87
+      },
+      "test": {
+        "images": 42,
+        "boxes": 42
+      }
+    },
+    "DRINK_COLA": {
+      "train": {
+        "images": 339,
+        "boxes": 431
+      },
+      "val": {
+        "images": 89,
+        "boxes": 109
+      },
+      "test": {
+        "images": 47,
+        "boxes": 49
+      }
+    },
+    "DRINK_MILK_CARTON": {
+      "train": {
+        "images": 276,
+        "boxes": 276
+      },
+      "val": {
+        "images": 69,
+        "boxes": 69
+      },
+      "test": {
+        "images": 36,
+        "boxes": 36
+      }
+    },
+    "DRINK_ENERGY": {
+      "train": {
+        "images": 779,
+        "boxes": 779
+      },
+      "val": {
+        "images": 219,
+        "boxes": 219
+      },
+      "test": {
+        "images": 110,
+        "boxes": 110
+      }
+    },
+    "FRUIT_JUICE_SMOOTHIE": {
+      "train": {
+        "images": 237,
+        "boxes": 261
+      },
+      "val": {
+        "images": 68,
+        "boxes": 80
+      },
+      "test": {
+        "images": 35,
+        "boxes": 36
+      }
+    },
+    "GRILLED_CHICKEN_BREAST": {
+      "train": {
+        "images": 272,
+        "boxes": 300
+      },
+      "val": {
+        "images": 70,
+        "boxes": 86
+      },
+      "test": {
+        "images": 36,
+        "boxes": 44
+      }
+    },
+    "BOTTLED_DRINK": {
+      "train": {
+        "images": 159,
+        "boxes": 299
+      },
+      "val": {
+        "images": 46,
+        "boxes": 81
+      },
+      "test": {
+        "images": 23,
+        "boxes": 44
+      }
+    },
+    "COFFEE_MILK_TEA": {
+      "train": {
+        "images": 255,
+        "boxes": 329
+      },
+      "val": {
+        "images": 63,
+        "boxes": 91
+      },
+      "test": {
+        "images": 36,
+        "boxes": 49
+      }
+    },
+    "DONUT_WAFFLE_PANCAKE": {
+      "train": {
+        "images": 343,
+        "boxes": 511
+      },
+      "val": {
+        "images": 58,
+        "boxes": 123
+      },
+      "test": {
+        "images": 29,
+        "boxes": 54
+      }
+    },
+    "BANANA": {
+      "train": {
+        "images": 583,
+        "boxes": 702
+      },
+      "val": {
+        "images": 160,
+        "boxes": 196
+      },
+      "test": {
+        "images": 73,
+        "boxes": 81
+      }
+    },
+    "APPLE": {
+      "train": {
+        "images": 251,
+        "boxes": 314
+      },
+      "val": {
+        "images": 69,
+        "boxes": 81
+      },
+      "test": {
+        "images": 33,
+        "boxes": 38
+      }
+    },
+    "BURGER_PIZZA_FASTFOOD": {
+      "train": {
+        "images": 326,
+        "boxes": 442
+      },
+      "val": {
+        "images": 59,
+        "boxes": 87
+      },
+      "test": {
+        "images": 26,
+        "boxes": 49
+      }
+    },
+    "BROCCOLI": {
+      "train": {
+        "images": 240,
+        "boxes": 340
+      },
+      "val": {
+        "images": 69,
+        "boxes": 88
+      },
+      "test": {
+        "images": 31,
+        "boxes": 35
+      }
+    },
+    "CAKE_MUFFIN_PASTRY": {
+      "train": {
+        "images": 377,
+        "boxes": 428
+      },
+      "val": {
+        "images": 69,
+        "boxes": 80
+      },
+      "test": {
+        "images": 31,
+        "boxes": 33
+      }
+    },
+    "WHITE_RICE": {
+      "train": {
+        "images": 325,
+        "boxes": 363
+      },
+      "val": {
+        "images": 62,
+        "boxes": 73
+      },
+      "test": {
+        "images": 35,
+        "boxes": 42
+      }
+    },
+    "SUSHI_ROLL": {
+      "train": {
+        "images": 159,
+        "boxes": 164
+      },
+      "val": {
+        "images": 16,
+        "boxes": 16
+      },
+      "test": {
+        "images": 7,
+        "boxes": 7
+      }
+    },
+    "OC_HAI_SAN": {
+      "train": {
+        "images": 305,
+        "boxes": 307
+      },
+      "val": {
+        "images": 58,
+        "boxes": 59
+      },
+      "test": {
+        "images": 33,
+        "boxes": 33
+      }
+    },
+    "FRIED_EGG": {
+      "train": {
+        "images": 199,
+        "boxes": 207
+      },
+      "val": {
+        "images": 20,
+        "boxes": 21
+      },
+      "test": {
+        "images": 7,
+        "boxes": 7
+      }
+    },
+    "SPAGHETTI_PASTA": {
+      "train": {
+        "images": 292,
+        "boxes": 294
+      },
+      "val": {
+        "images": 37,
+        "boxes": 37
+      },
+      "test": {
+        "images": 14,
+        "boxes": 14
+      }
+    },
+    "CA_CHIEN_NUONG": {
+      "train": {
+        "images": 232,
+        "boxes": 232
+      },
+      "val": {
+        "images": 45,
+        "boxes": 45
+      },
+      "test": {
+        "images": 22,
+        "boxes": 22
+      }
+    },
+    "COM_CHIEN": {
+      "train": {
+        "images": 143,
+        "boxes": 143
+      },
+      "val": {
+        "images": 20,
+        "boxes": 20
+      },
+      "test": {
+        "images": 10,
+        "boxes": 10
+      }
+    },
+    "NEM_CHUA_NUONG": {
+      "train": {
+        "images": 270,
+        "boxes": 271
+      },
+      "val": {
+        "images": 63,
+        "boxes": 63
+      },
+      "test": {
+        "images": 33,
+        "boxes": 33
+      }
+    },
+    "GREEN_SALAD": {
+      "train": {
+        "images": 254,
+        "boxes": 332
+      },
+      "val": {
+        "images": 76,
+        "boxes": 112
+      },
+      "test": {
+        "images": 35,
+        "boxes": 44
+      }
+    },
+    "SALMON_FILLET": {
+      "train": {
+        "images": 86,
+        "boxes": 91
+      },
+      "val": {
+        "images": 12,
+        "boxes": 13
+      },
+      "test": {
+        "images": 5,
+        "boxes": 5
+      }
+    },
+    "RAU_MUONG_XAO": {
+      "train": {
+        "images": 154,
+        "boxes": 154
+      },
+      "val": {
+        "images": 24,
+        "boxes": 24
+      },
+      "test": {
+        "images": 13,
+        "boxes": 13
+      }
+    },
+    "CROISSANT_SWEET_BREAD": {
+      "train": {
+        "images": 393,
+        "boxes": 502
+      },
+      "val": {
+        "images": 92,
+        "boxes": 136
+      },
+      "test": {
+        "images": 45,
+        "boxes": 60
+      }
+    },
+    "CHIPS_POPCORN_SNACK": {
+      "train": {
+        "images": 777,
+        "boxes": 818
+      },
+      "val": {
+        "images": 231,
+        "boxes": 247
+      },
+      "test": {
+        "images": 102,
+        "boxes": 102
+      }
+    },
+    "FRENCH_FRIES": {
+      "train": {
+        "images": 288,
+        "boxes": 298
+      },
+      "val": {
+        "images": 63,
+        "boxes": 65
+      },
+      "test": {
+        "images": 29,
+        "boxes": 31
+      }
+    },
+    "WATERMELON": {
+      "train": {
+        "images": 219,
+        "boxes": 221
+      },
+      "val": {
+        "images": 46,
+        "boxes": 48
+      },
+      "test": {
+        "images": 23,
+        "boxes": 23
+      }
+    },
+    "COOKIE_BISCUIT": {
+      "train": {
+        "images": 355,
+        "boxes": 382
+      },
+      "val": {
+        "images": 93,
+        "boxes": 97
+      },
+      "test": {
+        "images": 39,
+        "boxes": 40
+      }
+    },
+    "BEEF_STEAK": {
+      "train": {
+        "images": 254,
+        "boxes": 283
+      },
+      "val": {
+        "images": 68,
+        "boxes": 73
+      },
+      "test": {
+        "images": 31,
+        "boxes": 35
+      }
+    },
+    "CHAO_THIT": {
+      "train": {
+        "images": 375,
+        "boxes": 490
+      },
+      "val": {
+        "images": 36,
+        "boxes": 48
+      },
+      "test": {
+        "images": 19,
+        "boxes": 24
+      }
+    },
+    "ICE_CREAM_DESSERT": {
+      "train": {
+        "images": 245,
+        "boxes": 295
+      },
+      "val": {
+        "images": 74,
+        "boxes": 87
+      },
+      "test": {
+        "images": 32,
+        "boxes": 33
+      }
+    },
+    "STEAMED_SHRIMP": {
+      "train": {
+        "images": 129,
+        "boxes": 190
+      },
+      "val": {
+        "images": 36,
+        "boxes": 52
+      },
+      "test": {
+        "images": 18,
+        "boxes": 25
+      }
+    },
+    "CHOCOLATE_CANDY": {
+      "train": {
+        "images": 227,
+        "boxes": 274
+      },
+      "val": {
+        "images": 63,
+        "boxes": 66
+      },
+      "test": {
+        "images": 31,
+        "boxes": 33
+      }
+    },
+    "ALMONDS": {
+      "train": {
+        "images": 95,
+        "boxes": 167
+      },
+      "val": {
+        "images": 27,
+        "boxes": 64
+      },
+      "test": {
+        "images": 14,
+        "boxes": 31
+      }
+    },
+    "TOFU": {
+      "train": {
+        "images": 143,
+        "boxes": 169
+      },
+      "val": {
+        "images": 39,
+        "boxes": 46
+      },
+      "test": {
+        "images": 19,
+        "boxes": 22
+      }
+    },
+    "BUN_DAU": {
+      "train": {
+        "images": 280,
+        "boxes": 301
+      },
+      "val": {
+        "images": 31,
+        "boxes": 33
+      },
+      "test": {
+        "images": 18,
+        "boxes": 18
+      }
+    },
+    "STIR_FRIED_BEEF": {
+      "train": {
+        "images": 112,
+        "boxes": 112
+      },
+      "val": {
+        "images": 32,
+        "boxes": 32
+      },
+      "test": {
+        "images": 15,
+        "boxes": 15
+      }
+    },
+    "ORANGE_CITRUS": {
+      "train": {
+        "images": 235,
+        "boxes": 264
+      },
+      "val": {
+        "images": 69,
+        "boxes": 76
+      },
+      "test": {
+        "images": 36,
+        "boxes": 38
+      }
+    },
+    "BUN_MAM": {
+      "train": {
+        "images": 211,
+        "boxes": 211
+      },
+      "val": {
+        "images": 60,
+        "boxes": 60
+      },
+      "test": {
+        "images": 30,
+        "boxes": 30
+      }
+    },
+    "COM_XANH": {
+      "train": {
+        "images": 103,
+        "boxes": 107
+      },
+      "val": {
+        "images": 24,
+        "boxes": 24
+      },
+      "test": {
+        "images": 12,
+        "boxes": 13
+      }
+    },
+    "DRINK_WINE_CIDER": {
+      "train": {
+        "images": 271,
+        "boxes": 271
+      },
+      "val": {
+        "images": 70,
+        "boxes": 70
+      },
+      "test": {
+        "images": 37,
+        "boxes": 37
+      }
+    },
+    "BANH_TRANG_NUONG": {
+      "train": {
+        "images": 168,
+        "boxes": 168
+      },
+      "val": {
+        "images": 48,
+        "boxes": 48
+      },
+      "test": {
+        "images": 23,
+        "boxes": 23
+      }
+    },
+    "DRINK_SOY_NUT_MILK": {
+      "train": {
+        "images": 262,
+        "boxes": 262
+      },
+      "val": {
+        "images": 76,
+        "boxes": 76
+      },
+      "test": {
+        "images": 38,
+        "boxes": 38
+      }
+    },
+    "DRINK_BEER": {
+      "train": {
+        "images": 286,
+        "boxes": 286
+      },
+      "val": {
+        "images": 67,
+        "boxes": 67
+      },
+      "test": {
+        "images": 28,
+        "boxes": 28
+      }
+    },
+    "BO_KHO": {
+      "train": {
+        "images": 111,
+        "boxes": 111
+      },
+      "val": {
+        "images": 31,
+        "boxes": 31
+      },
+      "test": {
+        "images": 16,
+        "boxes": 16
+      }
+    },
+    "DRINK_KOMBUCHA_HERBAL": {
+      "train": {
+        "images": 310,
+        "boxes": 310
+      },
+      "val": {
+        "images": 80,
+        "boxes": 80
+      },
+      "test": {
+        "images": 36,
+        "boxes": 36
+      }
+    },
+    "DRAGON_FRUIT": {
+      "train": {
+        "images": 230,
+        "boxes": 230
+      },
+      "val": {
+        "images": 65,
+        "boxes": 65
+      },
+      "test": {
+        "images": 35,
+        "boxes": 35
+      }
+    },
+    "PINEAPPLE": {
+      "train": {
+        "images": 251,
+        "boxes": 256
+      },
+      "val": {
+        "images": 65,
+        "boxes": 65
+      },
+      "test": {
+        "images": 37,
+        "boxes": 39
+      }
+    },
+    "WHOLE_WHEAT_BREAD": {
+      "train": {
+        "images": 105,
+        "boxes": 105
+      },
+      "val": {
+        "images": 30,
+        "boxes": 30
+      },
+      "test": {
+        "images": 15,
+        "boxes": 15
+      }
+    },
+    "BANH_PIA_TRUNG_THU": {
+      "train": {
+        "images": 186,
+        "boxes": 186
+      },
+      "val": {
+        "images": 52,
+        "boxes": 52
+      },
+      "test": {
+        "images": 25,
+        "boxes": 25
+      }
+    },
+    "PEANUT_BUTTER": {
+      "train": {
+        "images": 161,
+        "boxes": 161
+      },
+      "val": {
+        "images": 45,
+        "boxes": 45
+      },
+      "test": {
+        "images": 22,
+        "boxes": 22
+      }
+    },
+    "BANH_BEO_BOT_LOC": {
+      "train": {
+        "images": 238,
+        "boxes": 238
+      },
+      "val": {
+        "images": 68,
+        "boxes": 68
+      },
+      "test": {
+        "images": 34,
+        "boxes": 34
+      }
+    },
+    "CABBAGE_SPINACH": {
+      "train": {
+        "images": 141,
+        "boxes": 141
+      },
+      "val": {
+        "images": 41,
+        "boxes": 41
+      },
+      "test": {
+        "images": 20,
+        "boxes": 20
+      }
+    },
+    "MANGO": {
+      "train": {
+        "images": 238,
+        "boxes": 238
+      },
+      "val": {
+        "images": 73,
+        "boxes": 73
+      },
+      "test": {
+        "images": 32,
+        "boxes": 32
+      }
+    },
+    "DRINK_YOGURT_PROBIOTIC": {
+      "train": {
+        "images": 268,
+        "boxes": 268
+      },
+      "val": {
+        "images": 74,
+        "boxes": 74
+      },
+      "test": {
+        "images": 36,
+        "boxes": 36
+      }
+    },
+    "BANH_GIO": {
+      "train": {
+        "images": 231,
+        "boxes": 239
+      },
+      "val": {
+        "images": 66,
+        "boxes": 70
+      },
+      "test": {
+        "images": 32,
+        "boxes": 32
+      }
+    },
+    "STRAWBERRY_BERRY": {
+      "train": {
+        "images": 237,
+        "boxes": 259
+      },
+      "val": {
+        "images": 70,
+        "boxes": 74
+      },
+      "test": {
+        "images": 33,
+        "boxes": 35
+      }
+    },
+    "SUP_CUA": {
+      "train": {
+        "images": 78,
+        "boxes": 78
+      },
+      "val": {
+        "images": 22,
+        "boxes": 22
+      },
+      "test": {
+        "images": 11,
+        "boxes": 11
+      }
+    },
+    "TRUNG_VIT_LON": {
+      "train": {
+        "images": 154,
+        "boxes": 154
+      },
+      "val": {
+        "images": 44,
+        "boxes": 44
+      },
+      "test": {
+        "images": 21,
+        "boxes": 21
+      }
+    },
+    "BOILED_CHICKEN_BREAST": {
+      "train": {
+        "images": 117,
+        "boxes": 117
+      },
+      "val": {
+        "images": 32,
+        "boxes": 32
+      },
+      "test": {
+        "images": 16,
+        "boxes": 16
+      }
+    },
+    "CHE_TROINUOC": {
+      "train": {
+        "images": 219,
+        "boxes": 219
+      },
+      "val": {
+        "images": 63,
+        "boxes": 63
+      },
+      "test": {
+        "images": 31,
+        "boxes": 31
+      }
+    },
+    "GRAPES": {
+      "train": {
+        "images": 138,
+        "boxes": 138
+      },
+      "val": {
+        "images": 38,
+        "boxes": 38
+      },
+      "test": {
+        "images": 19,
+        "boxes": 19
+      }
+    },
+    "XOI_MAN": {
+      "train": {
+        "images": 261,
+        "boxes": 274
+      },
+      "val": {
+        "images": 35,
+        "boxes": 35
+      },
+      "test": {
+        "images": 19,
+        "boxes": 19
+      }
+    },
+    "CORN_BOILED": {
+      "train": {
+        "images": 141,
+        "boxes": 141
+      },
+      "val": {
+        "images": 42,
+        "boxes": 42
+      },
+      "test": {
+        "images": 21,
+        "boxes": 21
+      }
+    },
+    "CARROT_VEG": {
+      "train": {
+        "images": 103,
+        "boxes": 103
+      },
+      "val": {
+        "images": 29,
+        "boxes": 29
+      },
+      "test": {
+        "images": 14,
+        "boxes": 14
+      }
+    },
+    "TUNA_CANNED": {
+      "train": {
+        "images": 200,
+        "boxes": 200
+      },
+      "val": {
+        "images": 55,
+        "boxes": 55
+      },
+      "test": {
+        "images": 28,
+        "boxes": 28
+      }
+    },
+    "BANH_CUON": {
+      "train": {
+        "images": 228,
+        "boxes": 231
+      },
+      "val": {
+        "images": 62,
+        "boxes": 63
+      },
+      "test": {
+        "images": 31,
+        "boxes": 31
+      }
+    },
+    "GUAVA": {
+      "train": {
+        "images": 244,
+        "boxes": 244
+      },
+      "val": {
+        "images": 64,
+        "boxes": 64
+      },
+      "test": {
+        "images": 35,
+        "boxes": 35
+      }
+    },
+    "PEACH_PLUM_APRICOT": {
+      "train": {
+        "images": 226,
+        "boxes": 230
+      },
+      "val": {
+        "images": 66,
+        "boxes": 69
+      },
+      "test": {
+        "images": 34,
+        "boxes": 35
+      }
+    },
+    "PAPAYA": {
+      "train": {
+        "images": 209,
+        "boxes": 209
+      },
+      "val": {
+        "images": 61,
+        "boxes": 61
+      },
+      "test": {
+        "images": 29,
+        "boxes": 29
+      }
+    },
+    "POMELO_GRAPEFRUIT": {
+      "train": {
+        "images": 244,
+        "boxes": 244
+      },
+      "val": {
+        "images": 69,
+        "boxes": 69
+      },
+      "test": {
+        "images": 39,
+        "boxes": 39
+      }
+    },
+    "JACKFRUIT_DURIAN": {
+      "train": {
+        "images": 194,
+        "boxes": 194
+      },
+      "val": {
+        "images": 55,
+        "boxes": 55
+      },
+      "test": {
+        "images": 28,
+        "boxes": 28
+      }
+    },
+    "DRIED_FRUIT_NUT_SNACK": {
+      "train": {
+        "images": 290,
+        "boxes": 290
+      },
+      "val": {
+        "images": 75,
+        "boxes": 75
+      },
+      "test": {
+        "images": 40,
+        "boxes": 40
+      }
+    },
+    "PEAR_FRUIT": {
+      "train": {
+        "images": 243,
+        "boxes": 243
+      },
+      "val": {
+        "images": 72,
+        "boxes": 72
+      },
+      "test": {
+        "images": 35,
+        "boxes": 35
+      }
+    },
+    "LYCHEE_LONGAN_RAMBUTAN": {
+      "train": {
+        "images": 238,
+        "boxes": 238
+      },
+      "val": {
+        "images": 63,
+        "boxes": 63
+      },
+      "test": {
+        "images": 34,
+        "boxes": 34
+      }
+    },
+    "GUMMY_HARD_CANDY": {
+      "train": {
+        "images": 745,
+        "boxes": 766
+      },
+      "val": {
+        "images": 207,
+        "boxes": 212
+      },
+      "test": {
+        "images": 108,
+        "boxes": 109
+      }
+    },
+    "PROTEIN_ENERGY_BAR": {
+      "train": {
+        "images": 298,
+        "boxes": 298
+      },
+      "val": {
+        "images": 89,
+        "boxes": 89
+      },
+      "test": {
+        "images": 47,
+        "boxes": 47
+      }
+    },
+    "WAFER_RICE_CRACKER": {
+      "train": {
+        "images": 322,
+        "boxes": 322
+      },
+      "val": {
+        "images": 100,
+        "boxes": 100
+      },
+      "test": {
+        "images": 44,
+        "boxes": 44
+      }
+    },
+    "KIWI_MELON": {
+      "train": {
+        "images": 245,
+        "boxes": 252
+      },
+      "val": {
+        "images": 68,
+        "boxes": 68
+      },
+      "test": {
+        "images": 31,
+        "boxes": 31
+      }
+    },
+    "AVOCADO": {
+      "train": {
+        "images": 99,
+        "boxes": 116
+      },
+      "val": {
+        "images": 28,
+        "boxes": 33
+      },
+      "test": {
+        "images": 14,
+        "boxes": 17
+      }
+    },
+    "BOILED_EGG": {
+      "train": {
+        "images": 68,
+        "boxes": 110
+      },
+      "val": {
+        "images": 19,
+        "boxes": 34
+      },
+      "test": {
+        "images": 10,
+        "boxes": 17
+      }
+    },
+    "LEAN_PORK": {
+      "train": {
+        "images": 152,
+        "boxes": 152
+      },
+      "val": {
+        "images": 44,
+        "boxes": 44
+      },
+      "test": {
+        "images": 22,
+        "boxes": 22
+      }
+    },
+    "CHERRY_TOMATO": {
+      "train": {
+        "images": 107,
+        "boxes": 114
+      },
+      "val": {
+        "images": 29,
+        "boxes": 32
+      },
+      "test": {
+        "images": 15,
+        "boxes": 16
+      }
+    },
+    "CUCUMBER": {
+      "train": {
+        "images": 96,
+        "boxes": 104
+      },
+      "val": {
+        "images": 27,
+        "boxes": 28
+      },
+      "test": {
+        "images": 14,
+        "boxes": 15
+      }
+    },
+    "SWEET_POTATO": {
+      "train": {
+        "images": 73,
+        "boxes": 75
+      },
+      "val": {
+        "images": 21,
+        "boxes": 23
+      },
+      "test": {
+        "images": 10,
+        "boxes": 10
+      }
+    },
+    "BROWN_RICE": {
+      "train": {
+        "images": 31,
+        "boxes": 31
+      },
+      "val": {
+        "images": 9,
+        "boxes": 9
+      },
+      "test": {
+        "images": 4,
+        "boxes": 4
+      }
+    },
+    "OATMEAL": {
+      "train": {
+        "images": 58,
+        "boxes": 58
+      },
+      "val": {
+        "images": 17,
+        "boxes": 17
+      },
+      "test": {
+        "images": 8,
+        "boxes": 8
+      }
+    },
+    "GREEK_YOGURT": {
+      "train": {
+        "images": 141,
+        "boxes": 141
+      },
+      "val": {
+        "images": 40,
+        "boxes": 40
+      },
+      "test": {
+        "images": 20,
+        "boxes": 20
+      }
+    },
+    "DRINK_COCONUT_WATER": {
+      "train": {
+        "images": 64,
+        "boxes": 64
+      },
+      "val": {
+        "images": 18,
+        "boxes": 18
+      },
+      "test": {
+        "images": 9,
+        "boxes": 9
+      }
+    },
+    "WHEY_SHAKE": {
+      "train": {
+        "images": 250,
+        "boxes": 250
+      },
+      "val": {
+        "images": 56,
+        "boxes": 56
+      },
+      "test": {
+        "images": 28,
+        "boxes": 28
+      }
+    },
+    "BANH_BAO": {
+      "train": {
+        "images": 43,
+        "boxes": 43
+      },
+      "val": {
+        "images": 12,
+        "boxes": 12
+      },
+      "test": {
+        "images": 6,
+        "boxes": 6
+      }
+    },
+    "HU_TIEU": {
+      "train": {
+        "images": 238,
+        "boxes": 238
+      },
+      "val": {
+        "images": 68,
+        "boxes": 68
+      },
+      "test": {
+        "images": 34,
+        "boxes": 34
+      }
+    },
+    "BANH_CHUNG_TET": {
+      "train": {
+        "images": 225,
+        "boxes": 225
+      },
+      "val": {
+        "images": 64,
+        "boxes": 64
+      },
+      "test": {
+        "images": 32,
+        "boxes": 32
+      }
+    },
+    "BANH_XEO": {
+      "train": {
+        "images": 238,
+        "boxes": 238
+      },
+      "val": {
+        "images": 68,
+        "boxes": 68
+      },
+      "test": {
+        "images": 34,
+        "boxes": 34
+      }
+    },
+    "BUN_CHA": {
+      "train": {
+        "images": 205,
+        "boxes": 212
+      },
+      "val": {
+        "images": 54,
+        "boxes": 57
+      },
+      "test": {
+        "images": 23,
+        "boxes": 23
+      }
+    },
+    "MI_QUANG_XAO": {
+      "train": {
+        "images": 238,
+        "boxes": 238
+      },
+      "val": {
+        "images": 68,
+        "boxes": 68
+      },
+      "test": {
+        "images": 34,
+        "boxes": 34
+      }
+    },
+    "COM_GA_XOI_MO": {
+      "train": {
+        "images": 86,
+        "boxes": 86
+      },
+      "val": {
+        "images": 25,
+        "boxes": 25
+      },
+      "test": {
+        "images": 12,
+        "boxes": 12
+      }
+    },
+    "GOI_CUON_NEM": {
+      "train": {
+        "images": 160,
+        "boxes": 163
+      },
+      "val": {
+        "images": 34,
+        "boxes": 34
+      },
+      "test": {
+        "images": 19,
+        "boxes": 19
+      }
+    },
+    "THIT_KHO_TRUNG": {
+      "train": {
+        "images": 45,
+        "boxes": 45
+      },
+      "val": {
+        "images": 13,
+        "boxes": 13
+      },
+      "test": {
+        "images": 6,
+        "boxes": 6
+      }
+    },
+    "BUN_RIEU": {
+      "train": {
+        "images": 126,
+        "boxes": 126
+      },
+      "val": {
+        "images": 36,
+        "boxes": 36
+      },
+      "test": {
+        "images": 18,
+        "boxes": 18
+      }
+    },
+    "CA_KHO_TO": {
+      "train": {
+        "images": 126,
+        "boxes": 126
+      },
+      "val": {
+        "images": 36,
+        "boxes": 36
+      },
+      "test": {
+        "images": 18,
+        "boxes": 18
+      }
+    },
+    "CANH_CHUA_CA": {
+      "train": {
+        "images": 126,
+        "boxes": 126
+      },
+      "val": {
+        "images": 36,
+        "boxes": 36
+      },
+      "test": {
+        "images": 18,
+        "boxes": 18
+      }
+    },
+    "BANH_MI_THIT": {
+      "train": {
+        "images": 284,
+        "boxes": 301
+      },
+      "val": {
+        "images": 23,
+        "boxes": 24
+      },
+      "test": {
+        "images": 12,
+        "boxes": 15
+      }
+    },
+    "BUN_BO_HUE": {
+      "train": {
+        "images": 251,
+        "boxes": 278
+      },
+      "val": {
+        "images": 43,
+        "boxes": 46
+      },
+      "test": {
+        "images": 18,
+        "boxes": 19
+      }
+    },
+    "BEEF_PHO": {
+      "train": {
+        "images": 235,
+        "boxes": 245
+      },
+      "val": {
+        "images": 26,
+        "boxes": 27
+      },
+      "test": {
+        "images": 10,
+        "boxes": 12
+      }
+    },
+    "COM_TAM_SUON": {
+      "train": {
+        "images": 278,
+        "boxes": 294
+      },
+      "val": {
+        "images": 20,
+        "boxes": 23
+      },
+      "test": {
+        "images": 13,
+        "boxes": 14
+      }
+    }
+  },
+  "source_class_mapping": [
+    {
+      "source": "branded-beverages",
+      "label": "drink-bottled-coffee",
+      "class_code": "DRINK_BOTTLED_COFFEE",
+      "boxes": 613
+    },
+    {
+      "source": "branded-beverages",
+      "label": "drink-bottled-tea",
+      "class_code": "DRINK_BOTTLED_TEA",
+      "boxes": 444
+    },
+    {
+      "source": "branded-beverages",
+      "label": "drink-citrus-soda",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 660
+    },
+    {
+      "source": "branded-beverages",
+      "label": "drink-cola",
+      "class_code": "DRINK_COLA",
+      "boxes": 471
+    },
+    {
+      "source": "branded-beverages",
+      "label": "drink-energy",
+      "class_code": "DRINK_ENERGY",
+      "boxes": 360
+    },
+    {
+      "source": "branded-beverages",
+      "label": "drink-milk-carton",
+      "class_code": "DRINK_MILK_CARTON",
+      "boxes": 190
+    },
+    {
+      "source": "branded-beverages",
+      "label": "drink-mineral-water",
+      "class_code": "DRINK_MINERAL_WATER",
+      "boxes": 503
+    },
+    {
+      "source": "branded-beverages",
+      "label": "drink-sports-isotonic",
+      "class_code": "DRINK_SPORTS_ISOTONIC",
+      "boxes": 433
+    },
+    {
+      "source": "branded-beverages",
+      "label": "juice",
+      "class_code": "FRUIT_JUICE_SMOOTHIE",
+      "boxes": 148
+    },
+    {
+      "source": "chicken",
+      "label": "cookedchicken",
+      "class_code": "GRILLED_CHICKEN_BREAST",
+      "boxes": 49
+    },
+    {
+      "source": "chicken",
+      "label": "uncookedchicken",
+      "class_code": null,
+      "boxes": 108
+    },
+    {
+      "source": "coco-val",
+      "label": "apple",
+      "class_code": "APPLE",
+      "boxes": 151
+    },
+    {
+      "source": "coco-val",
+      "label": "banana",
+      "class_code": "BANANA",
+      "boxes": 296
+    },
+    {
+      "source": "coco-val",
+      "label": "bottle",
+      "class_code": "BOTTLED_DRINK",
+      "boxes": 424
+    },
+    {
+      "source": "coco-val",
+      "label": "broccoli",
+      "class_code": "BROCCOLI",
+      "boxes": 287
+    },
+    {
+      "source": "coco-val",
+      "label": "cake",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 237
+    },
+    {
+      "source": "coco-val",
+      "label": "cup",
+      "class_code": "COFFEE_MILK_TEA",
+      "boxes": 433
+    },
+    {
+      "source": "coco-val",
+      "label": "donut",
+      "class_code": "DONUT_WAFFLE_PANCAKE",
+      "boxes": 216
+    },
+    {
+      "source": "coco-val",
+      "label": "hot dog",
+      "class_code": "BURGER_PIZZA_FASTFOOD",
+      "boxes": 98
+    },
+    {
+      "source": "coco-val",
+      "label": "pizza",
+      "class_code": "BURGER_PIZZA_FASTFOOD",
+      "boxes": 248
+    },
+    {
+      "source": "food-detection",
+      "label": "ayam",
+      "class_code": null,
+      "boxes": 121
+    },
+    {
+      "source": "food-detection",
+      "label": "blueberry-muffin",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 140
+    },
+    {
+      "source": "food-detection",
+      "label": "bubur",
+      "class_code": "CHAO_THIT",
+      "boxes": 145
+    },
+    {
+      "source": "food-detection",
+      "label": "burger",
+      "class_code": "BURGER_PIZZA_FASTFOOD",
+      "boxes": 151
+    },
+    {
+      "source": "food-detection",
+      "label": "chocolate-chip-cookie",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 135
+    },
+    {
+      "source": "food-detection",
+      "label": "croissant",
+      "class_code": "CROISSANT_SWEET_BREAD",
+      "boxes": 127
+    },
+    {
+      "source": "food-detection",
+      "label": "doughnut",
+      "class_code": "DONUT_WAFFLE_PANCAKE",
+      "boxes": 153
+    },
+    {
+      "source": "food-detection",
+      "label": "es-pisang-ijo",
+      "class_code": null,
+      "boxes": 104
+    },
+    {
+      "source": "food-detection",
+      "label": "french-fries",
+      "class_code": "FRENCH_FRIES",
+      "boxes": 177
+    },
+    {
+      "source": "food-detection",
+      "label": "ikan-goreng",
+      "class_code": "CA_CHIEN_NUONG",
+      "boxes": 140
+    },
+    {
+      "source": "food-detection",
+      "label": "kacang-mete",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 125
+    },
+    {
+      "source": "food-detection",
+      "label": "kangkung",
+      "class_code": "RAU_MUONG_XAO",
+      "boxes": 156
+    },
+    {
+      "source": "food-detection",
+      "label": "klepon",
+      "class_code": null,
+      "boxes": 177
+    },
+    {
+      "source": "food-detection",
+      "label": "kopi-hitam",
+      "class_code": "COFFEE_MILK_TEA",
+      "boxes": 122
+    },
+    {
+      "source": "food-detection",
+      "label": "macaroni-cheese",
+      "class_code": "SPAGHETTI_PASTA",
+      "boxes": 172
+    },
+    {
+      "source": "food-detection",
+      "label": "martabak-manis",
+      "class_code": null,
+      "boxes": 103
+    },
+    {
+      "source": "food-detection",
+      "label": "mie-ayam",
+      "class_code": null,
+      "boxes": 170
+    },
+    {
+      "source": "food-detection",
+      "label": "nasi-goreng",
+      "class_code": "COM_CHIEN",
+      "boxes": 160
+    },
+    {
+      "source": "food-detection",
+      "label": "nasi-putih",
+      "class_code": "WHITE_RICE",
+      "boxes": 199
+    },
+    {
+      "source": "food-detection",
+      "label": "onde-onde",
+      "class_code": null,
+      "boxes": 101
+    },
+    {
+      "source": "food-detection",
+      "label": "pancake",
+      "class_code": "DONUT_WAFFLE_PANCAKE",
+      "boxes": 190
+    },
+    {
+      "source": "food-detection",
+      "label": "pempek",
+      "class_code": null,
+      "boxes": 141
+    },
+    {
+      "source": "food-detection",
+      "label": "pizza",
+      "class_code": "BURGER_PIZZA_FASTFOOD",
+      "boxes": 107
+    },
+    {
+      "source": "food-detection",
+      "label": "red-velvet",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 142
+    },
+    {
+      "source": "food-detection",
+      "label": "rendang",
+      "class_code": null,
+      "boxes": 141
+    },
+    {
+      "source": "food-detection",
+      "label": "roti-slice",
+      "class_code": "CROISSANT_SWEET_BREAD",
+      "boxes": 157
+    },
+    {
+      "source": "food-detection",
+      "label": "salad",
+      "class_code": "GREEN_SALAD",
+      "boxes": 132
+    },
+    {
+      "source": "food-detection",
+      "label": "salmon",
+      "class_code": "SALMON_FILLET",
+      "boxes": 137
+    },
+    {
+      "source": "food-detection",
+      "label": "sate",
+      "class_code": "NEM_CHUA_NUONG",
+      "boxes": 118
+    },
+    {
+      "source": "food-detection",
+      "label": "sayur-asem",
+      "class_code": null,
+      "boxes": 142
+    },
+    {
+      "source": "food-detection",
+      "label": "seafood",
+      "class_code": "OC_HAI_SAN",
+      "boxes": 221
+    },
+    {
+      "source": "food-detection",
+      "label": "semangka",
+      "class_code": "WATERMELON",
+      "boxes": 99
+    },
+    {
+      "source": "food-detection",
+      "label": "soto-ayam",
+      "class_code": null,
+      "boxes": 147
+    },
+    {
+      "source": "food-detection",
+      "label": "spaghetti-bolognese",
+      "class_code": "SPAGHETTI_PASTA",
+      "boxes": 142
+    },
+    {
+      "source": "food-detection",
+      "label": "steak",
+      "class_code": "BEEF_STEAK",
+      "boxes": 146
+    },
+    {
+      "source": "food-detection",
+      "label": "sushi-makizushi",
+      "class_code": "SUSHI_ROLL",
+      "boxes": 100
+    },
+    {
+      "source": "food-detection",
+      "label": "sushi-nigiri",
+      "class_code": "SUSHI_ROLL",
+      "boxes": 136
+    },
+    {
+      "source": "food-detection",
+      "label": "telur-balado",
+      "class_code": null,
+      "boxes": 178
+    },
+    {
+      "source": "food-detection",
+      "label": "telur-dadar",
+      "class_code": "FRIED_EGG",
+      "boxes": 142
+    },
+    {
+      "source": "food-detection",
+      "label": "telur-mata-sapi",
+      "class_code": "FRIED_EGG",
+      "boxes": 156
+    },
+    {
+      "source": "foodseg103",
+      "label": "almond",
+      "class_code": "ALMONDS",
+      "boxes": 219
+    },
+    {
+      "source": "foodseg103",
+      "label": "apple",
+      "class_code": "APPLE",
+      "boxes": 206
+    },
+    {
+      "source": "foodseg103",
+      "label": "banana",
+      "class_code": "BANANA",
+      "boxes": 198
+    },
+    {
+      "source": "foodseg103",
+      "label": "biscuit",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 342
+    },
+    {
+      "source": "foodseg103",
+      "label": "bread",
+      "class_code": "CROISSANT_SWEET_BREAD",
+      "boxes": 913
+    },
+    {
+      "source": "foodseg103",
+      "label": "broccoli",
+      "class_code": "BROCCOLI",
+      "boxes": 418
+    },
+    {
+      "source": "foodseg103",
+      "label": "cake",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 410
+    },
+    {
+      "source": "foodseg103",
+      "label": "candy",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 64
+    },
+    {
+      "source": "foodseg103",
+      "label": "cashew",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 67
+    },
+    {
+      "source": "foodseg103",
+      "label": "chicken_duck",
+      "class_code": "GRILLED_CHICKEN_BREAST",
+      "boxes": 489
+    },
+    {
+      "source": "foodseg103",
+      "label": "chocolate",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 146
+    },
+    {
+      "source": "foodseg103",
+      "label": "coffee",
+      "class_code": "COFFEE_MILK_TEA",
+      "boxes": 190
+    },
+    {
+      "source": "foodseg103",
+      "label": "egg_tart",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 5
+    },
+    {
+      "source": "foodseg103",
+      "label": "french_fries",
+      "class_code": "FRENCH_FRIES",
+      "boxes": 256
+    },
+    {
+      "source": "foodseg103",
+      "label": "hamburg",
+      "class_code": "BURGER_PIZZA_FASTFOOD",
+      "boxes": 6
+    },
+    {
+      "source": "foodseg103",
+      "label": "ice_cream",
+      "class_code": "ICE_CREAM_DESSERT",
+      "boxes": 562
+    },
+    {
+      "source": "foodseg103",
+      "label": "juice",
+      "class_code": "FRUIT_JUICE_SMOOTHIE",
+      "boxes": 196
+    },
+    {
+      "source": "foodseg103",
+      "label": "lettuce",
+      "class_code": "GREEN_SALAD",
+      "boxes": 460
+    },
+    {
+      "source": "foodseg103",
+      "label": "milk",
+      "class_code": "COFFEE_MILK_TEA",
+      "boxes": 77
+    },
+    {
+      "source": "foodseg103",
+      "label": "milkshake",
+      "class_code": "COFFEE_MILK_TEA",
+      "boxes": 115
+    },
+    {
+      "source": "foodseg103",
+      "label": "peanut",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 17
+    },
+    {
+      "source": "foodseg103",
+      "label": "pie",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 348
+    },
+    {
+      "source": "foodseg103",
+      "label": "pizza",
+      "class_code": "BURGER_PIZZA_FASTFOOD",
+      "boxes": 73
+    },
+    {
+      "source": "foodseg103",
+      "label": "popcorn",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 25
+    },
+    {
+      "source": "foodseg103",
+      "label": "pudding",
+      "class_code": "ICE_CREAM_DESSERT",
+      "boxes": 6
+    },
+    {
+      "source": "foodseg103",
+      "label": "rice",
+      "class_code": "WHITE_RICE",
+      "boxes": 363
+    },
+    {
+      "source": "foodseg103",
+      "label": "salad",
+      "class_code": "GREEN_SALAD",
+      "boxes": 22
+    },
+    {
+      "source": "foodseg103",
+      "label": "shrimp",
+      "class_code": "STEAMED_SHRIMP",
+      "boxes": 228
+    },
+    {
+      "source": "foodseg103",
+      "label": "steak",
+      "class_code": "BEEF_STEAK",
+      "boxes": 432
+    },
+    {
+      "source": "foodseg103",
+      "label": "tea",
+      "class_code": "COFFEE_MILK_TEA",
+      "boxes": 31
+    },
+    {
+      "source": "foodseg103",
+      "label": "tofu",
+      "class_code": "TOFU",
+      "boxes": 104
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "apple",
+      "class_code": "APPLE",
+      "boxes": 312
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "banana",
+      "class_code": "BANANA",
+      "boxes": 377
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "cake",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 247
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "candy",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 294
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "cookie",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 333
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "doughnut",
+      "class_code": "DONUT_WAFFLE_PANCAKE",
+      "boxes": 413
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "hot dog",
+      "class_code": "BURGER_PIZZA_FASTFOOD",
+      "boxes": 370
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "ice cream",
+      "class_code": "ICE_CREAM_DESSERT",
+      "boxes": 300
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "juice",
+      "class_code": "FRUIT_JUICE_SMOOTHIE",
+      "boxes": 299
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "muffin",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 335
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "popcorn",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 392
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "pretzel",
+      "class_code": "CROISSANT_SWEET_BREAD",
+      "boxes": 376
+    },
+    {
+      "source": "matthijs-snacks",
+      "label": "waffle",
+      "class_code": "DONUT_WAFFLE_PANCAKE",
+      "boxes": 425
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "ALMONDS",
+      "class_code": "ALMONDS",
+      "boxes": 42
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "APPLE",
+      "class_code": "APPLE",
+      "boxes": 38
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BANANA",
+      "class_code": "BANANA",
+      "boxes": 31
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BANH_BEO_BOT_LOC",
+      "class_code": "BANH_BEO_BOT_LOC",
+      "boxes": 41
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BANH_CUON",
+      "class_code": "BANH_CUON",
+      "boxes": 23
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BANH_GIO",
+      "class_code": "BANH_GIO",
+      "boxes": 45
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BANH_PIA_TRUNG_THU",
+      "class_code": "BANH_PIA_TRUNG_THU",
+      "boxes": 45
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BANH_TRANG_NUONG",
+      "class_code": "BANH_TRANG_NUONG",
+      "boxes": 42
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BEEF_STEAK",
+      "class_code": "BEEF_STEAK",
+      "boxes": 40
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BOILED_CHICKEN_BREAST",
+      "class_code": "BOILED_CHICKEN_BREAST",
+      "boxes": 35
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BO_KHO",
+      "class_code": "BO_KHO",
+      "boxes": 39
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BROCCOLI",
+      "class_code": "BROCCOLI",
+      "boxes": 31
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BUN_DAU",
+      "class_code": "BUN_DAU",
+      "boxes": 35
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BUN_MAM",
+      "class_code": "BUN_MAM",
+      "boxes": 32
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "BURGER_PIZZA_FASTFOOD",
+      "class_code": "BURGER_PIZZA_FASTFOOD",
+      "boxes": 23
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CABBAGE_SPINACH",
+      "class_code": "CABBAGE_SPINACH",
+      "boxes": 30
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CAKE_MUFFIN_PASTRY",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 29
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CARROT_VEG",
+      "class_code": "CARROT_VEG",
+      "boxes": 34
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CA_CHIEN_NUONG",
+      "class_code": "CA_CHIEN_NUONG",
+      "boxes": 36
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CHAO_THIT",
+      "class_code": "CHAO_THIT",
+      "boxes": 27
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CHE_TROINUOC",
+      "class_code": "CHE_TROINUOC",
+      "boxes": 42
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CHIPS_POPCORN_SNACK",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 40
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CHOCOLATE_CANDY",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 41
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "COFFEE_MILK_TEA",
+      "class_code": "COFFEE_MILK_TEA",
+      "boxes": 43
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "COM_XANH",
+      "class_code": "COM_XANH",
+      "boxes": 29
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "COOKIE_BISCUIT",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 37
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CORN_BOILED",
+      "class_code": "CORN_BOILED",
+      "boxes": 32
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "CROISSANT_SWEET_BREAD",
+      "class_code": "CROISSANT_SWEET_BREAD",
+      "boxes": 33
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRAGON_FRUIT",
+      "class_code": "DRAGON_FRUIT",
+      "boxes": 26
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_BEER",
+      "class_code": "DRINK_BEER",
+      "boxes": 178
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_BOTTLED_COFFEE",
+      "class_code": "DRINK_BOTTLED_COFFEE",
+      "boxes": 465
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_BOTTLED_TEA",
+      "class_code": "DRINK_BOTTLED_TEA",
+      "boxes": 760
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_CITRUS_SODA",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 172
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_COLA",
+      "class_code": "DRINK_COLA",
+      "boxes": 161
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_ENERGY",
+      "class_code": "DRINK_ENERGY",
+      "boxes": 1066
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_KOMBUCHA_HERBAL",
+      "class_code": "DRINK_KOMBUCHA_HERBAL",
+      "boxes": 362
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_MILK_CARTON",
+      "class_code": "DRINK_MILK_CARTON",
+      "boxes": 165
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_MINERAL_WATER",
+      "class_code": "DRINK_MINERAL_WATER",
+      "boxes": 161
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_SOY_NUT_MILK",
+      "class_code": "DRINK_SOY_NUT_MILK",
+      "boxes": 144
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_SPORTS_ISOTONIC",
+      "class_code": "DRINK_SPORTS_ISOTONIC",
+      "boxes": 341
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_WINE_CIDER",
+      "class_code": "DRINK_WINE_CIDER",
+      "boxes": 147
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "DRINK_YOGURT_PROBIOTIC",
+      "class_code": "DRINK_YOGURT_PROBIOTIC",
+      "boxes": 170
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "FRENCH_FRIES",
+      "class_code": "FRENCH_FRIES",
+      "boxes": 28
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "FRUIT_JUICE_SMOOTHIE",
+      "class_code": "FRUIT_JUICE_SMOOTHIE",
+      "boxes": 41
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "GRAPES",
+      "class_code": "GRAPES",
+      "boxes": 39
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "GREEN_SALAD",
+      "class_code": "GREEN_SALAD",
+      "boxes": 29
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "GRILLED_CHICKEN_BREAST",
+      "class_code": "GRILLED_CHICKEN_BREAST",
+      "boxes": 31
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "ICE_CREAM_DESSERT",
+      "class_code": "ICE_CREAM_DESSERT",
+      "boxes": 45
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "MANGO",
+      "class_code": "MANGO",
+      "boxes": 39
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "NEM_CHUA_NUONG",
+      "class_code": "NEM_CHUA_NUONG",
+      "boxes": 42
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "OC_HAI_SAN",
+      "class_code": "OC_HAI_SAN",
+      "boxes": 46
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "ORANGE_CITRUS",
+      "class_code": "ORANGE_CITRUS",
+      "boxes": 36
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "PEANUT_BUTTER",
+      "class_code": "PEANUT_BUTTER",
+      "boxes": 40
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "PINEAPPLE",
+      "class_code": "PINEAPPLE",
+      "boxes": 32
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "SPAGHETTI_PASTA",
+      "class_code": "SPAGHETTI_PASTA",
+      "boxes": 43
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "STEAMED_SHRIMP",
+      "class_code": "STEAMED_SHRIMP",
+      "boxes": 39
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "STIR_FRIED_BEEF",
+      "class_code": "STIR_FRIED_BEEF",
+      "boxes": 43
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "STRAWBERRY_BERRY",
+      "class_code": "STRAWBERRY_BERRY",
+      "boxes": 35
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "SUP_CUA",
+      "class_code": "SUP_CUA",
+      "boxes": 43
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "TOFU",
+      "class_code": "TOFU",
+      "boxes": 29
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "TRUNG_VIT_LON",
+      "class_code": "TRUNG_VIT_LON",
+      "boxes": 35
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "TUNA_CANNED",
+      "class_code": "TUNA_CANNED",
+      "boxes": 43
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "WATERMELON",
+      "class_code": "WATERMELON",
+      "boxes": 45
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "WHITE_RICE",
+      "class_code": "WHITE_RICE",
+      "boxes": 30
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "WHOLE_WHEAT_BREAD",
+      "class_code": "WHOLE_WHEAT_BREAD",
+      "boxes": 40
+    },
+    {
+      "source": "multi-item-v18",
+      "label": "XOI_MAN",
+      "class_code": "XOI_MAN",
+      "boxes": 39
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "APPLE",
+      "class_code": "APPLE",
+      "boxes": 105
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "BANANA",
+      "class_code": null,
+      "boxes": 130
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "CAKE_MUFFIN_PASTRY",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 142
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "CHIPS_POPCORN_SNACK",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 144
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "CHOCOLATE_CANDY",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 142
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "COOKIE_BISCUIT",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 130
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRAGON_FRUIT",
+      "class_code": "DRAGON_FRUIT",
+      "boxes": 142
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRIED_FRUIT_NUT_SNACK",
+      "class_code": "DRIED_FRUIT_NUT_SNACK",
+      "boxes": 147
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_BEER",
+      "class_code": "DRINK_BEER",
+      "boxes": 47
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_BOTTLED_COFFEE",
+      "class_code": "DRINK_BOTTLED_COFFEE",
+      "boxes": 35
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_BOTTLED_TEA",
+      "class_code": "DRINK_BOTTLED_TEA",
+      "boxes": 39
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_CITRUS_SODA",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 34
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_COLA",
+      "class_code": "DRINK_COLA",
+      "boxes": 38
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_ENERGY",
+      "class_code": "DRINK_ENERGY",
+      "boxes": 36
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_KOMBUCHA_HERBAL",
+      "class_code": "DRINK_KOMBUCHA_HERBAL",
+      "boxes": 43
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_MILK_CARTON",
+      "class_code": "DRINK_MILK_CARTON",
+      "boxes": 36
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_MINERAL_WATER",
+      "class_code": "DRINK_MINERAL_WATER",
+      "boxes": 39
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_SOY_NUT_MILK",
+      "class_code": "DRINK_SOY_NUT_MILK",
+      "boxes": 40
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_SPORTS_ISOTONIC",
+      "class_code": "DRINK_SPORTS_ISOTONIC",
+      "boxes": 34
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_WINE_CIDER",
+      "class_code": "DRINK_WINE_CIDER",
+      "boxes": 41
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "DRINK_YOGURT_PROBIOTIC",
+      "class_code": "DRINK_YOGURT_PROBIOTIC",
+      "boxes": 37
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "GUAVA",
+      "class_code": "GUAVA",
+      "boxes": 127
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 150
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "JACKFRUIT_DURIAN",
+      "class_code": "JACKFRUIT_DURIAN",
+      "boxes": 105
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "KIWI_MELON",
+      "class_code": "KIWI_MELON",
+      "boxes": 110
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "LYCHEE_LONGAN_RAMBUTAN",
+      "class_code": "LYCHEE_LONGAN_RAMBUTAN",
+      "boxes": 107
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "MANGO",
+      "class_code": "MANGO",
+      "boxes": 114
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "ORANGE_CITRUS",
+      "class_code": "ORANGE_CITRUS",
+      "boxes": 105
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "PAPAYA",
+      "class_code": "PAPAYA",
+      "boxes": 114
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "PEACH_PLUM_APRICOT",
+      "class_code": "PEACH_PLUM_APRICOT",
+      "boxes": 132
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "PEAR_FRUIT",
+      "class_code": "PEAR_FRUIT",
+      "boxes": 125
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "PINEAPPLE",
+      "class_code": "PINEAPPLE",
+      "boxes": 137
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "POMELO_GRAPEFRUIT",
+      "class_code": "POMELO_GRAPEFRUIT",
+      "boxes": 129
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "PROTEIN_ENERGY_BAR",
+      "class_code": "PROTEIN_ENERGY_BAR",
+      "boxes": 165
+    },
+    {
+      "source": "multi-item-v20",
+      "label": "WAFER_RICE_CRACKER",
+      "class_code": "WAFER_RICE_CRACKER",
+      "boxes": 163
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "APPLE",
+      "class_code": "APPLE",
+      "boxes": 10
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "AVOCADO",
+      "class_code": "AVOCADO",
+      "boxes": 5
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "BANANA",
+      "class_code": "BANANA",
+      "boxes": 9
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "CAKE_MUFFIN_PASTRY",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 223
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "CHIPS_POPCORN_SNACK",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 1680
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "CHOCOLATE_CANDY",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 142
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "COOKIE_BISCUIT",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 196
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "CROISSANT_SWEET_BREAD",
+      "class_code": "CROISSANT_SWEET_BREAD",
+      "boxes": 189
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRAGON_FRUIT",
+      "class_code": "DRAGON_FRUIT",
+      "boxes": 7
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRIED_FRUIT_NUT_SNACK",
+      "class_code": "DRIED_FRUIT_NUT_SNACK",
+      "boxes": 119
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_BEER",
+      "class_code": "DRINK_BEER",
+      "boxes": 23
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_BOTTLED_COFFEE",
+      "class_code": "DRINK_BOTTLED_COFFEE",
+      "boxes": 304
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_BOTTLED_TEA",
+      "class_code": "DRINK_BOTTLED_TEA",
+      "boxes": 230
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_CITRUS_SODA",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 39
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_COLA",
+      "class_code": "DRINK_COLA",
+      "boxes": 27
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_ENERGY",
+      "class_code": "DRINK_ENERGY",
+      "boxes": 439
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_KOMBUCHA_HERBAL",
+      "class_code": "DRINK_KOMBUCHA_HERBAL",
+      "boxes": 27
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_MILK_CARTON",
+      "class_code": "DRINK_MILK_CARTON",
+      "boxes": 91
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_MINERAL_WATER",
+      "class_code": "DRINK_MINERAL_WATER",
+      "boxes": 34
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_SOY_NUT_MILK",
+      "class_code": "DRINK_SOY_NUT_MILK",
+      "boxes": 16
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_SPORTS_ISOTONIC",
+      "class_code": "DRINK_SPORTS_ISOTONIC",
+      "boxes": 32
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_WINE_CIDER",
+      "class_code": "DRINK_WINE_CIDER",
+      "boxes": 48
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "DRINK_YOGURT_PROBIOTIC",
+      "class_code": "DRINK_YOGURT_PROBIOTIC",
+      "boxes": 30
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "GRAPES",
+      "class_code": "GRAPES",
+      "boxes": 3
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "GUAVA",
+      "class_code": "GUAVA",
+      "boxes": 9
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 188
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "JACKFRUIT_DURIAN",
+      "class_code": "JACKFRUIT_DURIAN",
+      "boxes": 11
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "KIWI_MELON",
+      "class_code": "KIWI_MELON",
+      "boxes": 4
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "LYCHEE_LONGAN_RAMBUTAN",
+      "class_code": "LYCHEE_LONGAN_RAMBUTAN",
+      "boxes": 11
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "MANGO",
+      "class_code": "MANGO",
+      "boxes": 7
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "ORANGE_CITRUS",
+      "class_code": "ORANGE_CITRUS",
+      "boxes": 13
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "PAPAYA",
+      "class_code": "PAPAYA",
+      "boxes": 9
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "PEACH_PLUM_APRICOT",
+      "class_code": "PEACH_PLUM_APRICOT",
+      "boxes": 5
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "PEAR_FRUIT",
+      "class_code": "PEAR_FRUIT",
+      "boxes": 11
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "PINEAPPLE",
+      "class_code": "PINEAPPLE",
+      "boxes": 9
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "POMELO_GRAPEFRUIT",
+      "class_code": "POMELO_GRAPEFRUIT",
+      "boxes": 3
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "PROTEIN_ENERGY_BAR",
+      "class_code": "PROTEIN_ENERGY_BAR",
+      "boxes": 138
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "STRAWBERRY_BERRY",
+      "class_code": "STRAWBERRY_BERRY",
+      "boxes": 7
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "WAFER_RICE_CRACKER",
+      "class_code": "WAFER_RICE_CRACKER",
+      "boxes": 180
+    },
+    {
+      "source": "multi-item-v21",
+      "label": "WATERMELON",
+      "class_code": "WATERMELON",
+      "boxes": 6
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "APPLE",
+      "class_code": "APPLE",
+      "boxes": 23
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "BANANA",
+      "class_code": "BANANA",
+      "boxes": 204
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "CHIPS_POPCORN_SNACK",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 90
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "DRINK_CITRUS_SODA",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 26
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "DRINK_ENERGY",
+      "class_code": "DRINK_ENERGY",
+      "boxes": 200
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "DRINK_MINERAL_WATER",
+      "class_code": "DRINK_MINERAL_WATER",
+      "boxes": 90
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "DRINK_SPORTS_ISOTONIC",
+      "class_code": "DRINK_SPORTS_ISOTONIC",
+      "boxes": 90
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "GUAVA",
+      "class_code": "GUAVA",
+      "boxes": 23
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 246
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "ORANGE_CITRUS",
+      "class_code": "ORANGE_CITRUS",
+      "boxes": 23
+    },
+    {
+      "source": "multi-item-v22",
+      "label": "PEAR_FRUIT",
+      "class_code": "PEAR_FRUIT",
+      "boxes": 21
+    },
+    {
+      "source": "pork-rice",
+      "label": "Pork rice",
+      "class_code": null,
+      "boxes": 178
+    },
+    {
+      "source": "pork-rice",
+      "label": "egg",
+      "class_code": "BOILED_EGG",
+      "boxes": 161
+    },
+    {
+      "source": "pork-rice",
+      "label": "leg pork",
+      "class_code": null,
+      "boxes": 985
+    },
+    {
+      "source": "soda-bottles",
+      "label": "coca-cola",
+      "class_code": "DRINK_COLA",
+      "boxes": 350
+    },
+    {
+      "source": "soda-bottles",
+      "label": "fanta",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 327
+    },
+    {
+      "source": "soda-bottles",
+      "label": "sprite",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 352
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "almonds",
+      "class_code": "ALMONDS",
+      "boxes": 1
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "avocado",
+      "class_code": "AVOCADO",
+      "boxes": 121
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "brown rice",
+      "class_code": "BROWN_RICE",
+      "boxes": 44
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "cherry-tomato",
+      "class_code": "CHERRY_TOMATO",
+      "boxes": 162
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "cucumber",
+      "class_code": "CUCUMBER",
+      "boxes": 147
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "drink-beer",
+      "class_code": "DRINK_BEER",
+      "boxes": 650
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "drink-bottled-coffee",
+      "class_code": "DRINK_BOTTLED_COFFEE",
+      "boxes": 6
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "drink-citrus-soda",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 76
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "drink-coconut-water",
+      "class_code": "DRINK_COCONUT_WATER",
+      "boxes": 91
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "drink-sports-isotonic",
+      "class_code": "DRINK_SPORTS_ISOTONIC",
+      "boxes": 38
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "drink-yogurt-probiotic",
+      "class_code": "DRINK_YOGURT_PROBIOTIC",
+      "boxes": 210
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "greek-yogurt",
+      "class_code": "GREEK_YOGURT",
+      "boxes": 201
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "lean-pork",
+      "class_code": "LEAN_PORK",
+      "boxes": 218
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "oatmeal",
+      "class_code": "OATMEAL",
+      "boxes": 83
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "sweet potato",
+      "class_code": "SWEET_POTATO",
+      "boxes": 108
+    },
+    {
+      "source": "v16-foods-drinks",
+      "label": "whey-shake",
+      "class_code": "WHEY_SHAKE",
+      "boxes": 352
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "apple",
+      "class_code": "APPLE",
+      "boxes": 67
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banana",
+      "class_code": "BANANA",
+      "boxes": 69
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-beo",
+      "class_code": "BANH_BEO_BOT_LOC",
+      "boxes": 188
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-bo",
+      "class_code": "CHE_TROINUOC",
+      "boxes": 130
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-bot-loc",
+      "class_code": "BANH_BEO_BOT_LOC",
+      "boxes": 196
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-cuon",
+      "class_code": "BANH_CUON",
+      "boxes": 85
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-da-cua",
+      "class_code": "BUN_MAM",
+      "boxes": 44
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-da-lon",
+      "class_code": "CHE_TROINUOC",
+      "boxes": 83
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-duc",
+      "class_code": "BANH_BEO_BOT_LOC",
+      "boxes": 187
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-gio",
+      "class_code": "BANH_GIO",
+      "boxes": 64
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-pia",
+      "class_code": "BANH_PIA_TRUNG_THU",
+      "boxes": 156
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-trang-nuong",
+      "class_code": "BANH_TRANG_NUONG",
+      "boxes": 197
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-troi-nuoc",
+      "class_code": "CHE_TROINUOC",
+      "boxes": 58
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "banh-trung-thu",
+      "class_code": "BANH_PIA_TRUNG_THU",
+      "boxes": 62
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "bo-kho",
+      "class_code": "BO_KHO",
+      "boxes": 48
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "bo-la-lot",
+      "class_code": "NEM_CHUA_NUONG",
+      "boxes": 130
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "bo-luc-lac",
+      "class_code": "STIR_FRIED_BEEF",
+      "boxes": 61
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "bo-ne",
+      "class_code": "STIR_FRIED_BEEF",
+      "boxes": 55
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "broccoli",
+      "class_code": "BROCCOLI",
+      "boxes": 80
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "bun-cha-ca",
+      "class_code": "BUN_MAM",
+      "boxes": 29
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "bun-dau-mam-tom",
+      "class_code": "BUN_DAU",
+      "boxes": 85
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "bun-mam",
+      "class_code": "BUN_MAM",
+      "boxes": 196
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "ca-loc-nuong",
+      "class_code": "CA_CHIEN_NUONG",
+      "boxes": 51
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "ca-ri-ga",
+      "class_code": "BO_KHO",
+      "boxes": 71
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "ca-sot-ca-chua",
+      "class_code": "CA_CHIEN_NUONG",
+      "boxes": 51
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "cabbage-spinach",
+      "class_code": "CABBAGE_SPINACH",
+      "boxes": 172
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "carrot-veg",
+      "class_code": "CARROT_VEG",
+      "boxes": 112
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "cha-ca-la-vong",
+      "class_code": "CA_CHIEN_NUONG",
+      "boxes": 50
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "cha-com",
+      "class_code": "COM_XANH",
+      "boxes": 66
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "chao-long",
+      "class_code": "CHAO_THIT",
+      "boxes": 215
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "chao-vit",
+      "class_code": "CHAO_THIT",
+      "boxes": 58
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "corn-boiled",
+      "class_code": "CORN_BOILED",
+      "boxes": 172
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "cua-hap-bia",
+      "class_code": "OC_HAI_SAN",
+      "boxes": 64
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "cut-lon-xao-me",
+      "class_code": "TRUNG_VIT_LON",
+      "boxes": 130
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "dragon-fruit",
+      "class_code": "DRAGON_FRUIT",
+      "boxes": 62
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "drink-kombucha-herbal",
+      "class_code": "DRINK_KOMBUCHA_HERBAL",
+      "boxes": 140
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "drink-soy-nut-milk",
+      "class_code": "DRINK_SOY_NUT_MILK",
+      "boxes": 259
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "drink-wine-cider",
+      "class_code": "DRINK_WINE_CIDER",
+      "boxes": 218
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "ga-hap-la-chanh",
+      "class_code": "BOILED_CHICKEN_BREAST",
+      "boxes": 130
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "grapes",
+      "class_code": "GRAPES",
+      "boxes": 97
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "mango",
+      "class_code": "MANGO",
+      "boxes": 76
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "nem-chua",
+      "class_code": "NEM_CHUA_NUONG",
+      "boxes": 176
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "nem-nuong-nha-trang",
+      "class_code": "NEM_CHUA_NUONG",
+      "boxes": 55
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "nui-xao",
+      "class_code": "SPAGHETTI_PASTA",
+      "boxes": 41
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "oc-buou-hap",
+      "class_code": "OC_HAI_SAN",
+      "boxes": 56
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "oc-huong-xao",
+      "class_code": "OC_HAI_SAN",
+      "boxes": 39
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "oc-len-xao-dua",
+      "class_code": "OC_HAI_SAN",
+      "boxes": 56
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "orange-citrus",
+      "class_code": "ORANGE_CITRUS",
+      "boxes": 106
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "peanut-butter",
+      "class_code": "PEANUT_BUTTER",
+      "boxes": 188
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "pineapple",
+      "class_code": "PINEAPPLE",
+      "boxes": 108
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "strawberry-berry",
+      "class_code": "STRAWBERRY_BERRY",
+      "boxes": 143
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "sup-cua",
+      "class_code": "SUP_CUA",
+      "boxes": 68
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "tau-hu-nhoi-thit",
+      "class_code": "TOFU",
+      "boxes": 53
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "tau-hu-non",
+      "class_code": "TOFU",
+      "boxes": 51
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "trung-vit-lon",
+      "class_code": "TRUNG_VIT_LON",
+      "boxes": 54
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "tuna-canned",
+      "class_code": "TUNA_CANNED",
+      "boxes": 240
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "watermelon",
+      "class_code": "WATERMELON",
+      "boxes": 94
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "whole-wheat-bread",
+      "class_code": "WHOLE_WHEAT_BREAD",
+      "boxes": 110
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "xoi-gac",
+      "class_code": "XOI_MAN",
+      "boxes": 64
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "xoi-nep-than",
+      "class_code": "XOI_MAN",
+      "boxes": 58
+    },
+    {
+      "source": "v17-foods-drinks",
+      "label": "xoi-xeo",
+      "class_code": "XOI_MAN",
+      "boxes": 176
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "APPLE",
+      "class_code": "APPLE",
+      "boxes": 169
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "AVOCADO",
+      "class_code": "AVOCADO",
+      "boxes": 40
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "BANANA",
+      "class_code": null,
+      "boxes": 211
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "CHIPS_POPCORN_SNACK",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 26
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "CHOCOLATE_CANDY",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 32
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "COOKIE_BISCUIT",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 9
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "DRAGON_FRUIT",
+      "class_code": "DRAGON_FRUIT",
+      "boxes": 21
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "DRIED_FRUIT_NUT_SNACK",
+      "class_code": "DRIED_FRUIT_NUT_SNACK",
+      "boxes": 35
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "GRAPES",
+      "class_code": "GRAPES",
+      "boxes": 44
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "GUAVA",
+      "class_code": "GUAVA",
+      "boxes": 67
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 35
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "JACKFRUIT_DURIAN",
+      "class_code": "JACKFRUIT_DURIAN",
+      "boxes": 49
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "KIWI_MELON",
+      "class_code": "KIWI_MELON",
+      "boxes": 165
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "LYCHEE_LONGAN_RAMBUTAN",
+      "class_code": "LYCHEE_LONGAN_RAMBUTAN",
+      "boxes": 85
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "MANGO",
+      "class_code": "MANGO",
+      "boxes": 43
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "ORANGE_CITRUS",
+      "class_code": "ORANGE_CITRUS",
+      "boxes": 229
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "PAPAYA",
+      "class_code": "PAPAYA",
+      "boxes": 49
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "PEACH_PLUM_APRICOT",
+      "class_code": "PEACH_PLUM_APRICOT",
+      "boxes": 75
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "PEAR_FRUIT",
+      "class_code": "PEAR_FRUIT",
+      "boxes": 125
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "PINEAPPLE",
+      "class_code": "PINEAPPLE",
+      "boxes": 76
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "POMELO_GRAPEFRUIT",
+      "class_code": "POMELO_GRAPEFRUIT",
+      "boxes": 130
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "PROTEIN_ENERGY_BAR",
+      "class_code": "PROTEIN_ENERGY_BAR",
+      "boxes": 35
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "STRAWBERRY_BERRY",
+      "class_code": "STRAWBERRY_BERRY",
+      "boxes": 202
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "WAFER_RICE_CRACKER",
+      "class_code": "WAFER_RICE_CRACKER",
+      "boxes": 51
+    },
+    {
+      "source": "v20-fruits-sweets",
+      "label": "WATERMELON",
+      "class_code": "WATERMELON",
+      "boxes": 63
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "CAKE_MUFFIN_PASTRY",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 75
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "CHIPS_POPCORN_SNACK",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 75
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "CHOCOLATE_CANDY",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 75
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "COOKIE_BISCUIT",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 75
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "DRAGON_FRUIT",
+      "class_code": "DRAGON_FRUIT",
+      "boxes": 60
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "DRIED_FRUIT_NUT_SNACK",
+      "class_code": "DRIED_FRUIT_NUT_SNACK",
+      "boxes": 120
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "GUAVA",
+      "class_code": "GUAVA",
+      "boxes": 115
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 120
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "JACKFRUIT_DURIAN",
+      "class_code": "JACKFRUIT_DURIAN",
+      "boxes": 100
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "KIWI_MELON",
+      "class_code": "KIWI_MELON",
+      "boxes": 110
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "LYCHEE_LONGAN_RAMBUTAN",
+      "class_code": "LYCHEE_LONGAN_RAMBUTAN",
+      "boxes": 120
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "MANGO",
+      "class_code": "MANGO",
+      "boxes": 50
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "PAPAYA",
+      "class_code": "PAPAYA",
+      "boxes": 115
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "PEACH_PLUM_APRICOT",
+      "class_code": "PEACH_PLUM_APRICOT",
+      "boxes": 110
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "PEAR_FRUIT",
+      "class_code": "PEAR_FRUIT",
+      "boxes": 110
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "PINEAPPLE",
+      "class_code": "PINEAPPLE",
+      "boxes": 50
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "POMELO_GRAPEFRUIT",
+      "class_code": "POMELO_GRAPEFRUIT",
+      "boxes": 115
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "PROTEIN_ENERGY_BAR",
+      "class_code": "PROTEIN_ENERGY_BAR",
+      "boxes": 120
+    },
+    {
+      "source": "v20-synth-fruits-sweets",
+      "label": "WAFER_RICE_CRACKER",
+      "class_code": "WAFER_RICE_CRACKER",
+      "boxes": 120
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "CAKE_MUFFIN_PASTRY",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 55
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "CHIPS_POPCORN_SNACK",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 140
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "CHOCOLATE_CANDY",
+      "class_code": "CHOCOLATE_CANDY",
+      "boxes": 35
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "COOKIE_BISCUIT",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 40
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "CROISSANT_SWEET_BREAD",
+      "class_code": "CROISSANT_SWEET_BREAD",
+      "boxes": 25
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "DRIED_FRUIT_NUT_SNACK",
+      "class_code": "DRIED_FRUIT_NUT_SNACK",
+      "boxes": 20
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 50
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "PROTEIN_ENERGY_BAR",
+      "class_code": "PROTEIN_ENERGY_BAR",
+      "boxes": 15
+    },
+    {
+      "source": "v21-snacks-real",
+      "label": "WAFER_RICE_CRACKER",
+      "class_code": "WAFER_RICE_CRACKER",
+      "boxes": 40
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "CAKE_MUFFIN_PASTRY",
+      "class_code": "CAKE_MUFFIN_PASTRY",
+      "boxes": 320
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "CHIPS_POPCORN_SNACK",
+      "class_code": "CHIPS_POPCORN_SNACK",
+      "boxes": 950
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "CHOCOLATE_CANDY",
+      "class_code": null,
+      "boxes": 220
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "COOKIE_BISCUIT",
+      "class_code": "COOKIE_BISCUIT",
+      "boxes": 260
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "CROISSANT_SWEET_BREAD",
+      "class_code": "CROISSANT_SWEET_BREAD",
+      "boxes": 120
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "DRIED_FRUIT_NUT_SNACK",
+      "class_code": "DRIED_FRUIT_NUT_SNACK",
+      "boxes": 100
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 220
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "PROTEIN_ENERGY_BAR",
+      "class_code": "PROTEIN_ENERGY_BAR",
+      "boxes": 100
+    },
+    {
+      "source": "v21-snacks-synth",
+      "label": "WAFER_RICE_CRACKER",
+      "class_code": "WAFER_RICE_CRACKER",
+      "boxes": 220
+    },
+    {
+      "source": "v22-real",
+      "label": "APPLE",
+      "class_code": "APPLE",
+      "boxes": 7
+    },
+    {
+      "source": "v22-real",
+      "label": "BANANA",
+      "class_code": "BANANA",
+      "boxes": 37
+    },
+    {
+      "source": "v22-real",
+      "label": "DRINK_CITRUS_SODA",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 19
+    },
+    {
+      "source": "v22-real",
+      "label": "DRINK_COLA",
+      "class_code": "DRINK_COLA",
+      "boxes": 6
+    },
+    {
+      "source": "v22-real",
+      "label": "DRINK_ENERGY",
+      "class_code": "DRINK_ENERGY",
+      "boxes": 75
+    },
+    {
+      "source": "v22-real",
+      "label": "FRUIT_JUICE_SMOOTHIE",
+      "class_code": "FRUIT_JUICE_SMOOTHIE",
+      "boxes": 3
+    },
+    {
+      "source": "v22-real",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 118
+    },
+    {
+      "source": "v22-real",
+      "label": "MANGO",
+      "class_code": "MANGO",
+      "boxes": 3
+    },
+    {
+      "source": "v22-real",
+      "label": "ORANGE_CITRUS",
+      "class_code": "ORANGE_CITRUS",
+      "boxes": 7
+    },
+    {
+      "source": "v22-synth",
+      "label": "APPLE",
+      "class_code": "APPLE",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "BANANA",
+      "class_code": "BANANA",
+      "boxes": 320
+    },
+    {
+      "source": "v22-synth",
+      "label": "DRAGON_FRUIT",
+      "class_code": "DRAGON_FRUIT",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "DRINK_BOTTLED_TEA",
+      "class_code": "DRINK_BOTTLED_TEA",
+      "boxes": 50
+    },
+    {
+      "source": "v22-synth",
+      "label": "DRINK_CITRUS_SODA",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 120
+    },
+    {
+      "source": "v22-synth",
+      "label": "DRINK_COLA",
+      "class_code": "DRINK_COLA",
+      "boxes": 90
+    },
+    {
+      "source": "v22-synth",
+      "label": "DRINK_ENERGY",
+      "class_code": "DRINK_ENERGY",
+      "boxes": 520
+    },
+    {
+      "source": "v22-synth",
+      "label": "DRINK_SPORTS_ISOTONIC",
+      "class_code": "DRINK_SPORTS_ISOTONIC",
+      "boxes": 60
+    },
+    {
+      "source": "v22-synth",
+      "label": "GRAPES",
+      "class_code": "GRAPES",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "GUAVA",
+      "class_code": "GUAVA",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "GUMMY_HARD_CANDY",
+      "class_code": "GUMMY_HARD_CANDY",
+      "boxes": 653
+    },
+    {
+      "source": "v22-synth",
+      "label": "JACKFRUIT_DURIAN",
+      "class_code": "JACKFRUIT_DURIAN",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "KIWI_MELON",
+      "class_code": "KIWI_MELON",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "LYCHEE_LONGAN_RAMBUTAN",
+      "class_code": "LYCHEE_LONGAN_RAMBUTAN",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "MANGO",
+      "class_code": "MANGO",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "ORANGE_CITRUS",
+      "class_code": "ORANGE_CITRUS",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "PAPAYA",
+      "class_code": "PAPAYA",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "PEACH_PLUM_APRICOT",
+      "class_code": "PEACH_PLUM_APRICOT",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "PEAR_FRUIT",
+      "class_code": "PEAR_FRUIT",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "PINEAPPLE",
+      "class_code": "PINEAPPLE",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "POMELO_GRAPEFRUIT",
+      "class_code": "POMELO_GRAPEFRUIT",
+      "boxes": 12
+    },
+    {
+      "source": "v22-synth",
+      "label": "STRAWBERRY_BERRY",
+      "class_code": "STRAWBERRY_BERRY",
+      "boxes": 12
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_BEER",
+      "class_code": "DRINK_BEER",
+      "boxes": 76
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_BOTTLED_COFFEE",
+      "class_code": "DRINK_BOTTLED_COFFEE",
+      "boxes": 207
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_BOTTLED_TEA",
+      "class_code": "DRINK_BOTTLED_TEA",
+      "boxes": 194
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_CITRUS_SODA",
+      "class_code": "DRINK_CITRUS_SODA",
+      "boxes": 97
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_COLA",
+      "class_code": "DRINK_COLA",
+      "boxes": 93
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_ENERGY",
+      "class_code": "DRINK_ENERGY",
+      "boxes": 222
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_KOMBUCHA_HERBAL",
+      "class_code": "DRINK_KOMBUCHA_HERBAL",
+      "boxes": 199
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_MILK_CARTON",
+      "class_code": "DRINK_MILK_CARTON",
+      "boxes": 78
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_MINERAL_WATER",
+      "class_code": "DRINK_MINERAL_WATER",
+      "boxes": 70
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_SOY_NUT_MILK",
+      "class_code": "DRINK_SOY_NUT_MILK",
+      "boxes": 55
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_SPORTS_ISOTONIC",
+      "class_code": "DRINK_SPORTS_ISOTONIC",
+      "boxes": 81
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_WINE_CIDER",
+      "class_code": "DRINK_WINE_CIDER",
+      "boxes": 67
+    },
+    {
+      "source": "vn-beverages-v18",
+      "label": "DRINK_YOGURT_PROBIOTIC",
+      "class_code": "DRINK_YOGURT_PROBIOTIC",
+      "boxes": 61
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "banh-bao",
+      "class_code": "BANH_BAO",
+      "boxes": 61
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "banh-canh",
+      "class_code": "HU_TIEU",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "banh-chung",
+      "class_code": "BANH_CHUNG_TET",
+      "boxes": 141
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "banh-cuon",
+      "class_code": "BANH_CUON",
+      "boxes": 177
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "banh-gio",
+      "class_code": "BANH_GIO",
+      "boxes": 178
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "banh-khot",
+      "class_code": "BANH_XEO",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "banh-tet",
+      "class_code": "BANH_CHUNG_TET",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "banh-xeo",
+      "class_code": "BANH_XEO",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "bun-cha",
+      "class_code": "BUN_CHA",
+      "boxes": 32
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "bun-rieu",
+      "class_code": "BUN_RIEU",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "bun-thit-nuong",
+      "class_code": "BUN_CHA",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "ca-kho-to",
+      "class_code": "CA_KHO_TO",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "canh-chua",
+      "class_code": "CANH_CHUA_CA",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "cao-lau",
+      "class_code": "MI_QUANG_XAO",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "com-ga-xoi-mo",
+      "class_code": "COM_GA_XOI_MO",
+      "boxes": 63
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "ga-chien-nuoc-mam",
+      "class_code": "COM_GA_XOI_MO",
+      "boxes": 60
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "goi-cuon",
+      "class_code": "GOI_CUON_NEM",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "hu-tieu",
+      "class_code": "HU_TIEU",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "mi-quang",
+      "class_code": "MI_QUANG_XAO",
+      "boxes": 180
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "mi-xao-gion",
+      "class_code": "MI_QUANG_XAO",
+      "boxes": 59
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "rau-muong-xao",
+      "class_code": "RAU_MUONG_XAO",
+      "boxes": 70
+    },
+    {
+      "source": "vn-food-combined",
+      "label": "thit-kho-tau",
+      "class_code": "THIT_KHO_TRUNG",
+      "boxes": 64
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Beef Pho",
+      "class_code": "BEEF_PHO",
+      "boxes": 381
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Broken Rice",
+      "class_code": "COM_TAM_SUON",
+      "boxes": 502
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Flattened green rice",
+      "class_code": "COM_XANH",
+      "boxes": 56
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Fried Rice",
+      "class_code": "COM_CHIEN",
+      "boxes": 45
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Grilled Pork Banh Mi",
+      "class_code": "BANH_MI_THIT",
+      "boxes": 620
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Grilled Pork Vermicelli",
+      "class_code": "BUN_CHA",
+      "boxes": 43
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Grilled Pork with Vermicelli",
+      "class_code": "BUN_CHA",
+      "boxes": 50
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Hue-style Spicy Beef Noodle Soup",
+      "class_code": "BUN_BO_HUE",
+      "boxes": 433
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Pork Offal Porridge",
+      "class_code": "CHAO_THIT",
+      "boxes": 1036
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Spring Rolls",
+      "class_code": "GOI_CUON_NEM",
+      "boxes": 54
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Steamed Rice Rolls",
+      "class_code": "BANH_CUON",
+      "boxes": 46
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Sticky Rice",
+      "class_code": "XOI_MAN",
+      "boxes": 313
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Vermicelli with Tofu",
+      "class_code": "BUN_DAU",
+      "boxes": 382
+    },
+    {
+      "source": "vn-streetfood",
+      "label": "Vietnamese pyramid rice dumpling",
+      "class_code": "BANH_GIO",
+      "boxes": 55
+    }
+  ],
+  "unmapped_source_classes": {
+    "pork-rice:leg pork": 985,
+    "v21-snacks-synth:CHOCOLATE_CANDY": 220,
+    "v20-fruits-sweets:BANANA": 211,
+    "food-detection:telur-balado": 178,
+    "pork-rice:Pork rice": 178,
+    "food-detection:klepon": 177,
+    "food-detection:mie-ayam": 170,
+    "food-detection:soto-ayam": 147,
+    "food-detection:sayur-asem": 142,
+    "food-detection:pempek": 141,
+    "food-detection:rendang": 141,
+    "multi-item-v20:BANANA": 130,
+    "food-detection:ayam": 121,
+    "chicken:uncookedchicken": 108,
+    "food-detection:es-pisang-ijo": 104,
+    "food-detection:martabak-manis": 103,
+    "food-detection:onde-onde": 101
+  },
+  "warnings": [
+    "BROWN_RICE: chi co 44 anh (< 100 khuyen nghi)",
+    "BOILED_EGG: chi co 97 anh (< 100 khuyen nghi)",
+    "BANH_BAO: chi co 61 anh (< 100 khuyen nghi)",
+    "THIT_KHO_TRUNG: chi co 64 anh (< 100 khuyen nghi)",
+    "OATMEAL: chi co 83 anh (< 100 khuyen nghi)",
+    "DRINK_COCONUT_WATER: chi co 91 anh (< 100 khuyen nghi)"
+  ]
+}

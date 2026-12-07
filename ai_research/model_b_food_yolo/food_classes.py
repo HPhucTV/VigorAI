@@ -44,7 +44,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ("SWEET_POTATO", ("sweet potato", "boiled sweet potato", "khoai lang")),
     ("BROCCOLI", ("broccoli", "bông cải xanh", "súp lơ xanh")),
     ("GREEN_SALAD", ("salad", "green salad", "lettuce", "xà lách")),
-    ("BANANA", ("banana", "chuối")),
+    ("BANANA", ("banana", "chuối", "chuoi gia", "chuối già", "chuoi laba", "chuối laba", "chuoi su", "chuối sứ", "cavendish banana", "bunch of bananas", "nai chuoi", "nải chuối")),
     ("APPLE", ("apple", "táo")),
     ("BEEF_PHO", ("pho", "pho bo", "beef pho", "phở", "phở bò")),
     (
@@ -98,7 +98,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "FRUIT_JUICE_SMOOTHIE",
-        ("juice", "fruit juice", "smoothie", "nuoc ep", "sinh to", "nước ép", "sinh tố"),
+        ("juice", "fruit juice", "smoothie", "nuoc ep", "sinh to", "nước ép", "sinh tố", "twister", "teppy", "vfresh", "joco", "th true juice"),
     ),
     # Banh snack, banh ngot & do an nhanh (21..29)
     (
@@ -305,11 +305,11 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "DRINK_CITRUS_SODA",
-        ("drink-citrus-soda", "7up", "seven up", "sprite", "fanta", "mirinda", "mountain dew", "moutaindew", "nuoc ngot co gas"),
+        ("drink-citrus-soda", "7up", "seven up", "sprite", "fanta", "mirinda", "mountain dew", "moutaindew", "schweppes", "xa xi", "xá xị", "sa xi", "sá xị", "chuong duong", "soda kem", "olatte", "nuoc ngot co gas"),
     ),
     (
         "DRINK_ENERGY",
-        ("drink-energy", "sting", "sting dâu", "sting đỏ", "warrior", "red bull", "redbull", "monster", "monsters", "energy drink", "wake up 247", "number 1", "nuoc tang luc"),
+        ("drink-energy", "sting", "sting dâu", "sting đỏ", "warrior", "abben", "abben bcaa", "compact", "samurai", "rockstar", "carabao", "lipovitan", "rong do", "rồng đỏ", "bo huc", "bò húc", "red bull", "redbull", "monster", "monsters", "energy drink", "wake up 247", "number 1", "nuoc tang luc"),
     ),
     (
         "DRINK_SPORTS_ISOTONIC",
@@ -394,7 +394,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ("LYCHEE_LONGAN_RAMBUTAN", ("lychee", "longan", "rambutan", "mangosteen", "vai", "nhan", "chom chom", "vải", "nhãn", "chôm chôm", "măng cụt")),
     ("JACKFRUIT_DURIAN", ("jackfruit", "durian", "mit", "sau rieng", "mít", "sầu riêng")),
     ("WAFER_RICE_CRACKER", ("wafer", "rice cracker", "nabati", "one one", "ichi", "richy", "banh xop", "banh gao", "bánh xốp", "bánh gạo")),
-    ("GUMMY_HARD_CANDY", ("gummy", "jelly candy", "lollipop", "hard candy", "haribo", "chupa chups", "alpenliebe", "mentos", "dynamite", "sugus", "playmore", "keo dua", "zai zai", "keo deo", "keo mut", "thach rau cau", "kẹo dẻo", "kẹo mút", "thạch")),
+    ("GUMMY_HARD_CANDY", ("gummy", "jelly candy", "lollipop", "hard candy", "kopiko", "kopiko cappuccino", "keo ca phe", "kẹo cà phê", "oishi candy", "keo oishi", "kẹo oishi", "haribo", "chupa chups", "alpenliebe", "mentos", "dynamite", "sugus", "playmore", "golia", "halls", "ricola", "hi chew", "hi-chew", "migita", "bibica", "doublemint", "xylitol", "keo dua", "zai zai", "keo deo", "keo mut", "keo cung", "keo ngam", "thach rau cau", "kẹo dẻo", "kẹo mút", "kẹo cứng", "kẹo ngậm", "thạch")),
     ("DRIED_FRUIT_NUT_SNACK", ("dried fruit", "dried mango", "raisin", "mixed nuts", "vinamit", "trai cay say", "mut", "hat an vat", "trái cây sấy", "nho khô")),
     ("PROTEIN_ENERGY_BAR", ("protein bar", "energy bar", "granola bar", "cereal bar", "thanh protein", "banh ngu coc", "bánh ngũ cốc")),
 ]

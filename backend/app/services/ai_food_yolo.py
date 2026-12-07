@@ -380,7 +380,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_CITRUS_SODA",
-        "name_vi": "Nước ngọt có gas (7Up / Sprite / Mirinda)",
+        "name_vi": "Nước ngọt có gas (7Up / Sprite / Mirinda / Fanta / Mountain Dew / Xá xị)",
         "kcal_per_100g": 41.0,
         "protein_per_100g": 0.0,
         "carbs_per_100g": 10.2,
@@ -390,7 +390,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_ENERGY",
-        "name_vi": "Nước tăng lực (Sting / Warrior / Red Bull)",
+        "name_vi": "Nước tăng lực (Sting / ABBEN / Red Bull / Warrior / Number 1 / 247)",
         "kcal_per_100g": 73.0,
         "protein_per_100g": 0.0,
         "carbs_per_100g": 18.2,
@@ -833,7 +833,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "GUMMY_HARD_CANDY",
-        "name_vi": "Kẹo dẻo / Kẹo mút / Kẹo cứng (Haribo / Chupa Chups / Alpenliebe / Mentos)",
+        "name_vi": "Kẹo cứng / Kẹo dẻo / Kẹo mút (Kopiko / Alpenliebe / Oishi / Haribo / Mentos)",
         "kcal_per_100g": 355.0,
         "protein_per_100g": 3.5,
         "carbs_per_100g": 82.0,
@@ -1062,10 +1062,14 @@ def build_items(
             # Do uong dong chai/lon dung dung the tich quy chuan tren bao bi VN (khong phong dai theo cu ly chup)
             grams = round(float(entry["default_serving_g"]), 1)
         elif code in PACKAGED_SNACK_CODES:
-            # Banh keo dong goi giu trong dai [0.75x, 1.30x] khau phan chuan goi/thanh VN
-            raw_grams = estimate_portion_grams(float(entry["default_serving_g"]), area)
             default_g = float(entry["default_serving_g"])
-            grams = round(max(default_g * 0.75, min(default_g * 1.30, raw_grams)), 1)
+            if code in {"GUMMY_HARD_CANDY", "CHOCOLATE_CANDY"} and area < 0.09:
+                # 1 vien keo goi nho le tren ban/nen: quy doi 5-14g (~15-55 kcal) thay vi ca goi lon
+                grams = round(max(5.0, min(14.0, default_g * (area / 0.18))), 1)
+            else:
+                # Banh keo dong goi giu trong dai [0.75x, 1.30x] khau phan chuan goi/thanh VN
+                raw_grams = estimate_portion_grams(default_g, area)
+                grams = round(max(default_g * 0.75, min(default_g * 1.30, raw_grams)), 1)
         else:
             grams = estimate_portion_grams(float(entry["default_serving_g"]), area)
         macros = compute_item_nutrition(entry, grams)
@@ -1797,9 +1801,12 @@ class FoodYoloService:
         if not allow_rot or self._onnx_session is None or np is None or min(image.size) < 96:
             return mapped
 
-        ambiguous_foil = {"GUMMY_HARD_CANDY", "WAFER_RICE_CRACKER", "CHOCOLATE_CANDY", "CROISSANT_SWEET_BREAD"}
+        ambiguous_foil = {"GUMMY_HARD_CANDY", "WAFER_RICE_CRACKER", "CHOCOLATE_CANDY", "CROISSANT_SWEET_BREAD", "PEANUT_BUTTER"}
         need_rot = (not mapped) or (
-            len(mapped) == 1 and mapped[0].class_code in ambiguous_foil and mapped[0].confidence < 0.72
+            len(mapped) == 1
+            and mapped[0].class_code in ambiguous_foil
+            and mapped[0].confidence < 0.72
+            and bbox_area_ratio(mapped[0].bbox_norm) >= 0.22
         )
         if not need_rot:
             return mapped
