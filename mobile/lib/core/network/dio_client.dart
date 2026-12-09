@@ -2,11 +2,15 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'api_endpoints.dart';
+
+/// Bo dem su kien phien dang nhap het han khi refresh token that bai (shared contract voi auth_controller).
+final authSessionExpiredCounterProvider = StateProvider<int>((ref) => 0);
 
 class StorageKeys {
   StorageKeys._();
@@ -32,8 +36,15 @@ class AuthInterceptor extends Interceptor {
   final FlutterSecureStorage _storage;
   final Dio _refreshDio;
   final Dio _retryDio;
+  final VoidCallback? _onSessionExpired;
+  Future<String?>? _refreshInFlight;
 
-  AuthInterceptor(this._storage, this._refreshDio, this._retryDio);
+  AuthInterceptor(
+    this._storage,
+    this._refreshDio,
+    this._retryDio, {
+    VoidCallback? onSessionExpired,
+  }) : _onSessionExpired = onSessionExpired;
 
   static const _publicPaths = {
     ApiEndpoints.login,
@@ -56,6 +67,51 @@ class AuthInterceptor extends Interceptor {
     handler.next(options);
   }
 
+  Future<void> _clearSessionAndNotify() async {
+    await _storage.delete(key: StorageKeys.accessToken);
+    await _storage.delete(key: StorageKeys.refreshToken);
+    await _storage.delete(key: StorageKeys.currentUserJson);
+    _onSessionExpired?.call();
+  }
+
+  Future<String?> _performTokenRefresh() async {
+    try {
+      final storedRefresh = await _storage.read(key: StorageKeys.refreshToken);
+      if (storedRefresh == null || storedRefresh.isEmpty) {
+        await _clearSessionAndNotify();
+        return null;
+      }
+
+      final refreshRes = await _refreshDio.post<Map<String, dynamic>>(
+        ApiEndpoints.refresh,
+        data: <String, dynamic>{'refresh_token': storedRefresh},
+      );
+      final data = refreshRes.data ?? const <String, dynamic>{};
+      final newAccess = data['access_token'] as String?;
+      final newRefresh = data['refresh_token'] as String?;
+
+      if (newAccess == null || newAccess.isEmpty) {
+        await _clearSessionAndNotify();
+        return null;
+      }
+
+      await _storage.write(key: StorageKeys.accessToken, value: newAccess);
+      if (newRefresh != null && newRefresh.isNotEmpty) {
+        await _storage.write(
+          key: StorageKeys.refreshToken,
+          value: newRefresh,
+        );
+      }
+      return newAccess;
+    } catch (_) {
+      // Refresh token het han hoac tai khoan da bi xoa -> don session cuc bo
+      await _clearSessionAndNotify();
+      return null;
+    } finally {
+      _refreshInFlight = null;
+    }
+  }
+
   @override
   Future<void> onError(
     DioException err,
@@ -66,40 +122,22 @@ class AuthInterceptor extends Interceptor {
     final alreadyRetried = err.requestOptions.extra['_retried'] == true;
 
     if (statusCode == 401 && !_publicPaths.contains(path) && !alreadyRetried) {
-      final storedRefresh = await _storage.read(key: StorageKeys.refreshToken);
-      if (storedRefresh != null && storedRefresh.isNotEmpty) {
+      final refreshFuture = _refreshInFlight ??= _performTokenRefresh();
+      final newAccess = await refreshFuture;
+      if (newAccess != null && newAccess.isNotEmpty) {
+        final retryOptions = err.requestOptions;
+        retryOptions.headers['Authorization'] = 'Bearer $newAccess';
+        retryOptions.extra['_retried'] = true;
+
         try {
-          final refreshRes = await _refreshDio.post<Map<String, dynamic>>(
-            ApiEndpoints.refresh,
-            data: <String, dynamic>{'refresh_token': storedRefresh},
-          );
-          final data = refreshRes.data ?? const <String, dynamic>{};
-          final newAccess = data['access_token'] as String?;
-          final newRefresh = data['refresh_token'] as String?;
-
-          if (newAccess != null && newAccess.isNotEmpty) {
-            await _storage.write(key: StorageKeys.accessToken, value: newAccess);
-            if (newRefresh != null && newRefresh.isNotEmpty) {
-              await _storage.write(
-                key: StorageKeys.refreshToken,
-                value: newRefresh,
-              );
-            }
-
-            final retryOptions = err.requestOptions;
-            retryOptions.headers['Authorization'] = 'Bearer $newAccess';
-            retryOptions.extra['_retried'] = true;
-
-            final retryResponse = await _retryDio.fetch<dynamic>(retryOptions);
-            handler.resolve(retryResponse);
-            return;
-          }
+          final retryResponse = await _retryDio.fetch<dynamic>(retryOptions);
+          handler.resolve(retryResponse);
+        } on DioException catch (retryErr) {
+          handler.next(retryErr);
         } catch (_) {
-          // Refresh token het han hoac tai khoan da bi xoa -> don session cuc bo
-          await _storage.delete(key: StorageKeys.accessToken);
-          await _storage.delete(key: StorageKeys.refreshToken);
-          await _storage.delete(key: StorageKeys.currentUserJson);
+          handler.next(err);
         }
+        return;
       }
     }
 
@@ -470,7 +508,16 @@ final dioProvider = Provider<Dio>((ref) {
   final dio = Dio(baseOptions);
 
   dio.interceptors.addAll([
-    AuthInterceptor(storage, refreshDio, dio),
+    AuthInterceptor(
+      storage,
+      refreshDio,
+      dio,
+      onSessionExpired: () {
+        try {
+          ref.read(authSessionExpiredCounterProvider.notifier).state++;
+        } catch (_) {}
+      },
+    ),
     mockInterceptor,
   ]);
   return dio;

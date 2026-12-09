@@ -1,5 +1,6 @@
 // [OWNER: M1] Man hinh Quet Mon an AI Model B + Ve BBox + Thanh keo Gram + Disclaimer (T-M1-10 / F19)
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,9 @@ import '../../data/health_repository.dart';
 import '../data/food_scan_repository.dart';
 
 class FoodScanScreen extends ConsumerStatefulWidget {
-  const FoodScanScreen({super.key});
+  final FoodAnalyzeResultModel? initialResult;
+
+  const FoodScanScreen({super.key, this.initialResult});
 
   @override
   ConsumerState<FoodScanScreen> createState() => _FoodScanScreenState();
@@ -25,6 +28,12 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
   String _mealType = 'LUNCH';
   String? _errorMessage;
   FoodAnalyzeResultModel? _result;
+
+  @override
+  void initState() {
+    super.initState();
+    _result = widget.initialResult;
+  }
 
   Future<void> _pickAndAnalyze({required bool fromCamera}) async {
     setState(() {
@@ -278,7 +287,28 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
 
             ...List.generate(res.detectedItems.length, (idx) {
               final item = res.detectedItems[idx];
-              final sliderMax = item.isBeverage ? 1000.0 : 600.0;
+              final sliderMin = item.isBeverage
+                  ? 10.0
+                  : (item.baseEstimatedGrams < 20.0 || item.adjustedGrams < 20.0
+                      ? 1.0
+                      : 10.0);
+              final baseMax = item.isBeverage
+                  ? 1000.0
+                  : (item.baseEstimatedGrams < 25.0 ? 200.0 : 600.0);
+              final sliderMax = math.max(
+                baseMax,
+                ((item.adjustedGrams / 50.0).ceil() * 50.0)
+                    .toDouble()
+                    .clamp(baseMax, 1500.0),
+              );
+              final span = sliderMax - sliderMin;
+              final int divisions;
+              if (sliderMin == 1.0 && sliderMax <= 200.0) {
+                divisions = span.round().clamp(1, 200);
+              } else {
+                final step = span <= 600.0 ? 5.0 : 10.0;
+                divisions = (span / step).round().clamp(1, 200);
+              }
               return Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: Padding(
@@ -312,10 +342,10 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                         style: const TextStyle(fontSize: 13),
                       ),
                       Slider(
-                        value: item.adjustedGrams.clamp(20.0, sliderMax),
-                        min: 20,
+                        value: item.adjustedGrams.clamp(sliderMin, sliderMax),
+                        min: sliderMin,
                         max: sliderMax,
-                        divisions: item.isBeverage ? 49 : 58,
+                        divisions: divisions,
                         label: '${item.adjustedGrams.round()} ${item.unitLabel}',
                         onChanged: (grams) {
                           setState(() {

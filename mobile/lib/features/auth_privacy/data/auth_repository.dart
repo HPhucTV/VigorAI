@@ -1,15 +1,19 @@
 // [OWNER: M1] Repository quan ly Auth (Login/Register/Refresh/Delete) & CH Play Medical Disclaimer (T-M1-04..06)
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/platform/photo_picker_service.dart';
 import '../../../core/platform/workmanager_reminder_service.dart';
+import '../../gym3d/data/asset_cache_manager.dart';
 
 class AuthUserProfile {
   final String id;
@@ -83,13 +87,17 @@ class AuthRepository {
   final FlutterSecureStorage _storage;
   final AppDatabase _database;
   final PhotoPickerService _photoPickerService;
+  final AssetCacheManager? _assetCacheManager;
+  final Future<Directory> Function()? _exportDirectoryResolver;
 
   AuthRepository(
     this._dio,
     this._storage,
     this._database,
-    this._photoPickerService,
-  );
+    this._photoPickerService, [
+    this._assetCacheManager,
+    this._exportDirectoryResolver,
+  ]);
 
   Future<bool> hasAcceptedDisclaimer() async {
     final value = await _storage.read(key: StorageKeys.disclaimerAccepted);
@@ -199,8 +207,102 @@ class AuthRepository {
     await _storage.deleteAll();
     await _photoPickerService.deleteAllPrivateProgressPhotos();
     await _photoPickerService.deleteAllPrivateMealPhotos();
-    await SupplementIntakeStore().clearAll();
+    await SupplementIntakeStore(
+      directoryResolver: _exportDirectoryResolver,
+    ).clearAll();
+    if (_assetCacheManager != null) {
+      try {
+        await _assetCacheManager.clearAllCachedAssets();
+      } catch (_) {}
+    }
     await _database.clearAllLocalData();
+  }
+
+  Future<Map<String, dynamic>> _buildLocalExportPayload() async {
+    final user = await getCachedUserProfile();
+    Map<String, dynamic>? fitnessProfile;
+    try {
+      final rawFitness =
+          await _storage.read(key: StorageKeys.fitnessProfileJson);
+      if (rawFitness != null && rawFitness.isNotEmpty) {
+        fitnessProfile = jsonDecode(rawFitness) as Map<String, dynamic>;
+      }
+    } catch (_) {}
+
+    final biometrics =
+        await _database.select(_database.biometricLogsTable).get();
+    final dailyLogs =
+        await _database.select(_database.dailyHealthLogsTable).get();
+    final meals = await _database.select(_database.mealLogsTable).get();
+    final supplements =
+        await _database.select(_database.supplementSchedulesTable).get();
+    final routines =
+        await _database.select(_database.workoutRoutinesTable).get();
+    final sessions =
+        await _database.select(_database.workoutSessionsTable).get();
+    final sets = await _database.select(_database.workoutSetsTable).get();
+
+    return <String, dynamic>{
+      'exported_at_utc': DateTime.now().toUtc().toIso8601String(),
+      'source': ApiEndpoints.useMockApi ? 'mock_local' : 'local_offline',
+      'user': user?.toJson(),
+      'fitness_profile': fitnessProfile,
+      'db_summary': <String, dynamic>{
+        'biometric_logs_count': biometrics.length,
+        'daily_health_logs_count': dailyLogs.length,
+        'meal_logs_count': meals.length,
+        'supplement_schedules_count': supplements.length,
+        'workout_routines_count': routines.length,
+        'workout_sessions_count': sessions.length,
+        'workout_sets_count': sets.length,
+      },
+      'biometric_logs': biometrics.map((e) => e.toJson()).toList(),
+      'daily_health_logs': dailyLogs.map((e) => e.toJson()).toList(),
+      'meal_logs': meals.map((e) => e.toJson()).toList(),
+      'supplement_schedules': supplements.map((e) => e.toJson()).toList(),
+      'workout_routines': routines.map((e) => e.toJson()).toList(),
+      'workout_sessions': sessions.map((e) => e.toJson()).toList(),
+      'workout_sets': sets.map((e) => e.toJson()).toList(),
+    };
+  }
+
+  /// Xuat du lieu ca nhan ra file JSON trong thu muc ung dung (Data Portability).
+  Future<File> exportUserDataToJsonFile() async {
+    Map<String, dynamic> payload;
+    if (!ApiEndpoints.useMockApi) {
+      try {
+        final response =
+            await _dio.get<Map<String, dynamic>>(ApiEndpoints.exportMe);
+        payload = Map<String, dynamic>.from(
+          response.data ?? const <String, dynamic>{},
+        );
+      } on DioException catch (e) {
+        if (e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.sendTimeout ||
+            e.type == DioExceptionType.receiveTimeout ||
+            e.type == DioExceptionType.connectionError) {
+          payload = await _buildLocalExportPayload();
+        } else {
+          rethrow;
+        }
+      }
+    } else {
+      payload = await _buildLocalExportPayload();
+    }
+
+    final docsDir = await (_exportDirectoryResolver != null
+        ? _exportDirectoryResolver()
+        : getApplicationDocumentsDirectory());
+    if (!await docsDir.exists()) {
+      await docsDir.create(recursive: true);
+    }
+    final timestamp = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final outFile = File(p.join(docsDir.path, 'vigorai_export_$timestamp.json'));
+    await outFile.writeAsString(
+      const JsonEncoder.withIndent('  ').convert(payload),
+      flush: true,
+    );
+    return outFile;
   }
 
   Future<AuthUserProfile> _persistSessionFromResponse(
@@ -255,5 +357,6 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final storage = ref.watch(secureStorageProvider);
   final db = ref.watch(appDatabaseProvider);
   final photoPicker = ref.watch(photoPickerServiceProvider);
-  return AuthRepository(dio, storage, db, photoPicker);
+  final assetCache = ref.watch(assetCacheManagerProvider);
+  return AuthRepository(dio, storage, db, photoPicker, assetCache);
 });

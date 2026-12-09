@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../core/database/health_tables.drift.dart';
 import '../../../core/network/dio_client.dart';
+import '../../gym3d/data/exercise_repository.dart';
 import '../../gym3d/presentation/widgets/muscle_3d_viewer_widget.dart';
 
 enum Somatotype {
@@ -554,6 +555,14 @@ class UserFitnessProfile {
     return BodyAvatarPreset.maleFit;
   }
 
+  BodyAvatarPreset get resolvedAvatarPreset {
+    final upper = preferredAvatarCode.trim().toUpperCase();
+    for (final preset in BodyAvatarPreset.values) {
+      if (preset.code == upper) return preset;
+    }
+    return recommendedAvatarPreset;
+  }
+
   String get birthDateIso {
     final year = (DateTime.now().year - ageYears.clamp(16, 75));
     return '$year-01-01';
@@ -631,7 +640,8 @@ class UserFitnessProfile {
         .whereType<PriorityMuscleGroup>()
         .toList();
 
-    return UserFitnessProfile(
+    final rawAvatarCode = (json['preferred_avatar_code'] as String?)?.trim();
+    final parsed = UserFitnessProfile(
       fullName: (json['full_name'] as String?) ?? 'Vận động viên VigorAI',
       gender: (json['gender'] as String?) ?? 'MALE',
       ageYears: ((json['age_years'] as num?)?.toInt() ?? 24).clamp(16, 75),
@@ -658,10 +668,15 @@ class UserFitnessProfile {
       priorityMuscles: muscles,
       selectedProgram:
           ProgramChoiceType.fromCode(json['selected_program'] as String?),
-      preferredAvatarCode:
-          (json['preferred_avatar_code'] as String?) ?? 'MALE_FIT',
+      preferredAvatarCode: rawAvatarCode ?? '',
       hasCompletedWizard: (json['has_completed_wizard'] as bool?) ?? false,
     );
+    if (parsed.preferredAvatarCode.isEmpty) {
+      return parsed.copyWith(
+        preferredAvatarCode: parsed.recommendedAvatarPreset.code,
+      );
+    }
+    return parsed;
   }
 
   Map<String, dynamic> toJson() => {
@@ -688,9 +703,12 @@ class UserFitnessProfile {
 
 class UserFitnessProfileNotifier extends StateNotifier<UserFitnessProfile> {
   final FlutterSecureStorage _storage;
+  final void Function(UserFitnessProfile profile)? onProfileRestored;
 
-  UserFitnessProfileNotifier(this._storage)
-      : super(const UserFitnessProfile()) {
+  UserFitnessProfileNotifier(
+    this._storage, {
+    this.onProfileRestored,
+  }) : super(const UserFitnessProfile()) {
     restore();
   }
 
@@ -699,7 +717,9 @@ class UserFitnessProfileNotifier extends StateNotifier<UserFitnessProfile> {
       final raw = await _storage.read(key: StorageKeys.fitnessProfileJson);
       if (raw != null && raw.trim().isNotEmpty) {
         final decoded = jsonDecode(raw) as Map<String, dynamic>;
-        state = UserFitnessProfile.fromJson(decoded);
+        final restored = UserFitnessProfile.fromJson(decoded);
+        state = restored;
+        onProfileRestored?.call(restored);
       }
     } catch (_) {
       // Fallback ve mac dinh neu khong co plugin storage trong widget test
@@ -708,6 +728,7 @@ class UserFitnessProfileNotifier extends StateNotifier<UserFitnessProfile> {
 
   Future<void> saveProfile(UserFitnessProfile next) async {
     state = next;
+    onProfileRestored?.call(next);
     try {
       await _storage.write(
         key: StorageKeys.fitnessProfileJson,
@@ -730,6 +751,19 @@ final userFitnessProfileProvider =
     StateNotifierProvider<UserFitnessProfileNotifier, UserFitnessProfile>(
   (ref) {
     final storage = ref.watch(secureStorageProvider);
-    return UserFitnessProfileNotifier(storage);
+    var disposed = false;
+    ref.onDispose(() => disposed = true);
+    return UserFitnessProfileNotifier(
+      storage,
+      onProfileRestored: (profile) {
+        if (disposed) return;
+        try {
+          ref.read(bodyAvatarPresetProvider.notifier).state =
+              profile.resolvedAvatarPreset;
+        } catch (_) {
+          // Safe no-op if container/provider is already disposed
+        }
+      },
+    );
   },
 );

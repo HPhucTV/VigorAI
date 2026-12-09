@@ -1,6 +1,9 @@
 // [OWNER: M1] MainNavigationShell 5 Tab muot (RepaintBoundary + Fade/Slide), Floating Dock & Dashboard Mau 01 (T-M1-05..12)
+import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +11,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/database/health_tables.drift.dart';
 import '../../../core/database/workout_tables.drift.dart';
+import '../../../core/network/api_endpoints.dart';
+import '../../../core/sync/sync_queue_manager.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../ai_analytics/data/ai_analytics_repository.dart';
 import '../../ai_analytics/presentation/ai_coach_hub_screen.dart';
@@ -33,6 +38,9 @@ class _HealthDashboardScreenState extends ConsumerState<HealthDashboardScreen>
     with WidgetsBindingObserver {
   final Set<int> _visitedTabs = {0};
 
+  bool get _isFlutterTest =>
+      !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+
   @override
   void initState() {
     super.initState();
@@ -57,6 +65,18 @@ class _HealthDashboardScreenState extends ConsumerState<HealthDashboardScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.read(healthDashboardProvider.notifier).load();
+      if (!ApiEndpoints.useMockApi) {
+        try {
+          unawaited(
+            ref
+                .read(syncQueueControllerProvider.notifier)
+                .syncNow()
+                .catchError(
+                  (_) => SyncReport(syncedAtUtc: DateTime.now().toUtc()),
+                ),
+          );
+        } catch (_) {}
+      }
     }
   }
 
@@ -92,6 +112,9 @@ class _HealthDashboardScreenState extends ConsumerState<HealthDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (!_isFlutterTest) {
+      ref.watch(syncQueueControllerProvider);
+    }
     final currentTab = ref.watch(mainTabIndexProvider).clamp(0, 4);
     _visitedTabs.add(currentTab);
 

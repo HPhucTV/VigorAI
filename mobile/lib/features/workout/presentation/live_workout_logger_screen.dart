@@ -316,6 +316,13 @@ class _LiveWorkoutLoggerScreenState
     }
   }
 
+  static int _parseRecommendedReps(String raw, int fallback) {
+    final match = RegExp(r'\d+').firstMatch(raw);
+    if (match == null) return fallback;
+    final parsed = int.tryParse(match.group(0)!);
+    return (parsed != null && parsed > 0) ? parsed : fallback;
+  }
+
   double _defaultStartWeight(ExerciseModel ex) {
     switch (ex.equipmentType.toUpperCase()) {
       case 'BARBELL':
@@ -898,11 +905,16 @@ class _LiveWorkoutLoggerScreenState
                           for (final r in block.rows) {
                             if (!r.isCompleted) {
                               r.weightKg = aiRec.recommendedWeightKg;
+                              r.reps = _parseRecommendedReps(
+                                aiRec.recommendedReps,
+                                r.reps,
+                              );
                               r.estimated1rm =
                                   WorkoutCalculators.calculateEstimated1Rm(
                                 r.weightKg,
                                 r.reps,
                               );
+                              r.inputVersion++;
                             }
                           }
                         });
@@ -1047,14 +1059,16 @@ class _LiveWorkoutLoggerScreenState
                   onChanged: (v) {
                     final parsed = double.tryParse(v.replaceAll(',', '.'));
                     if (parsed != null && parsed >= 0) {
-                      row.weightKg = _useLbs
-                          ? WorkoutCalculators.lbsToKg(parsed)
-                          : parsed;
-                      row.estimated1rm =
-                          WorkoutCalculators.calculateEstimated1Rm(
-                        row.weightKg,
-                        row.reps,
-                      );
+                      setState(() {
+                        row.weightKg = _useLbs
+                            ? WorkoutCalculators.lbsToKg(parsed)
+                            : parsed;
+                        row.estimated1rm =
+                            WorkoutCalculators.calculateEstimated1Rm(
+                          row.weightKg,
+                          row.reps,
+                        );
+                      });
                     }
                   },
                 ),
@@ -1076,12 +1090,14 @@ class _LiveWorkoutLoggerScreenState
                   onChanged: (v) {
                     final parsed = int.tryParse(v);
                     if (parsed != null && parsed >= 0) {
-                      row.reps = parsed;
-                      row.estimated1rm =
-                          WorkoutCalculators.calculateEstimated1Rm(
-                        row.weightKg,
-                        row.reps,
-                      );
+                      setState(() {
+                        row.reps = parsed;
+                        row.estimated1rm =
+                            WorkoutCalculators.calculateEstimated1Rm(
+                          row.weightKg,
+                          row.reps,
+                        );
+                      });
                     }
                   },
                 ),
