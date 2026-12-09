@@ -4,16 +4,18 @@ from datetime import date, datetime, time, timezone
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import desc, func, select
+from sqlalchemy import desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_user
 from app.db.seed_catalog_and_exercises import seed_catalog_and_exercises
 from app.db.session import get_db
 from app.models.entities import (
+    BiometricLog,
     DailyHealthLog,
     Exercise,
     User,
+    WorkoutRoutine,
     WorkoutSession,
     WorkoutSet,
 )
@@ -134,6 +136,24 @@ async def create_workout_session(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, Any]:
     ex_by_code, ex_by_id = await _load_exercises_lookup(db)
+    if payload.routine_id is not None:
+        routine_exists = (
+            await db.execute(
+                select(WorkoutRoutine.id).where(
+                    WorkoutRoutine.id == payload.routine_id,
+                    or_(
+                        WorkoutRoutine.user_id == current_user.id,
+                        WorkoutRoutine.is_template.is_(True),
+                    ),
+                )
+            )
+        ).scalar_one_or_none()
+        if routine_exists is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Giáo án không tồn tại.",
+            )
+
     now_utc = payload.updated_at or datetime.now(timezone.utc)
     started_at = payload.started_at or now_utc
     completed_at = payload.completed_at or (
@@ -160,12 +180,15 @@ async def create_workout_session(
 
     existing_session = (
         await db.execute(
-            select(WorkoutSession).where(
-                WorkoutSession.id == session_id,
-                WorkoutSession.user_id == current_user.id,
-            )
+            select(WorkoutSession).where(WorkoutSession.id == session_id)
         )
     ).scalar_one_or_none()
+
+    if existing_session is not None and existing_session.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Không có quyền cập nhật buổi tập này.",
+        )
 
     if existing_session is not None:
         old_sets = (
@@ -262,10 +285,21 @@ async def create_workout_session(
         avg_rpe = (sum(rpe_values) / len(rpe_values)) if rpe_values else 0.0
         duration_min = (payload.duration_seconds or 0) / 60.0
         bonus_ml = 750 if (duration_min >= 60.0 or avg_rpe >= 7.0) else 500
-        if daily_log.target_water_ml < 2450 + bonus_ml:
-            daily_log.target_water_ml = max(
-                daily_log.target_water_ml, 2450 + bonus_ml
+        latest_bio = (
+            await db.execute(
+                select(BiometricLog)
+                .where(
+                    BiometricLog.user_id == current_user.id,
+                    BiometricLog.deleted_at.is_(None),
+                )
+                .order_by(desc(BiometricLog.logged_date), desc(BiometricLog.updated_at))
+                .limit(1)
             )
+        ).scalar_one_or_none()
+        weight_kg = latest_bio.weight_kg if latest_bio is not None else 70.0
+        base_ml = int(round(35.0 * weight_kg))
+        target = base_ml + bonus_ml
+        daily_log.target_water_ml = max(daily_log.target_water_ml, target)
 
     await db.commit()
     await db.refresh(session)

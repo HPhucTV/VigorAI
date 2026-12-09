@@ -94,3 +94,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Khop phien ban androidx.work:work-runtime cua workmanager_android (0.10.9)
+    implementation("androidx.work:work-runtime:2.11.2")
+}

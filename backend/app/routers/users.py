@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_user
+from app.core.rate_limit import rate_limit_dependency
 from app.db.session import get_db
 from app.models.entities import User
 from app.schemas.core_schemas import MessageResponse, UserProfileResponse
@@ -60,6 +61,7 @@ async def delete_current_user(
     "/delete-via-web",
     response_class=HTMLResponse,
     summary="Xu ly form xoa tai khoan cong khai tu trang /delete-account",
+    dependencies=[Depends(rate_limit_dependency("users_delete_via_web", max_requests=5, window_seconds=60))],
 )
 async def delete_account_via_web(
     email: Annotated[str, Form()],

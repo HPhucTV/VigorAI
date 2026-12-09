@@ -3,10 +3,11 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
 from app.core.config import settings
+from app.core.rate_limit import check_rate_limit, get_client_ip
 from app.routers import (
     ai,
     analytics,
@@ -22,16 +23,38 @@ from app.routers import (
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
+settings.warn_or_fail_insecure_jwt()
+
 app = FastAPI(
     title=settings.APP_NAME,
     version="1.0.0",
     description="VigorAI: 3D Gym & Health Log RESTful API (CH Play Compliant)",
 )
 
+
+@app.middleware("http")
+async def ai_food_analyze_rate_limit_middleware(request: Request, call_next):
+    if request.method == "POST" and request.url.path == "/api/v1/ai/food-analyze":
+        client_ip = get_client_ip(request)
+        allowed, retry_after = check_rate_limit(
+            bucket="ai_food_analyze",
+            client_ip=client_ip,
+            max_requests=20,
+            window_seconds=60,
+        )
+        if not allowed:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Quá nhiều yêu cầu. Vui lòng thử lại sau."},
+                headers={"Retry-After": str(retry_after)},
+            )
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
-    allow_credentials=True,
+    allow_credentials=("*" not in settings.CORS_ORIGINS),
     allow_methods=["*"],
     allow_headers=["*"],
 )

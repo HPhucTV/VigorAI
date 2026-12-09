@@ -1,9 +1,11 @@
 // [OWNER: M1] Man hinh Ho so Ca nhan (/profile): Chinh sua Chi so, Giao dien Sang/Toi, Dong bo & Xoa tai khoan
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../gym3d/data/asset_cache_manager.dart';
 import '../../gym3d/data/exercise_repository.dart';
 import '../../gym3d/presentation/widgets/muscle_3d_viewer_widget.dart';
 import '../../health/data/health_repository.dart';
@@ -50,6 +52,9 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
   late ProgramChoiceType _selectedProgram;
   late BodyAvatarPreset _avatarPreset;
   bool _isSaving = false;
+  bool _isExporting = false;
+  bool _isClearingCache = false;
+  int? _cacheSizeBytes;
 
   @override
   void initState() {
@@ -92,6 +97,27 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
     _priorityMuscles = List<PriorityMuscleGroup>.from(fp.priorityMuscles);
     _selectedProgram = fp.selectedProgram;
     _avatarPreset = ref.read(bodyAvatarPresetProvider);
+    _refreshCacheSize();
+  }
+
+  Future<void> _refreshCacheSize() async {
+    try {
+      final bytes =
+          await ref.read(assetCacheManagerProvider).getCacheSizeBytes();
+      if (mounted) {
+        setState(() => _cacheSizeBytes = bytes);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _cacheSizeBytes = 0);
+      }
+    }
+  }
+
+  String _formatCacheSizeMb(int? bytes) {
+    if (bytes == null) return 'Đang kiểm tra dung lượng...';
+    final mb = bytes / (1024 * 1024);
+    return '${mb.toStringAsFixed(2)} MB';
   }
 
   @override
@@ -299,9 +325,9 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
     if (confirmed != true) return;
     final deleted =
         await ref.read(authControllerProvider.notifier).deleteAccount();
-    await ref.read(userFitnessProfileProvider.notifier).clearProfile();
-    if (!mounted) return;
     if (deleted) {
+      await ref.read(userFitnessProfileProvider.notifier).clearProfile();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Tài khoản và toàn bộ dữ liệu đã được xóa vĩnh viễn.'),
@@ -309,10 +335,133 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
       );
       context.go('/onboarding');
     } else {
+      if (!mounted) return;
       final err = ref.read(authControllerProvider).errorMessage;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(err ?? 'Xóa tài khoản thất bại.')),
       );
+    }
+  }
+
+  Future<void> _exportUserData() async {
+    if (_isExporting) return;
+    setState(() => _isExporting = true);
+    try {
+      final file =
+          await ref.read(authControllerProvider.notifier).exportUserDataJson();
+      if (!mounted) return;
+      if (file == null) {
+        final err = ref.read(authControllerProvider).errorMessage;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(err ?? 'Không thể xuất dữ liệu cá nhân lúc này.'),
+          ),
+        );
+        return;
+      }
+      final jsonContent = await file.readAsString();
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogCtx) => VigorAdaptiveTheme(
+          child: AlertDialog(
+            title: const Text('Đã xuất dữ liệu JSON'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Dữ liệu cá nhân của bạn đã được lưu tại:',
+                    style: TextStyle(fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    file.path,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: jsonContent));
+                  if (!dialogCtx.mounted) return;
+                  Navigator.of(dialogCtx).pop();
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Đã sao chép nội dung JSON vào bộ nhớ tạm.'),
+                    ),
+                  );
+                },
+                child: const Text('Sao chép JSON'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogCtx).pop(),
+                child: const Text('Đóng'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Xuất dữ liệu thất bại: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
+  }
+
+  Future<void> _confirmClear3dCache() async {
+    if (_isClearingCache) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => VigorAdaptiveTheme(
+        child: AlertDialog(
+          title: const Text('Xóa bộ nhớ đệm 3D?'),
+          content: Text(
+            'Dung lượng mô hình 3D đã tải về: ${_formatCacheSizeMb(_cacheSizeBytes)}.\n\n'
+            'Các mô hình mặc định đi kèm ứng dụng vẫn được giữ lại; '
+            'mô hình mở rộng sẽ được tải lại khi bạn mở bài tập.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(false),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(true),
+              child: const Text('Xóa đệm'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true) return;
+    setState(() => _isClearingCache = true);
+    try {
+      await ref.read(assetCacheManagerProvider).clearAllCachedAssets();
+      await _refreshCacheSize();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Đã xóa bộ nhớ đệm 3D thành công.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Không thể xóa bộ nhớ đệm 3D: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isClearingCache = false);
     }
   }
 
@@ -832,6 +981,38 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                           ScaffoldMessenger.of(context)
                               .showSnackBar(SnackBar(content: Text(msg)));
                         },
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.download_outlined),
+                  title: const Text('Xuất dữ liệu cá nhân (JSON)'),
+                  subtitle: const Text(
+                    'Lưu bản sao hồ sơ & nhật ký tập luyện ra tệp JSON',
+                  ),
+                  trailing: _isExporting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : null,
+                  onTap: _isExporting ? null : _exportUserData,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.cleaning_services_outlined),
+                  title: const Text('Xóa bộ nhớ đệm 3D'),
+                  subtitle: Text(
+                    'Dung lượng hiện tại: ${_formatCacheSizeMb(_cacheSizeBytes)}',
+                  ),
+                  trailing: _isClearingCache
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : null,
+                  onTap: _isClearingCache ? null : _confirmClear3dCache,
                 ),
                 const Divider(height: 1),
                 ListTile(

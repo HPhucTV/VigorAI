@@ -17,6 +17,46 @@
 
 ---
 
+## Phiên 57 — 2026-12-09 23:35 | Thành viên: M1 + M2 + M3 (Swarm Remediation & Verification) | Task: `T-M1-14` (`[~]`), `T-M3-12` (`[~]`), & Audit Fixes (`#7`, `#8`, `#9`, `#11`, `#14`)
+
+### Mục tiêu phiên
+- Khắc phục đồng thời các lỗi bảo mật, tuân thủ CH Play, đồng bộ nền, UI/UX và logic Mobile + Backend từ kiểm toán toàn dự án theo chế độ Swarm (tham chiếu board `#7`, `#8`, `#9`, `#11`, `#14`), giữ nguyên 100% phạm vi `[OWNER: M4]` không chạm.
+
+### Những file đã tạo / chỉnh sửa
+- **M3 Backend (`#7`):**
+  - `backend/app/services/sync_service.py`: Vá lỗ hổng IDOR `WorkoutSet` trong `apply_push_batch` (flush `WorkoutSession` trước khi xử lý sets; kiểm tra `WorkoutSession.user_id == user.id` trước khi insert và join `WorkoutSession.user_id` khi update).
+  - `backend/app/core/rate_limit.py` *(mới)*, `backend/app/core/config.py`, `backend/app/main.py`: Thêm sliding-window in-memory rate limiter (`check_rate_limit`, `rate_limit_dependency`, `reset_rate_limiter`), `RATE_LIMIT_ENABLED`, `STRICT_PROD_SECRETS`, `warn_or_fail_insecure_jwt()`, sửa CORS `allow_credentials=("*" not in settings.CORS_ORIGINS)`, và gắn middleware `429` (`20 req/60s` + `Retry-After`) bảo vệ `POST /api/v1/ai/food-analyze` mà không sửa router AI của M4.
+  - `backend/app/routers/{auth,users,health,routines,workouts}.py`: Gắn rate limit cho `/register` (`10/60s`), `/login` (`15/60s`), `/delete-via-web` (`5/60s`); kiểm tra FK `catalog_food_id`/`routine_id` (`400`) và upsert theo `(id, user_id)` (`403` nếu thuộc user khác); tính `target_water_ml` động theo `BiometricLog.weight_kg` (`35 * weight_kg`, fallback `70.0` kg).
+  - `backend/app/templates/privacy_policy.html`, `backend/docker-compose.yml`, `backend/tests/test_core_api.py`: Bỏ dấu backtick literal quanh `com.vigorai.app`, chạy `python -m app.db.startup` trước `uvicorn`, bổ sung 6 unit/ASGI tests.
+- **M1 Mobile Native/Sync (`#8`):**
+  - `mobile/android/app/src/main/AndroidManifest.xml`, `mobile/android/app/src/main/res/xml/network_security_config.xml`, `mobile/android/app/build.gradle.kts`: Tắt `usesCleartextTraffic` / `base-config` cleartext (giữ `127.0.0.1`, `localhost`, `10.0.2.2` cho `model_viewer_plus`), chuyển `FOREGROUND_SERVICE` vào khối `[RE-ENABLE IN v1.2.0]`, giữ nguyên 7 guard `tools:node="remove"`, thêm `androidx.work:work-runtime:2.11.2`.
+  - `mobile/android/app/src/main/kotlin/com/vigorai/app/{HealthNotificationHelper.kt (mới), HealthReminderWorker.kt (mới), MainActivity.kt}`, `mobile/lib/core/platform/{workmanager_reminder_service.dart, photo_picker_service.dart}`: Hoàn thiện WorkManager headless notification (`hydration` `07:00..21:30` & `supplement`), bổ sung `scheduleHydrationReminders` / `scheduleSupplementReminders`, và siết mặc định nén ảnh `960x960` @ `imageQuality: 78`.
+  - `mobile/lib/core/network/dio_client.dart`, `mobile/lib/features/health/presentation/health_dashboard_screen.dart`, `mobile/test/health/m1_platform_sync_fix_test.dart` *(mới)*: Thêm single-flight `_refreshInFlight` lock + `authSessionExpiredCounterProvider` trong `AuthInterceptor`, kích hoạt auto-sync khi `resumed` (`!ApiEndpoints.useMockApi`).
+- **M1 Mobile Auth/Profile/Food (`#11`):**
+  - `mobile/lib/features/auth_privacy/data/auth_repository.dart`, `mobile/lib/features/auth_privacy/presentation/auth_controller.dart`, `mobile/lib/features/auth_privacy/presentation/profile_settings_screen.dart`: Tích hợp `AssetCacheManager.clearAllCachedAssets()` vào `deleteAccountAndLocalData()`, chỉ gọi `clearProfile()` khi `deleted == true`, thêm `exportUserDataToJsonFile()` (`GET /api/v1/users/me/export` khi `!useMockApi`, fallback JSON cục bộ + DB summary), `handleSessionExpired()` lắng nghe `authSessionExpiredCounterProvider`, và thêm 2 mục `"Xuất dữ liệu cá nhân (JSON)"` + `"Xóa bộ nhớ đệm 3D"` trong `ProfileSettingsScreen`.
+  - `mobile/lib/features/auth_privacy/presentation/login_screen.dart`, `mobile/lib/features/auth_privacy/data/user_fitness_profile.dart`: Chỉ prefill demo khi `ApiEndpoints.useMockApi == true`; bổ sung `resolvedAvatarPreset` và callback `onProfileRestored` để khôi phục `bodyAvatarPresetProvider` từ hồ sơ đã lưu.
+  - `mobile/lib/features/health/food_scan/data/food_scan_repository.dart`, `mobile/lib/features/health/food_scan/presentation/food_scan_screen.dart`, `mobile/test/health/m1_auth_food_fix_test.dart` *(mới)*: Hỗ trợ khẩu phần nhỏ (`1–200g`, bước `1g` cho viên kẹo `5–14g`) và món lớn (`>600g` đến `1500g`).
+- **M2 Mobile Workout (`#9`):**
+  - `mobile/lib/features/workout/presentation/live_workout_logger_screen.dart`, `mobile/test/workout/m2_workout_overload_fix_test.dart` *(mới)*: Sửa nút `"Áp dụng"` AI Overload cập nhật cả `weightKg`, `reps` (parse từ `recommendedReps`), `estimated1rm`, `inputVersion++`; bọc cập nhật 1RM khi gõ trong `setState(...)` để cập nhật tức thì mà không mất focus.
+
+### Quyết định kỹ thuật / Lưu ý quan trọng
+- **Không chạm `[OWNER: M4]` và `[LOCKED STUB]` Mobile:** Xác nhận `0` file `[OWNER: M4]` bị sửa (`ai_research/**`, `backend/app/routers/ai.py`, `backend/app/services/{ai_food_yolo,ai_readiness_ml,feature_extractor}.py`, `backend/app/schemas/ai_schema.py`, `backend/tests/test_ai_api.py`, `backend/requirements.txt`) và `0` locked stub Mobile bị sửa (`mobile/pubspec.yaml`, `mobile/lib/main.dart`, `app_database.dart`, `app_router.dart`, `.gitignore`). Riêng `backend/app/main.py` được sửa theo phê duyệt điều phối cho CORS và rate-limit middleware.
+
+### Kiểm tra / Kết quả chạy thử (`#14`)
+- **Mobile Flutter (`mobile/`):**
+  - `flutter analyze --no-pub`: **0 errors, 0 warnings** (30 `info` hints về deprecation `package:flutter/material.dart`).
+  - `flutter test --no-pub -r expanded`: **`65/65` tests passed** (`+65: All tests passed!`).
+  - `.\gradlew.bat :app:compileDebugKotlin` (`mobile\android`): **`BUILD SUCCESSFUL in 29s`** (exit code 0).
+- **Backend Pytest (`backend/`):**
+  - `pytest tests/test_ai_api.py -v`: **`44 passed, 1 skipped`** (`test_real_onnx_inference_end_to_end`).
+  - `pytest tests/test_core_api.py -v`: **`9 passed, 5 errors`** (toàn bộ 9 unit/ASGI tests đạt; 5 integration tests dùng `async_client` lỗi setup `ConnectionRefusedError: [WinError 1225]` do PostgreSQL cục bộ `localhost:5432` đang tắt).
+
+### Việc cần làm ở phiên kế tiếp
+- Chạy lại `pytest tests/test_core_api.py` với PostgreSQL đang bật để nghiệm thu nốt 5 integration tests.
+- Tiếp tục triển khai `privacy_center/` + công tắc Health Connect cho mốc `v1.2.0` (`T-M1-14`) và kiểm thử chịu tải 50 CCU (`T-M3-14`).
+
+---
+
 ## Phiên 56 — 2026-12-07 20:30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
 
 ### Mục tiêu & Ngữ cảnh
