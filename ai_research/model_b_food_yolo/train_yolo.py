@@ -39,6 +39,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--imgsz", type=int, default=640)
     p.add_argument("--batch", type=int, default=16, help="-1 de tu chon theo VRAM")
     p.add_argument("--close-mosaic", type=int, default=10, help="so epoch cuoi tat mosaic augmentation")
+    p.add_argument("--degrees", type=float, default=10.0, help="goc xoay ngau nhien khi train")
+    p.add_argument("--save-period", type=int, default=-1, help="luu checkpoint dinh ky moi N epoch")
     p.add_argument("--optimizer", default="auto", help="auto | AdamW | SGD")
     p.add_argument("--lr0", type=float, default=0.01, help="initial learning rate")
     p.add_argument("--warmup-epochs", type=float, default=3.0, help="warmup epochs")
@@ -157,7 +159,8 @@ def main(argv: list[str] | None = None) -> int:
         hsv_h=0.015,
         hsv_s=0.6,
         hsv_v=0.4,
-        degrees=10.0,
+        degrees=args.degrees,
+        save_period=args.save_period,
         fliplr=0.5,
         mosaic=1.0,
         close_mosaic=args.close_mosaic,
