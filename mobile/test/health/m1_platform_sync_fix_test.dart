@@ -98,6 +98,7 @@ void main() {
           ..store[StorageKeys.refreshToken] = 'valid-refresh';
 
         var refreshCalls = 0;
+        final refreshStarted = Completer<void>();
         final refreshGate = Completer<void>();
 
         final baseOptions = BaseOptions(baseUrl: 'https://api.test.local');
@@ -105,6 +106,7 @@ void main() {
           ..httpClientAdapter = _FakeHttpAdapter((options) async {
             if (options.path == ApiEndpoints.refresh) {
               refreshCalls++;
+              if (!refreshStarted.isCompleted) refreshStarted.complete();
               await refreshGate.future;
               return _jsonResponse(200, {
                 'access_token': 'fresh-access-123',
@@ -136,8 +138,9 @@ void main() {
         final f1 = dio.get<Map<String, dynamic>>('/api/v1/health/biometrics');
         final f2 = dio.get<Map<String, dynamic>>('/api/v1/health/meals');
 
-        // Let both requests hit 401 and park on _refreshInFlight
-        await Future<void>.delayed(const Duration(milliseconds: 30));
+        // Wait deterministically for /refresh to start and let both 401s park on _refreshInFlight
+        await refreshStarted.future;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(refreshCalls, 1);
 
         refreshGate.complete();

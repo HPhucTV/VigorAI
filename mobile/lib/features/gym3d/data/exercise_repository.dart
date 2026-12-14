@@ -29,24 +29,146 @@ class ExerciseRepository {
         return 'Tạ ấm';
       case 'BAND':
         return 'Dây kháng lực';
+      case 'CARDIO':
+        return 'Cardio / HIIT';
       default:
         return rawType;
     }
   }
 
-  static const Map<String, String> _localBundledGlbs = {
-    'BARBELL_BENCH_PRESS': 'assets/3d_bundled/barbell_bench_press.glb',
-    'BARBELL_SQUAT': 'assets/3d_bundled/barbell_squat.glb',
-    'PUSH_UP': 'assets/3d_bundled/push_up.glb',
+  /// Phân loại nhóm bài tập cấp cao phục vụ thanh lọc Gym / Calisthenics / Cardio / Band.
+  static String categoryOf(ExerciseModel exercise) {
+    switch (exercise.equipmentType.trim().toUpperCase()) {
+      case 'CARDIO':
+        return 'CARDIO';
+      case 'BAND':
+        return 'BAND';
+      case 'BODYWEIGHT':
+        return 'CALISTHENICS';
+      default:
+        return 'GYM';
+    }
+  }
+
+  static const Set<String> _bundledExerciseCodes = {
+    'BARBELL_BENCH_PRESS',
+    'INCLINE_DUMBBELL_PRESS',
+    'PUSH_UP',
+    'CABLE_CHEST_FLY',
+    'MACHINE_CHEST_PRESS',
+    'BARBELL_DEADLIFT',
+    'BARBELL_BENT_OVER_ROW',
+    'LAT_PULLDOWN',
+    'SEATED_CABLE_ROW',
+    'ONE_ARM_DUMBBELL_ROW',
+    'BARBELL_OVERHEAD_PRESS',
+    'DUMBBELL_LATERAL_RAISE',
+    'CABLE_FACE_PULL',
+    'DUMBBELL_SHOULDER_PRESS',
+    'BARBELL_BICEP_CURL',
+    'DUMBBELL_HAMMER_CURL',
+    'CABLE_BICEP_CURL',
+    'CABLE_TRICEP_PUSHDOWN',
+    'OVERHEAD_DUMBBELL_TRICEP_EXT',
+    'CLOSE_GRIP_BENCH_PRESS',
+    'BARBELL_SQUAT',
+    'GOBLET_SQUAT',
+    'ROMANIAN_DEADLIFT',
+    'LEG_PRESS',
+    'WALKING_LUNGE',
+    'LEG_CURL_MACHINE',
+    'STANDING_CALF_RAISE',
+    'PLANK',
+    'HANGING_LEG_RAISE',
+    'KETTLEBELL_SWING',
+    'WIDE_GRIP_PULLUP',
+    'STRAIGHT_ARM_CABLE_PULLDOWN',
+    'INCLINE_DUMBBELL_CURL',
+    'SKULL_CRUSHER',
+    'LEG_EXTENSION',
+    'SEATED_LEG_CURL',
+    'BARBELL_HIP_THRUST',
+    'CABLE_GLUTE_KICKBACK',
+    'CABLE_CRUNCH',
+    'INCLINE_BARBELL_BENCH_PRESS',
+    'DECLINE_BARBELL_BENCH_PRESS',
+    'DUMBBELL_CHEST_FLY',
+    'PEC_DECK_FLY',
+    'DUMBBELL_PULLOVER',
+    'T_BAR_ROW',
+    'CHEST_SUPPORTED_DUMBBELL_ROW',
+    'BARBELL_SHRUG',
+    'DUMBBELL_SHRUG',
+    'ARNOLD_PRESS',
+    'DUMBBELL_REAR_DELT_FLY',
+    'DUMBBELL_FRONT_RAISE',
+    'BARBELL_UPRIGHT_ROW',
+    'PREACHER_CURL',
+    'CONCENTRATION_CURL',
+    'EZ_BAR_REVERSE_CURL',
+    'DUMBBELL_TRICEP_KICKBACK',
+    'CABLE_OVERHEAD_TRICEP_EXT',
+    'FRONT_SQUAT',
+    'SUMO_DEADLIFT',
+    'BULGARIAN_SPLIT_SQUAT',
+    'HACK_SQUAT_MACHINE',
+    'DUMBBELL_STEP_UP',
+    'SEATED_CALF_RAISE',
+    'FARMERS_WALK',
+    'CHEST_DIP',
+    'TRICEP_BENCH_DIP',
+    'DIAMOND_PUSH_UP',
+    'DECLINE_PUSH_UP',
+    'PIKE_PUSH_UP',
+    'ARCHER_PUSH_UP',
+    'CHIN_UP',
+    'INVERTED_ROW',
+    'MUSCLE_UP',
+    'BODYWEIGHT_SQUAT',
+    'PISTOL_SQUAT',
+    'GLUTE_BRIDGE',
+    'NORDIC_HAMSTRING_CURL',
+    'WALL_SIT',
+    'SIDE_PLANK',
+    'HOLLOW_BODY_HOLD',
+    'L_SIT_HOLD',
+    'SUPERMAN_BACK_EXTENSION',
+    'AB_WHEEL_ROLLOUT',
+    'DEAD_BUG',
+    'BIRD_DOG',
+    'RUSSIAN_TWIST',
+    'BICYCLE_CRUNCH',
+    'DRAGON_FLAG',
+    'BAND_PULL_APART',
+    'BAND_PALLOF_PRESS',
+    'BURPEE',
+    'MOUNTAIN_CLIMBER',
+    'JUMPING_JACK',
+    'HIGH_KNEES',
+    'JUMP_SQUAT',
+    'BOX_JUMP',
+    'SKATER_JUMP',
+    'JUMP_ROPE',
+    'BATTLE_ROPE_WAVE',
+    'BEAR_CRAWL',
   };
 
+  static String? _bundledGlbPath(String upperCode) =>
+      _bundledExerciseCodes.contains(upperCode)
+          ? 'assets/3d_bundled/clips/${upperCode.toLowerCase()}.glb'
+          : null;
+
   static bool _hasStaleUrl(String code, String url) {
+    final upper = code.trim().toUpperCase();
+    final expectedLocal = _bundledGlbPath(upper);
+    if (expectedLocal != null && url != expectedLocal) {
+      return true;
+    }
     if (url.startsWith('http://localhost:9000') ||
         url.startsWith('https://cdn.vigorai.app')) {
       return true;
     }
-    if (url.startsWith('assets/3d_bundled/') &&
-        !_localBundledGlbs.containsKey(code.toUpperCase())) {
+    if (url.startsWith('assets/3d_bundled/') && expectedLocal == null) {
       return true;
     }
     return false;
@@ -153,7 +275,7 @@ class ExerciseRepository {
     Map<String, ExerciseModel> mockByCode,
   ) {
     final upper = model.code.toUpperCase();
-    final localPath = _localBundledGlbs[upper];
+    final localPath = _bundledGlbPath(upper);
     final mockMeta = mockByCode[upper];
     if (localPath != null) {
       return ExerciseModel(
@@ -261,6 +383,16 @@ class ExerciseRepository {
       }
     } catch (_) {
       if (existingRows.isNotEmpty) {
+        if (existingRows.length >= 39 && existingRows.length < mockList.length) {
+          final mergedByCode = <String, ExerciseModel>{
+            for (final m in mockList) m.code.toUpperCase(): m,
+            for (final r in existingRows)
+              r.code.toUpperCase(): _applyBundledOverrides(_rowToModel(r), mockByCode),
+          };
+          final merged = mergedByCode.values.toList();
+          await _upsertExercises(merged);
+          return merged;
+        }
         return existingRows
             .map(_rowToModel)
             .map((e) => _applyBundledOverrides(e, mockByCode))
@@ -374,8 +506,9 @@ class ExerciseRepository {
 
   ExerciseModel _rowToModel(ExercisesTableData row) {
     final upper = row.code.toUpperCase();
-    final bundled = _localBundledGlbs.containsKey(upper);
-    final glbUrl = _localBundledGlbs[upper] ?? row.model3dGlbUrl;
+    final localPath = _bundledGlbPath(upper);
+    final bundled = localPath != null;
+    final glbUrl = localPath ?? row.model3dGlbUrl;
     return ExerciseModel(
       id: row.id,
       code: row.code,

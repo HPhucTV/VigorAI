@@ -20,8 +20,17 @@ class Gym3DLibraryScreen extends ConsumerStatefulWidget {
 
 class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
   String _searchQuery = '';
+  String _selectedCategory = 'ALL';
   String _selectedEquipment = 'ALL';
   String _selectedMuscle = 'ALL';
+
+  static const _categoryFilters = <String, String>{
+    'ALL': 'Tất cả',
+    'GYM': 'Gym',
+    'CALISTHENICS': 'Calisthenics',
+    'CARDIO': 'Cardio / HIIT',
+    'BAND': 'Dây kháng lực',
+  };
 
   static const _muscleFilters = <String, String>{
     'ALL': 'Tất cả cơ',
@@ -34,6 +43,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
     MuscleMaterialIds.quads: 'Đùi trước',
     MuscleMaterialIds.hamstrings: 'Đùi sau',
     MuscleMaterialIds.glutes: 'Mông',
+    MuscleMaterialIds.calves: 'Bắp chân',
     MuscleMaterialIds.absCore: 'Bụng & Lõi',
   };
 
@@ -45,6 +55,8 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
     'CABLE': 'Máy cáp',
     'MACHINE': 'Máy tập',
     'KETTLEBELL': 'Tạ ấm',
+    'BAND': 'Dây kháng lực',
+    'CARDIO': 'Cardio / HIIT',
   };
 
   @override
@@ -116,6 +128,10 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
             : allExercises;
 
         final filtered = visiblePool.where((e) {
+          if (_selectedCategory != 'ALL' &&
+              ExerciseRepository.categoryOf(e) != _selectedCategory) {
+            return false;
+          }
           if (_selectedMuscle != 'ALL') {
             final hitsMuscle = e.primaryMuscles.contains(_selectedMuscle) ||
                 e.secondaryMuscles.contains(_selectedMuscle);
@@ -253,11 +269,30 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                 ],
               ),
             ),
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: _categoryFilters.entries.map((entry) {
+                  final selected = _selectedCategory == entry.key;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(entry.value),
+                      selected: selected,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) =>
+                          setState(() => _selectedCategory = entry.key),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 6),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
                 children: _muscleFilters.entries.map((entry) {
                   final selected = _selectedMuscle == entry.key;
                   return Padding(
