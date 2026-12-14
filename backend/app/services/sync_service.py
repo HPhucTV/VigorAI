@@ -527,6 +527,36 @@ class SyncService:
             if ex_id is None:
                 continue
 
+            existing_row = (
+                await db.execute(
+                    select(WorkoutSet, WorkoutSession.user_id)
+                    .join(
+                        WorkoutSession,
+                        WorkoutSession.id == WorkoutSet.session_id,
+                    )
+                    .where(WorkoutSet.id == set_id)
+                )
+            ).first()
+
+            existing_set: WorkoutSet | None = None
+            if existing_row is not None:
+                existing_set, owner_user_id = existing_row
+                if owner_user_id != user.id:
+                    continue
+                target_session_id = existing_set.session_id
+            else:
+                owned_session_id = (
+                    await db.execute(
+                        select(WorkoutSession.id).where(
+                            WorkoutSession.id == session_id,
+                            WorkoutSession.user_id == user.id,
+                        )
+                    )
+                ).scalar_one_or_none()
+                if owned_session_id is None:
+                    continue
+                target_session_id = owned_session_id
+
             incoming_updated = parse_utc_datetime(s_item.get("updated_at")) or datetime.now(timezone.utc)
             completed_at = parse_utc_datetime(s_item.get("completed_at")) or incoming_updated
             weight_kg = float(s_item.get("weight_kg", 0.0))
@@ -554,15 +584,11 @@ class SyncService:
                 or (set_type != "WARMUP" and est_1rm > 0 and est_1rm > float(prev_max_1rm))
             )
 
-            existing_set = (
-                await db.execute(select(WorkoutSet).where(WorkoutSet.id == set_id))
-            ).scalar_one_or_none()
-
             if existing_set is None:
                 db.add(
                     WorkoutSet(
                         id=set_id,
-                        session_id=session_id,
+                        session_id=target_session_id,
                         exercise_id=ex_id,
                         set_number=int(s_item.get("set_number", 1)),
                         set_type=set_type,
@@ -595,7 +621,7 @@ class SyncService:
                 existing_set.updated_at = incoming_updated
                 total_applied += 1
 
-            touched_session_ids.add(session_id)
+            touched_session_ids.add(target_session_id)
             synced_ids["workout_sets"].append(str(raw_set_id or set_id))
 
         await db.flush()

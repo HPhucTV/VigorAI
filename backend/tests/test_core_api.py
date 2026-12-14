@@ -1,8 +1,11 @@
 # [OWNER: M3] Pytest cho Sprint 1 Core API (Auth, Export, Cascade Delete 401, Web Delete, Seed Integrity)
+import logging
 import sys
 import uuid
 from collections.abc import AsyncGenerator
+from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 # Dam bao import duoc package `app` khi chay truc tiep `pytest tests/test_core_api.py`
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -11,11 +14,14 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import pytest
 import pytest_asyncio
+from fastapi.middleware.cors import CORSMiddleware
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.core.config import Settings, settings
+from app.core.dependencies import get_current_user
+from app.core.rate_limit import reset_rate_limiter
 from app.db.base import Base
 from app.db.seed_catalog_and_exercises import (
     CANONICAL_MUSCLE_MATERIALS,
@@ -24,6 +30,9 @@ from app.db.seed_catalog_and_exercises import (
 )
 from app.db.session import get_db
 from app.main import app
+from app.models.entities import Exercise, User, WorkoutSet
+from app.schemas.core_schemas import SyncPushRequest
+from app.services.sync_service import SyncService
 
 
 @pytest_asyncio.fixture
@@ -48,11 +57,13 @@ async def async_client() -> AsyncGenerator[AsyncClient, None]:
         async with session_factory() as session:
             yield session
 
+    reset_rate_limiter()
     app.dependency_overrides[get_db] = _override_get_db
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://testserver") as client:
         yield client
     app.dependency_overrides.clear()
+    reset_rate_limiter()
     await test_engine.dispose()
 
 
@@ -412,4 +423,336 @@ async def test_sprint2_health_exercises_routines_workouts_sync_analytics(
     # Cleanup user created during test
     del_res = await async_client.delete("/api/v1/users/me", headers=headers)
     assert del_res.status_code == 200
+
+
+# =====================================================================
+# UNIT & ASGI TESTS (PASS EVEN WHEN LOCAL POSTGRESQL IS OFFLINE)
+# =====================================================================
+
+
+class _FakeExecuteResult:
+    def __init__(
+        self,
+        *,
+        scalar_value=None,
+        scalars_list=None,
+        first_row=None,
+        all_rows=None,
+    ) -> None:
+        self._scalar_value = scalar_value
+        self._scalars_list = scalars_list if scalars_list is not None else []
+        self._first_row = first_row
+        self._all_rows = all_rows if all_rows is not None else []
+
+    def scalar_one_or_none(self):
+        return self._scalar_value
+
+    def first(self):
+        return self._first_row
+
+    def all(self):
+        return self._all_rows
+
+    def scalars(self):
+        items = self._scalars_list
+
+        class _Scalars:
+            def all(self_inner):
+                return items
+
+        return _Scalars()
+
+
+@pytest.mark.asyncio
+async def test_sync_workout_set_idor_blocks_insert_and_update() -> None:
+    user_a = SimpleNamespace(id=uuid.uuid4())
+    user_b = SimpleNamespace(id=uuid.uuid4())
+    ex_id = uuid.uuid4()
+    own_session_id = uuid.uuid4()
+    foreign_session_id = uuid.uuid4()
+    foreign_set_id = uuid.uuid4()
+    new_idor_set_id = uuid.uuid4()
+    own_set_id = uuid.uuid4()
+
+    foreign_set = WorkoutSet(
+        id=foreign_set_id,
+        session_id=foreign_session_id,
+        exercise_id=ex_id,
+        set_number=1,
+        set_type="NORMAL",
+        weight_kg=100.0,
+        reps=5,
+        rpe=8.0,
+        estimated_1rm=116.67,
+        is_pr=False,
+        completed_at=datetime(2026, 11, 20, 10, 0, tzinfo=timezone.utc),
+        updated_at=datetime(2026, 11, 20, 10, 0, tzinfo=timezone.utc),
+    )
+
+    class _IdorFakeDb:
+        def __init__(self) -> None:
+            self.added: list[object] = []
+
+        def add(self, obj: object) -> None:
+            self.added.append(obj)
+
+        async def flush(self) -> None:
+            return None
+
+        async def commit(self) -> None:
+            return None
+
+        async def execute(self, stmt):
+            sql = str(stmt)
+            params = stmt.compile().params
+            if "FROM exercises" in sql:
+                return _FakeExecuteResult(
+                    scalars_list=[
+                        Exercise(
+                            id=ex_id,
+                            code="BARBELL_BENCH_PRESS",
+                            name_vi="Đẩy ngực tạ đòn",
+                            name_en="Barbell Bench Press",
+                            equipment_type="BARBELL",
+                            model_3d_glb_url="assets/3d_bundled/barbell_bench_press.glb",
+                            asset_checksum="0" * 64,
+                        )
+                    ]
+                )
+            if "max(" in sql.lower():
+                return _FakeExecuteResult(scalar_value=0.0)
+            if "FROM workout_sets" in sql and "JOIN workout_sessions" in sql:
+                if foreign_set_id in params.values():
+                    return _FakeExecuteResult(first_row=(foreign_set, user_b.id))
+                return _FakeExecuteResult(first_row=None)
+            if "FROM workout_sessions" in sql:
+                if own_session_id in params.values() and user_a.id in params.values():
+                    return _FakeExecuteResult(scalar_value=own_session_id)
+                return _FakeExecuteResult(scalar_value=None)
+            return _FakeExecuteResult()
+
+    fake_db = _IdorFakeDb()
+    service = SyncService()
+
+    idor_payload = SyncPushRequest(
+        workout_sets=[
+            {
+                "id": str(foreign_set_id),
+                "session_id": str(foreign_session_id),
+                "exercise_code": "BARBELL_BENCH_PRESS",
+                "set_number": 1,
+                "weight_kg": 999.0,
+                "reps": 99,
+                "updated_at": "2026-12-01T12:00:00Z",
+            },
+            {
+                "id": str(new_idor_set_id),
+                "session_id": str(foreign_session_id),
+                "exercise_code": "BARBELL_BENCH_PRESS",
+                "set_number": 2,
+                "weight_kg": 120.0,
+                "reps": 8,
+                "updated_at": "2026-12-01T12:00:00Z",
+            },
+        ]
+    )
+    res_idor = await service.apply_push_batch(fake_db, user_a, idor_payload)  # type: ignore[arg-type]
+    assert res_idor["total_applied"] == 0
+    assert res_idor["synced_ids"]["workout_sets"] == []
+    assert fake_db.added == []
+    assert foreign_set.weight_kg == 100.0
+    assert foreign_set.reps == 5
+
+    valid_payload = SyncPushRequest(
+        workout_sets=[
+            {
+                "id": str(own_set_id),
+                "session_id": str(own_session_id),
+                "exercise_code": "BARBELL_BENCH_PRESS",
+                "set_number": 1,
+                "weight_kg": 80.0,
+                "reps": 8,
+                "updated_at": "2026-12-01T12:00:00Z",
+            }
+        ]
+    )
+    res_valid = await service.apply_push_batch(fake_db, user_a, valid_payload)  # type: ignore[arg-type]
+    assert res_valid["total_applied"] == 1
+    assert res_valid["synced_ids"]["workout_sets"] == [str(own_set_id)]
+    assert len(fake_db.added) == 1
+    assert isinstance(fake_db.added[0], WorkoutSet)
+    assert fake_db.added[0].session_id == own_session_id
+
+
+@pytest.mark.asyncio
+async def test_rate_limiter_burst_returns_429_and_retry_after() -> None:
+    class _EmptyDb:
+        async def execute(self, _stmt):
+            return _FakeExecuteResult(scalar_value=None)
+
+    async def _override_empty_db() -> AsyncGenerator[_EmptyDb, None]:
+        yield _EmptyDb()
+
+    prev_overrides = dict(app.dependency_overrides)
+    reset_rate_limiter()
+    app.dependency_overrides[get_db] = _override_empty_db
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+            # 1. POST /api/v1/auth/login (limit: 15 / 60s)
+            for _ in range(15):
+                r = await client.post(
+                    "/api/v1/auth/login",
+                    headers={"X-Forwarded-For": "198.51.100.11"},
+                    json={"email": "burst@vigorai.app", "password": "wrong"},
+                )
+                assert r.status_code == 401
+            r_login_blocked = await client.post(
+                "/api/v1/auth/login",
+                headers={"X-Forwarded-For": "198.51.100.11"},
+                json={"email": "burst@vigorai.app", "password": "wrong"},
+            )
+            assert r_login_blocked.status_code == 429
+            assert int(r_login_blocked.headers["Retry-After"]) >= 1
+
+            # 2. POST /api/v1/users/delete-via-web (limit: 5 / 60s)
+            for _ in range(5):
+                r = await client.post(
+                    "/api/v1/users/delete-via-web",
+                    headers={"X-Forwarded-For": "198.51.100.12"},
+                    data={"email": "burst@vigorai.app", "password": "wrong"},
+                )
+                assert r.status_code == 401
+            r_del_blocked = await client.post(
+                "/api/v1/users/delete-via-web",
+                headers={"X-Forwarded-For": "198.51.100.12"},
+                data={"email": "burst@vigorai.app", "password": "wrong"},
+            )
+            assert r_del_blocked.status_code == 429
+            assert int(r_del_blocked.headers["Retry-After"]) >= 1
+
+            # 3. POST /api/v1/ai/food-analyze (limit: 20 / 60s via middleware)
+            for _ in range(20):
+                r = await client.post(
+                    "/api/v1/ai/food-analyze",
+                    headers={"X-Forwarded-For": "198.51.100.13"},
+                )
+                assert r.status_code != 429
+            r_ai_blocked = await client.post(
+                "/api/v1/ai/food-analyze",
+                headers={"X-Forwarded-For": "198.51.100.13"},
+            )
+            assert r_ai_blocked.status_code == 429
+            assert int(r_ai_blocked.headers["Retry-After"]) >= 1
+    finally:
+        app.dependency_overrides = prev_overrides
+        reset_rate_limiter()
+
+
+@pytest.mark.asyncio
+async def test_cors_wildcard_disables_allow_credentials() -> None:
+    cors_mw = next(
+        mw for mw in app.user_middleware if mw.cls is CORSMiddleware
+    )
+    if "*" in settings.CORS_ORIGINS:
+        assert cors_mw.kwargs["allow_credentials"] is False
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        res = await client.options(
+            "/healthz",
+            headers={
+                "Origin": "https://example.com",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert res.status_code == 200
+        assert res.headers.get("access-control-allow-credentials") != "true"
+
+
+@pytest.mark.asyncio
+async def test_privacy_policy_renders_without_literal_backticks() -> None:
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        res = await client.get("/api/v1/users/privacy-policy")
+    assert res.status_code == 200
+    assert "VigorAI (com.vigorai.app)" in res.text
+    assert "`" not in res.text
+
+
+def test_warn_or_fail_insecure_jwt(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    monkeypatch.setenv("RAILWAY_ENVIRONMENT", "production")
+    with caplog.at_level(logging.CRITICAL, logger="vigorai.config"):
+        Settings(STRICT_PROD_SECRETS=False).warn_or_fail_insecure_jwt()
+    assert any("SECURITY CRITICAL" in rec.message for rec in caplog.records)
+
+    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY"):
+        Settings(STRICT_PROD_SECRETS=True).warn_or_fail_insecure_jwt()
+
+
+@pytest.mark.asyncio
+async def test_fk_validation_returns_400_on_missing_catalog_or_routine() -> None:
+    fake_user = User(
+        id=uuid.uuid4(),
+        email="fkcheck@vigorai.app",
+        password_hash="hashed",
+        full_name="FK Checker",
+        medical_disclaimer_accepted=True,
+    )
+
+    class _EmptyDb:
+        async def execute(self, stmt):
+            sql = str(stmt)
+            if "FROM exercises" in sql:
+                return _FakeExecuteResult(
+                    scalars_list=[
+                        Exercise(
+                            id=uuid.uuid4(),
+                            code="BARBELL_BENCH_PRESS",
+                            name_vi="Đẩy ngực tạ đòn",
+                            name_en="Barbell Bench Press",
+                            equipment_type="BARBELL",
+                            model_3d_glb_url="assets/3d_bundled/barbell_bench_press.glb",
+                            asset_checksum="0" * 64,
+                        )
+                    ]
+                )
+            return _FakeExecuteResult(scalar_value=None, scalars_list=[])
+
+        async def commit(self) -> None:
+            return None
+
+    async def _override_empty_db() -> AsyncGenerator[_EmptyDb, None]:
+        yield _EmptyDb()
+
+    async def _override_user() -> User:
+        return fake_user
+
+    prev_overrides = dict(app.dependency_overrides)
+    app.dependency_overrides[get_db] = _override_empty_db
+    app.dependency_overrides[get_current_user] = _override_user
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+            meal_res = await client.post(
+                "/api/v1/health/meals",
+                json={
+                    "catalog_food_id": str(uuid.uuid4()),
+                    "meal_type": "LUNCH",
+                },
+            )
+            assert meal_res.status_code == 400
+            assert "không tồn tại" in meal_res.json()["detail"]
+
+            sess_res = await client.post(
+                "/api/v1/workouts/sessions",
+                json={
+                    "routine_id": str(uuid.uuid4()),
+                    "session_title": "Test Missing Routine",
+                },
+            )
+            assert sess_res.status_code == 400
+            assert "không tồn tại" in sess_res.json()["detail"]
+    finally:
+        app.dependency_overrides = prev_overrides
 

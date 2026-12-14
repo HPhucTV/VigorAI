@@ -103,7 +103,7 @@ class DetectedFoodItemModel {
       baseProteinG: baseProteinG,
       baseCarbsG: baseCarbsG,
       baseFatG: baseFatG,
-      adjustedGrams: grams.clamp(10.0, 1500.0),
+      adjustedGrams: grams.clamp(1.0, 1500.0),
     );
   }
 

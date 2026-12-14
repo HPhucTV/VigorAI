@@ -1,11 +1,14 @@
 # [OWNER: M3] Cau hinh ung dung FastAPI
 import json
+import logging
 import os
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+logger = logging.getLogger("vigorai.config")
 
 
 class Settings(BaseSettings):
@@ -29,8 +32,25 @@ class Settings(BaseSettings):
     CORS_ORIGINS: Any = ["*"]
     RUN_MIGRATIONS_ON_STARTUP: bool = True
     RUN_SEED_ON_STARTUP: bool = True
+    RATE_LIMIT_ENABLED: bool = True
+    STRICT_PROD_SECRETS: bool = False
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    def warn_or_fail_insecure_jwt(self) -> None:
+        """Canh bao nghiem trong hoac chan khoi dong neu dung JWT_SECRET_KEY mac dinh tren Railway."""
+        on_railway = bool(
+            os.environ.get("RAILWAY_ENVIRONMENT", "").strip()
+            or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
+        )
+        if on_railway and self.JWT_SECRET_KEY == "change-me-in-production-via-env":
+            msg = (
+                "SECURITY CRITICAL: JWT_SECRET_KEY is using the insecure default value "
+                "in a Railway environment. Set JWT_SECRET_KEY via environment variables!"
+            )
+            logger.critical(msg)
+            if self.STRICT_PROD_SECRETS:
+                raise RuntimeError(msg)
 
     @property
     def resolved_api_public_base_url(self) -> str:

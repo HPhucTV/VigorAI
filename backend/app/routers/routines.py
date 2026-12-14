@@ -108,6 +108,40 @@ async def list_routines(
     return {"items": await _serialize_routines(db, list(rows), ex_by_id)}
 
 
+def _build_routine_exercises(
+    routine_id: uuid.UUID,
+    exercises: list[Any],
+    ex_by_code: dict[str, Exercise],
+    ex_by_id: dict[uuid.UUID, Exercise],
+) -> list[RoutineExercise]:
+    rows: list[RoutineExercise] = []
+    for idx, item in enumerate(exercises):
+        ex_obj = None
+        if item.exercise_id and item.exercise_id in ex_by_id:
+            ex_obj = ex_by_id[item.exercise_id]
+        elif item.exercise_code:
+            ex_obj = ex_by_code.get(item.exercise_code.strip().upper())
+        if ex_obj is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Bài tập không tồn tại: {item.exercise_code or item.exercise_id}",
+            )
+        rows.append(
+            RoutineExercise(
+                id=item.id or uuid.uuid4(),
+                routine_id=routine_id,
+                exercise_id=ex_obj.id,
+                order_index=item.order_index if item.order_index > 0 else idx,
+                superset_group_id=item.superset_group_id,
+                target_sets=item.target_sets,
+                target_rep_min=item.target_rep_min,
+                target_rep_max=item.target_rep_max,
+                default_rest_seconds=item.default_rest_seconds,
+            )
+        )
+    return rows
+
+
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
@@ -120,43 +154,56 @@ async def create_routine(
 ) -> dict[str, Any]:
     ex_by_code, ex_by_id = await _load_exercise_maps(db)
     now_utc = payload.updated_at or datetime.now(timezone.utc)
-    routine = WorkoutRoutine(
-        id=payload.id or uuid.uuid4(),
-        user_id=current_user.id,
-        name=payload.name.strip(),
-        split_type=payload.split_type.strip().upper(),
-        scheduled_weekdays=payload.scheduled_weekdays,
-        is_template=False,
-        updated_at=now_utc,
-        deleted_at=payload.deleted_at,
-    )
-    db.add(routine)
-    await db.flush()
+    routine_id = payload.id or uuid.uuid4()
+    rx_rows = _build_routine_exercises(routine_id, payload.exercises, ex_by_code, ex_by_id)
 
-    for idx, item in enumerate(payload.exercises):
-        ex_obj = None
-        if item.exercise_id and item.exercise_id in ex_by_id:
-            ex_obj = ex_by_id[item.exercise_id]
-        elif item.exercise_code:
-            ex_obj = ex_by_code.get(item.exercise_code.strip().upper())
-        if ex_obj is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Bài tập không tồn tại: {item.exercise_code or item.exercise_id}",
+    routine: WorkoutRoutine | None = None
+    if payload.id is not None:
+        existing_routine = (
+            await db.execute(
+                select(WorkoutRoutine).where(WorkoutRoutine.id == payload.id)
             )
-        db.add(
-            RoutineExercise(
-                id=item.id or uuid.uuid4(),
-                routine_id=routine.id,
-                exercise_id=ex_obj.id,
-                order_index=item.order_index if item.order_index > 0 else idx,
-                superset_group_id=item.superset_group_id,
-                target_sets=item.target_sets,
-                target_rep_min=item.target_rep_min,
-                target_rep_max=item.target_rep_max,
-                default_rest_seconds=item.default_rest_seconds,
-            )
+        ).scalar_one_or_none()
+        if existing_routine is not None:
+            if existing_routine.user_id != current_user.id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Không có quyền cập nhật giáo án này.",
+                )
+            existing_routine.name = payload.name.strip()
+            existing_routine.split_type = payload.split_type.strip().upper()
+            existing_routine.scheduled_weekdays = payload.scheduled_weekdays
+            existing_routine.updated_at = now_utc
+            existing_routine.deleted_at = payload.deleted_at
+
+            old_links = (
+                await db.execute(
+                    select(RoutineExercise).where(
+                        RoutineExercise.routine_id == existing_routine.id
+                    )
+                )
+            ).scalars().all()
+            for link in old_links:
+                await db.delete(link)
+            await db.flush()
+            routine = existing_routine
+
+    if routine is None:
+        routine = WorkoutRoutine(
+            id=routine_id,
+            user_id=current_user.id,
+            name=payload.name.strip(),
+            split_type=payload.split_type.strip().upper(),
+            scheduled_weekdays=payload.scheduled_weekdays,
+            is_template=False,
+            updated_at=now_utc,
+            deleted_at=payload.deleted_at,
         )
+        db.add(routine)
+        await db.flush()
+
+    for rx in rx_rows:
+        db.add(rx)
 
     await db.commit()
     await db.refresh(routine)
@@ -189,6 +236,8 @@ async def update_routine(
             detail="Không tìm thấy giáo án của người dùng.",
         )
 
+    rx_rows = _build_routine_exercises(routine.id, payload.exercises, ex_by_code, ex_by_id)
+
     now_utc = payload.updated_at or datetime.now(timezone.utc)
     routine.name = payload.name.strip()
     routine.split_type = payload.split_type.strip().upper()
@@ -205,30 +254,8 @@ async def update_routine(
         await db.delete(link)
     await db.flush()
 
-    for idx, item in enumerate(payload.exercises):
-        ex_obj = None
-        if item.exercise_id and item.exercise_id in ex_by_id:
-            ex_obj = ex_by_id[item.exercise_id]
-        elif item.exercise_code:
-            ex_obj = ex_by_code.get(item.exercise_code.strip().upper())
-        if ex_obj is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Bài tập không tồn tại: {item.exercise_code or item.exercise_id}",
-            )
-        db.add(
-            RoutineExercise(
-                id=item.id or uuid.uuid4(),
-                routine_id=routine.id,
-                exercise_id=ex_obj.id,
-                order_index=item.order_index if item.order_index > 0 else idx,
-                superset_group_id=item.superset_group_id,
-                target_sets=item.target_sets,
-                target_rep_min=item.target_rep_min,
-                target_rep_max=item.target_rep_max,
-                default_rest_seconds=item.default_rest_seconds,
-            )
-        )
+    for rx in rx_rows:
+        db.add(rx)
 
     await db.commit()
     await db.refresh(routine)

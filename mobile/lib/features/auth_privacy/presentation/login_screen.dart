@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/api_endpoints.dart';
 import '../../../core/theme/app_theme.dart';
 import 'auth_controller.dart';
 
@@ -15,8 +16,12 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'demo@vigorai.app');
-  final _passwordController = TextEditingController(text: 'VigorAI@2026');
+  final _emailController = TextEditingController(
+    text: ApiEndpoints.useMockApi ? 'demo@vigorai.app' : '',
+  );
+  final _passwordController = TextEditingController(
+    text: ApiEndpoints.useMockApi ? 'VigorAI@2026' : '',
+  );
   bool _obscurePassword = true;
 
   @override
