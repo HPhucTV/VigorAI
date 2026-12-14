@@ -756,3 +756,54 @@ async def test_fk_validation_returns_400_on_missing_catalog_or_routine() -> None
     finally:
         app.dependency_overrides = prev_overrides
 
+
+@pytest.mark.asyncio
+async def test_cascade_delete_removes_user_media_on_s3_minio(
+    async_client: AsyncClient,
+) -> None:
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    from app.core.rate_limit import reset_rate_limiter
+    from app.services.storage_service import StorageService
+
+    storage = StorageService()
+    if storage._client is None:
+        pytest.skip("S3/MinIO client is not configured")
+
+    try:
+        storage._client.list_buckets()
+    except (BotoCoreError, ClientError, OSError) as exc:
+        pytest.skip(f"MinIO not reachable at {storage._endpoint_url}: {exc}")
+
+    reset_rate_limiter()
+    email = f"s3del_{uuid.uuid4().hex[:8]}@vigorai.app"
+    reg = await async_client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": email,
+            "password": "StrongPassword123!",
+            "full_name": "MinIO Cascade Tester",
+            "medical_disclaimer_accepted": True,
+        },
+    )
+    assert reg.status_code == 201
+    token = reg.json()["access_token"]
+    user_id = reg.json()["user"]["id"]
+
+    object_key = f"users/{user_id}/meal_cascade_test.jpg"
+    storage._upload_bytes_sync(object_key, b"\xff\xd8\xff\xe0MOCKJPEG", "image/jpeg")
+
+    head_before = storage._client.head_object(Bucket=storage._bucket, Key=object_key)
+    assert head_before["ResponseMetadata"]["HTTPStatusCode"] == 200
+
+    del_res = await async_client.delete(
+        "/api/v1/users/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert del_res.status_code == 200
+    assert del_res.json()["status"] == "deleted"
+
+    with pytest.raises(ClientError):
+        storage._client.head_object(Bucket=storage._bucket, Key=object_key)
+
+

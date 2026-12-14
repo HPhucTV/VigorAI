@@ -5,8 +5,8 @@
       "name_vi": "Đẩy ngực ngang với tạ đòn",
       "name_en": "Barbell Bench Press",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "assets/3d_bundled/barbell_bench_press.glb",
-      "asset_checksum": "4a15ad4ad562c240d871c742030c463f920edaa0056e27f73dab3db81645f152",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_bench_press.glb",
+      "asset_checksum": "ada23f703ed4a3a1606df8b7086698963aa2a5fb5842873840fda532f6b706f2",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -66,8 +66,8 @@
       "name_vi": "Đẩy ngực trên với tạ đơn",
       "name_en": "Incline Dumbbell Press",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/INCLINE_DUMBBELL_PRESS/glb",
-      "asset_checksum": "3eede66b50233dd9e8844bb1b4d193f1ea4e344168f560043799e58e27f1355b",
+      "model_3d_glb_url": "assets/3d_bundled/clips/incline_dumbbell_press.glb",
+      "asset_checksum": "c5ed99c9d4962c846770ffcf203303ee364819d8b3a0b05163afe6bc9834b0da",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -103,7 +103,7 @@
         "grip": "Trung tính / xoay nhẹ"
       },
       "id": "ex-incline_dumbbell_press",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -114,8 +114,8 @@
       "name_vi": "Hít đất chuẩn",
       "name_en": "Push-Up",
       "equipment_type": "BODYWEIGHT",
-      "model_3d_glb_url": "assets/3d_bundled/push_up.glb",
-      "asset_checksum": "7a33379c4fec9bdf97af2eb2c811254d931580011fd723f0f52fcb9da4d5d455",
+      "model_3d_glb_url": "assets/3d_bundled/clips/push_up.glb",
+      "asset_checksum": "3237284d69e5eae89a18d84cb3abddc40d96c327aeca5b39d710326820ffceed",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -174,8 +174,8 @@
       "name_vi": "Ép ngực với máy hoặc dây cáp",
       "name_en": "Pec Deck Fly / Cable Crossover",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/CABLE_CHEST_FLY/glb",
-      "asset_checksum": "01a0c400be563f3b75efcc0221cb103b08ee8f572b148984fb10f3c1636a64ba",
+      "model_3d_glb_url": "assets/3d_bundled/clips/cable_chest_fly.glb",
+      "asset_checksum": "b0bcb5f97e35f2956e74e7739f2acb807777a18f583b5c0b6e61425e1994dabe",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -211,7 +211,7 @@
         "pulley_height": "Ngang vai"
       },
       "id": "ex-cable_chest_fly",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -222,8 +222,8 @@
       "name_vi": "Đẩy ngực máy ngồi",
       "name_en": "Machine Chest Press",
       "equipment_type": "MACHINE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/MACHINE_CHEST_PRESS/glb",
-      "asset_checksum": "1f045e9db43e4eb523ffdb8b26d119b0774e189b41858450cc588ca74e476055",
+      "model_3d_glb_url": "assets/3d_bundled/clips/machine_chest_press.glb",
+      "asset_checksum": "31b30e868efc63d641538e4a99b3e2b009ac8b4635222e65ee38a51b00e4bdd5",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -256,7 +256,7 @@
         "seat_height": "Tay cầm ngang giữa ngực"
       },
       "id": "ex-machine_chest_press",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -267,8 +267,8 @@
       "name_vi": "Kéo tạ đòn từ sàn",
       "name_en": "Barbell Deadlift",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/BARBELL_DEADLIFT/glb",
-      "asset_checksum": "9aad605fce214c60a38bb0938d9bf85548151defc76f2ac8aca0f8c47256da3e",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_deadlift.glb",
+      "asset_checksum": "e39a0be9e136a79cea3001dc83c3f9deb2c79beb509430a8a081f8b945626231",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Hamstrings",
@@ -307,7 +307,7 @@
         "grip": "Double overhand / Mixed"
       },
       "id": "ex-barbell_deadlift",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -318,8 +318,8 @@
       "name_vi": "Gập người kéo tạ đòn",
       "name_en": "Barbell Bent-Over Row",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/BARBELL_BENT_OVER_ROW/glb",
-      "asset_checksum": "aebac963de70ef79a727fe9bbba8054bd04892d13bfa8e0e13a2321c51c418bc",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_bent_over_row.glb",
+      "asset_checksum": "66f0c5c969d9cc55b1c042eb26a557a700c17ccc34167a070540703998616ff6",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Traps"
@@ -357,7 +357,7 @@
         "torso_angle_deg": 45
       },
       "id": "ex-barbell_bent_over_row",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -368,8 +368,8 @@
       "name_vi": "Kéo xô trước ngực với máy cáp",
       "name_en": "Lat Pulldown",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/LAT_PULLDOWN/glb",
-      "asset_checksum": "7de3846799cde3bdd1b044a7cdedd09b2e5c3d7bbe20636600b0519f2ddeef9a",
+      "model_3d_glb_url": "assets/3d_bundled/clips/lat_pulldown.glb",
+      "asset_checksum": "ee06dced6ed123901dd42ee5f921e2a4a67a95831c4f29c153285450dea8483d",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats"
       ],
@@ -405,7 +405,7 @@
         "thigh_pad": "Khóa chặt đùi"
       },
       "id": "ex-lat_pulldown",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -416,8 +416,8 @@
       "name_vi": "Ngồi kéo cáp hẹp tay",
       "name_en": "Seated Cable Row",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/SEATED_CABLE_ROW/glb",
-      "asset_checksum": "cf90edf5b9d999745653711424eb045a24b275dd96b338779b931cc6eee1e072",
+      "model_3d_glb_url": "assets/3d_bundled/clips/seated_cable_row.glb",
+      "asset_checksum": "cf5f8e5fc8f35fbbd7b154db74bcef6cdbe47c59c796f62c51e73901ee0d6824",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Traps"
@@ -453,7 +453,7 @@
         "foot_plate": "Gối hơi chùng 10 độ"
       },
       "id": "ex-seated_cable_row",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -464,8 +464,8 @@
       "name_vi": "Kéo lưng một tay tạ đơn",
       "name_en": "One-Arm Dumbbell Row",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/ONE_ARM_DUMBBELL_ROW/glb",
-      "asset_checksum": "1319b87721b1f3de3d45e583dc6ec619f931a063753454f0b7748035152af731",
+      "model_3d_glb_url": "assets/3d_bundled/clips/one_arm_dumbbell_row.glb",
+      "asset_checksum": "0374191b46f1ff13d39416094f5417b0be72333ad36dae87dff0d53e6bc00582",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats"
       ],
@@ -500,7 +500,7 @@
         "bench_angle_deg": 0
       },
       "id": "ex-one_arm_dumbbell_row",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -511,8 +511,8 @@
       "name_vi": "Đẩy vai đứng đòn tạ",
       "name_en": "Barbell Overhead Press",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/BARBELL_OVERHEAD_PRESS/glb",
-      "asset_checksum": "19bb39deb1cffa1e06e60ed0bdcd92ab8e906a32781fd2f285e358f8b0b43d2b",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_overhead_press.glb",
+      "asset_checksum": "74c1991bdb8a0662c5dd9b6e8f8654467fba17a0528ef619728c295c16d50676",
       "primary_muscles": [
         "Mat_Muscle_Shoulders"
       ],
@@ -548,7 +548,7 @@
         "grip_width": "Rộng hơn vai một chút"
       },
       "id": "ex-barbell_overhead_press",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -559,8 +559,8 @@
       "name_vi": "Dang tạ đơn sang ngang cho vai giữa",
       "name_en": "Dumbbell Lateral Raise",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/DUMBBELL_LATERAL_RAISE/glb",
-      "asset_checksum": "e73cf1ed8656af0b217e892d9660bd54c7f60ef6f66e466346ee83c957da45ac",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_lateral_raise.glb",
+      "asset_checksum": "4d7c194a9fa4a187fe499c50067378ab27be69f93c576b8af556985e27cf248e",
       "primary_muscles": [
         "Mat_Muscle_Shoulders"
       ],
@@ -595,7 +595,7 @@
         "arm_angle": "Hơi gập khuỷu 15 độ"
       },
       "id": "ex-dumbbell_lateral_raise",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -606,8 +606,8 @@
       "name_vi": "Kéo cáp hướng mặt cho vai sau",
       "name_en": "Cable Face Pull",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/CABLE_FACE_PULL/glb",
-      "asset_checksum": "b600247af8f2ae43f375e844207f0696744fbde8b20087ab002b2d8a0c82d01e",
+      "model_3d_glb_url": "assets/3d_bundled/clips/cable_face_pull.glb",
+      "asset_checksum": "edec01cc715549a9215b857d08d058fa095ce13928e38f7ec97a5a14ed1b10ad",
       "primary_muscles": [
         "Mat_Muscle_Shoulders",
         "Mat_Muscle_Traps"
@@ -642,7 +642,7 @@
         "pulley_height": "Ngang trán"
       },
       "id": "ex-cable_face_pull",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -653,8 +653,8 @@
       "name_vi": "Ngồi đẩy vai qua đầu với tạ đơn",
       "name_en": "Seated Dumbbell Shoulder Press",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/DUMBBELL_SHOULDER_PRESS/glb",
-      "asset_checksum": "d84f042bb5646b042a8e43a1f94bfed8c6197bc1c0080076241e8d5a70e3bb39",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_shoulder_press.glb",
+      "asset_checksum": "78bbd1346a5ca8e5b7d688c396a7e8445160e327cf955008f6d50f2c5fe1e70b",
       "primary_muscles": [
         "Mat_Muscle_Shoulders"
       ],
@@ -688,7 +688,7 @@
         "bench_angle_deg": 80
       },
       "id": "ex-dumbbell_shoulder_press",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -699,8 +699,8 @@
       "name_vi": "Đứng cuốn tạ đòn",
       "name_en": "Barbell Bicep Curl",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/BARBELL_BICEP_CURL/glb",
-      "asset_checksum": "085d1c84702ef9cd1a0e5c187ecc1db9d77167266a1ebe1acfb4ccfd66651695",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_bicep_curl.glb",
+      "asset_checksum": "4e53cf8c8a8def02bc4329f096c1d4b5071dd97be8b2ee157c683dda1fa4f911",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -733,7 +733,7 @@
         "grip_width": "Ngang vai"
       },
       "id": "ex-barbell_bicep_curl",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -744,8 +744,8 @@
       "name_vi": "Cuốn tạ đơn kiểu búa",
       "name_en": "Dumbbell Hammer Curl",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/DUMBBELL_HAMMER_CURL/glb",
-      "asset_checksum": "33c46bf74336d950d8da83df526317d7cd09497dc71421bc8af679bd286cedd1",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_hammer_curl.glb",
+      "asset_checksum": "496ea3cd6ea6cd7db5ab338bfc7b68b0a394585dffe83ca55ba45340c1f76425",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -777,7 +777,7 @@
         "grip": "Trung tính (lòng bàn tay hướng vào nhau)"
       },
       "id": "ex-dumbbell_hammer_curl",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -788,8 +788,8 @@
       "name_vi": "Cuốn tay trước dây cáp",
       "name_en": "Cable Bicep Curl",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/CABLE_BICEP_CURL/glb",
-      "asset_checksum": "8bc2f713b48c97bda92c721cc20fd1129cbeaaea5e1f30ed7d5c47fbbe6c6608",
+      "model_3d_glb_url": "assets/3d_bundled/clips/cable_bicep_curl.glb",
+      "asset_checksum": "427a45db436d31403a6fd532c90d64ca22b614a42e5852a656fc78d67c8ffbfe",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -821,7 +821,7 @@
         "pulley_height": "Thấp nhất"
       },
       "id": "ex-cable_bicep_curl",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -832,8 +832,8 @@
       "name_vi": "Đẩy cáp dây thừng xuống",
       "name_en": "Cable Tricep Pushdown",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/CABLE_TRICEP_PUSHDOWN/glb",
-      "asset_checksum": "2b48cae2338c3c4aa2118f1c287a5b6e7c24bd4ffc9e065f8f565aa7e1cef780",
+      "model_3d_glb_url": "assets/3d_bundled/clips/cable_tricep_pushdown.glb",
+      "asset_checksum": "ec91fff932267c6de08d96056bcc4fd5a1078c30ebcac5f2fd066c96eaea07f4",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -865,7 +865,7 @@
         "pulley_height": "Cao nhất"
       },
       "id": "ex-cable_tricep_pushdown",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -876,8 +876,8 @@
       "name_vi": "Duỗi tạ đơn qua đầu",
       "name_en": "Overhead Dumbbell Tricep Extension",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/OVERHEAD_DUMBBELL_TRICEP_EXT/glb",
-      "asset_checksum": "0fd3512940008677214dcebc1070d0fb5dd0b5dda535dae8b271c67bb2e5e6ba",
+      "model_3d_glb_url": "assets/3d_bundled/clips/overhead_dumbbell_tricep_ext.glb",
+      "asset_checksum": "db61b532afff57665abe2fcf8c85de08fbaba2d16ad3b72b4d09cea6e1cecf5d",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -909,7 +909,7 @@
         "elbow_position": "Khép sát đầu"
       },
       "id": "ex-overhead_dumbbell_tricep_ext",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -920,8 +920,8 @@
       "name_vi": "Đẩy tạ hẹp tay",
       "name_en": "Close-Grip Bench Press",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/CLOSE_GRIP_BENCH_PRESS/glb",
-      "asset_checksum": "b1a5a0c341ad85802c93f429dd83d136789211880c0cf54750e58a5cfb864be5",
+      "model_3d_glb_url": "assets/3d_bundled/clips/close_grip_bench_press.glb",
+      "asset_checksum": "57e1d07730471c1fbd9f01a3bfb4cab7a35a4ead573c41600eba5101038122dd",
       "primary_muscles": [
         "Mat_Muscle_Triceps",
         "Mat_Muscle_Chest"
@@ -956,7 +956,7 @@
         "grip_width": "Ngang vai"
       },
       "id": "ex-close_grip_bench_press",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -967,8 +967,8 @@
       "name_vi": "Gánh tạ đòn",
       "name_en": "Barbell Back Squat",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "assets/3d_bundled/barbell_squat.glb",
-      "asset_checksum": "7f06f9bf9e074965c5e41349bd30e2594996ae6cd791211c50ede096944992a5",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_squat.glb",
+      "asset_checksum": "48064233d5d2c4776733c1098c3c5221849060905708b16156bb0fcb7b49ce71",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -1028,8 +1028,8 @@
       "name_vi": "Squat ôm tạ đơn",
       "name_en": "Goblet Squat",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/GOBLET_SQUAT/glb",
-      "asset_checksum": "451f4c89d5b5c37d8b5d6d2ca8303e1e79bde5d9a8ff8be1e52a9cfecc6ecae8",
+      "model_3d_glb_url": "assets/3d_bundled/clips/goblet_squat.glb",
+      "asset_checksum": "3dc25df854bbe9e59de1d95db42117aad5ef7f784632577229598edf7e087c7d",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -1064,7 +1064,7 @@
         "stance": "Rộng hơn vai nhẹ"
       },
       "id": "ex-goblet_squat",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1075,8 +1075,8 @@
       "name_vi": "Kéo tạ đòn kiểu Romania",
       "name_en": "Romanian Deadlift",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/ROMANIAN_DEADLIFT/glb",
-      "asset_checksum": "eb688edfb829a1d43b23c0faa08749a984cf0b1cf5275dd37c0ff5e15a2994b7",
+      "model_3d_glb_url": "assets/3d_bundled/clips/romanian_deadlift.glb",
+      "asset_checksum": "3a3cd4484950ca0d75d944bae099bc91076648b2bb89f9ea23c461c9b3ef957e",
       "primary_muscles": [
         "Mat_Muscle_Hamstrings",
         "Mat_Muscle_Glutes"
@@ -1112,7 +1112,7 @@
         "knee_bend": "Chùng nhẹ 15 độ"
       },
       "id": "ex-romanian_deadlift",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1123,8 +1123,8 @@
       "name_vi": "Đạp đùi trên máy",
       "name_en": "Machine Leg Press",
       "equipment_type": "MACHINE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/LEG_PRESS/glb",
-      "asset_checksum": "647d7e1bc1e830318e22a6efa3aa4876d2b8a262e85c22ad31c1b233e0f66a9a",
+      "model_3d_glb_url": "assets/3d_bundled/clips/leg_press.glb",
+      "asset_checksum": "57658938fd43227f20d722305dd4295d1236c4f2831fa58bf92f0ae37e2dd57c",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -1158,7 +1158,7 @@
         "foot_placement": "Giữa bàn đạp, rộng bằng vai"
       },
       "id": "ex-leg_press",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1169,8 +1169,8 @@
       "name_vi": "Bước chùng chân với tạ đơn",
       "name_en": "Dumbbell Walking Lunge",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/WALKING_LUNGE/glb",
-      "asset_checksum": "decbd40454f8063e87700f889ed4ecac9ad9cff86b8a008243ca9c12c425cb88",
+      "model_3d_glb_url": "assets/3d_bundled/clips/walking_lunge.glb",
+      "asset_checksum": "edd178e4a9eedc3c577f35892d859b5fe759165ad04d46abd7da7b8b83027ba7",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -1200,13 +1200,14 @@
         }
       },
       "bad_form_warnings": [
-        "Đầu gối trước lao quá mũi chân mất thăng bằng"
+        "Đầu gối chân trước đổ chụm vào trong (Knee Valgus) khi hạ người",
+        "Đổ thân người quá sâu về trước mất giữ trục cột sống"
       ],
       "setup_guide": {
         "step_length": "Góc gối 90-90 độ"
       },
       "id": "ex-walking_lunge",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1217,8 +1218,8 @@
       "name_vi": "Nằm sấp móc đùi sau với máy",
       "name_en": "Seated/Lying Leg Curl",
       "equipment_type": "MACHINE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/LEG_CURL_MACHINE/glb",
-      "asset_checksum": "ec8491af794501501e920d0c1ba271065a2999a834b33d2752243e12708a34cb",
+      "model_3d_glb_url": "assets/3d_bundled/clips/leg_curl_machine.glb",
+      "asset_checksum": "ddf0526e6c92c50a3830260e60f155c6ad8fde7d6e61e5894d45bc5f95c367b3",
       "primary_muscles": [
         "Mat_Muscle_Hamstrings"
       ],
@@ -1250,7 +1251,7 @@
         "pad_position": "Ngay trên gót Achilles"
       },
       "id": "ex-leg_curl_machine",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1261,8 +1262,8 @@
       "name_vi": "Nhón bắp chân đứng",
       "name_en": "Standing Calf Raise",
       "equipment_type": "MACHINE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/STANDING_CALF_RAISE/glb",
-      "asset_checksum": "fa523aa7f8982f3f130484eac06bb151eb4b32985d8096176d9025daa2b45f2f",
+      "model_3d_glb_url": "assets/3d_bundled/clips/standing_calf_raise.glb",
+      "asset_checksum": "636b91e3a525bad7f9f2654bd759b608cc273ca903fd3488aec09878b75be0ca",
       "primary_muscles": [
         "Mat_Muscle_Calves"
       ],
@@ -1288,13 +1289,14 @@
         }
       },
       "bad_form_warnings": [
-        "Nhún quá nhanh không giữ 1 giây ở điểm căng nhất"
+        "Nhún nhanh biên độ ngắn ở phần trên, không hạ hết gót chân xuống đáy",
+        "Nhổm gập đầu gối lấy đà làm mất tải bắp chân"
       ],
       "setup_guide": {
         "range_of_motion": "Duỗi hết biên độ gót chân"
       },
       "id": "ex-standing_calf_raise",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1305,8 +1307,8 @@
       "name_vi": "Chống khuỷu tay giữ thẳng người",
       "name_en": "Forearm Plank",
       "equipment_type": "BODYWEIGHT",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/PLANK/glb",
-      "asset_checksum": "2fe21ed182aa6c874233532eb37942cd26013f3f951b8c26c3b6acc2bfc0cc13",
+      "model_3d_glb_url": "assets/3d_bundled/clips/plank.glb",
+      "asset_checksum": "4f9df0659cd389a358ff6b38423fc35b92a3fd244b31ca7bd9c195422afd0e47",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -1333,13 +1335,14 @@
         }
       },
       "bad_form_warnings": [
-        "Võng thắt lưng hoặc đẩy mông lên quá cao"
+        "Sụp võng thắt lưng xuống thảm do mất gồng cơ bụng",
+        "Ngẩng rướn cổ nhìn thẳng lên trước gây mỏi đốt sống cổ"
       ],
       "setup_guide": {
         "elbow_position": "Thẳng dưới vai"
       },
       "id": "ex-plank",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1350,8 +1353,8 @@
       "name_vi": "Treo người nâng chân",
       "name_en": "Hanging Leg Raise",
       "equipment_type": "BODYWEIGHT",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/HANGING_LEG_RAISE/glb",
-      "asset_checksum": "6b3cea7a6238e31374c745647bd61fee431251169735f1765fe45dc4d1a0e4b4",
+      "model_3d_glb_url": "assets/3d_bundled/clips/hanging_leg_raise.glb",
+      "asset_checksum": "e664de0abd1b8ff159f0c46352fb014b3b60bb3e24ccb59bf3a76d34090d5de3",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -1385,7 +1388,7 @@
         "grip": "Nắm chắc xà ngang vai"
       },
       "id": "ex-hanging_leg_raise",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1396,8 +1399,8 @@
       "name_vi": "Vung tạ ấm Kettlebell",
       "name_en": "Kettlebell Swing",
       "equipment_type": "KETTLEBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/KETTLEBELL_SWING/glb",
-      "asset_checksum": "463af34a2cb1261899eca2fd53cce10f9c75438d08635f6e9787ef93445ebf95",
+      "model_3d_glb_url": "assets/3d_bundled/clips/kettlebell_swing.glb",
+      "asset_checksum": "fdfd458af8673b99bc997b6004cc865ed9b9faf6c40c85711b880404e2858a5d",
       "primary_muscles": [
         "Mat_Muscle_Glutes",
         "Mat_Muscle_Hamstrings"
@@ -1433,7 +1436,7 @@
         "stance": "Rộng hơn vai"
       },
       "id": "ex-kettlebell_swing",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1444,8 +1447,8 @@
       "name_vi": "Hít xà đơn rộng tay",
       "name_en": "Wide-Grip Pull-up",
       "equipment_type": "BODYWEIGHT",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/WIDE_GRIP_PULLUP/glb",
-      "asset_checksum": "cdf26a1489ae6f2d7ab9b831b603104a9bd244b1e98d652f0066d6ada79f1c49",
+      "model_3d_glb_url": "assets/3d_bundled/clips/wide_grip_pullup.glb",
+      "asset_checksum": "403dcadee88ec47a74899cf37048aa8b8f5d47cdc813a88601e569b6227eca60",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats"
       ],
@@ -1480,7 +1483,7 @@
         "grip_width": "Rộng hơn vai 1.5x"
       },
       "id": "ex-wide_grip_pullup",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1491,8 +1494,8 @@
       "name_vi": "Kéo xô tay thẳng với dây cáp",
       "name_en": "Straight-Arm Cable Pulldown",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/STRAIGHT_ARM_CABLE_PULLDOWN/glb",
-      "asset_checksum": "8aa2d60bd1d8cd67131809138e9f2d3264d7bdb9c91869115099945a082a1774",
+      "model_3d_glb_url": "assets/3d_bundled/clips/straight_arm_cable_pulldown.glb",
+      "asset_checksum": "07cf71166b5d6557c16898499ed481f5052245d6cfa4ea3b3d5ffd2a3d12f236",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats"
       ],
@@ -1526,7 +1529,7 @@
         "pulley_height": "Cao nhất"
       },
       "id": "ex-straight_arm_cable_pulldown",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1537,8 +1540,8 @@
       "name_vi": "Cuốn tạ đơn trên ghế nghiêng",
       "name_en": "Incline Dumbbell Curl",
       "equipment_type": "DUMBBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/INCLINE_DUMBBELL_CURL/glb",
-      "asset_checksum": "8ccd077da1fa53c269234131bbf91abb699400392493d5190aaaad3aabceb26f",
+      "model_3d_glb_url": "assets/3d_bundled/clips/incline_dumbbell_curl.glb",
+      "asset_checksum": "15ffc4258b0613c2bb86fbfbc4092e74949ef8a9e69840931dda5cc17ccc111a",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -1570,7 +1573,7 @@
         "bench_angle_deg": 45
       },
       "id": "ex-incline_dumbbell_curl",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1581,8 +1584,8 @@
       "name_vi": "Nằm hạ tạ đòn qua trán",
       "name_en": "Skull Crusher",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/SKULL_CRUSHER/glb",
-      "asset_checksum": "17065fd78a9b86939e96e53a749ce6a4b58f75228af75dd84cdf674e86da3090",
+      "model_3d_glb_url": "assets/3d_bundled/clips/skull_crusher.glb",
+      "asset_checksum": "d1d809dfd54b0908f60d7c1538a3197a35819086b5481d564557d67d124d2e0a",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -1615,7 +1618,7 @@
         "bench_angle_deg": 0
       },
       "id": "ex-skull_crusher",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1626,8 +1629,8 @@
       "name_vi": "Ngồi đá đùi trước với máy",
       "name_en": "Leg Extension",
       "equipment_type": "MACHINE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/LEG_EXTENSION/glb",
-      "asset_checksum": "4bdb1737a8443f055f39f3b5e71f447ef7710abf969e272db18ecfc07afdcf56",
+      "model_3d_glb_url": "assets/3d_bundled/clips/leg_extension.glb",
+      "asset_checksum": "e1b6f4a5723bc1549cb0de60325a1f439adea6ab83ba19e2c4ca193b1d0f7151",
       "primary_muscles": [
         "Mat_Muscle_Quads"
       ],
@@ -1659,7 +1662,7 @@
         "pad_position": "Ngay trên mu cổ chân"
       },
       "id": "ex-leg_extension",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1670,8 +1673,8 @@
       "name_vi": "Ngồi móc đùi sau với máy",
       "name_en": "Seated Leg Curl",
       "equipment_type": "MACHINE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/SEATED_LEG_CURL/glb",
-      "asset_checksum": "2472a68b57333b6e5b849c2c164d01716476db89c158ef9bcf3b34dea84dc870",
+      "model_3d_glb_url": "assets/3d_bundled/clips/seated_leg_curl.glb",
+      "asset_checksum": "497731f1e64945d2f32bf9aaebac32a06f6193a529c23121f61c2763e8ed0359",
       "primary_muscles": [
         "Mat_Muscle_Hamstrings"
       ],
@@ -1703,7 +1706,7 @@
         "thigh_pad": "Khóa chặt trên đầu gối"
       },
       "id": "ex-seated_leg_curl",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1714,8 +1717,8 @@
       "name_vi": "Đẩy hông với tạ đòn",
       "name_en": "Barbell Hip Thrust",
       "equipment_type": "BARBELL",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/BARBELL_HIP_THRUST/glb",
-      "asset_checksum": "70a020e80f54a007816da89cb967384baca88a21145be2792bb530274486442f",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_hip_thrust.glb",
+      "asset_checksum": "0c2d4dc5bba0b63b85bfcf0f23a238140a4449d0579fe82ca8e9d2d20c3b63f3",
       "primary_muscles": [
         "Mat_Muscle_Glutes"
       ],
@@ -1750,7 +1753,7 @@
         "bench_position": "Ngay dưới xương bả vai"
       },
       "id": "ex-barbell_hip_thrust",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1761,8 +1764,8 @@
       "name_vi": "Đá chân ra sau với dây cáp",
       "name_en": "Cable Glute Kickback",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/CABLE_GLUTE_KICKBACK/glb",
-      "asset_checksum": "8eb74f0b927dadf7ff4dbc5ceafbe33ddd036d79c3c5fe910fb4fb0f765e4e2a",
+      "model_3d_glb_url": "assets/3d_bundled/clips/cable_glute_kickback.glb",
+      "asset_checksum": "5b810a745809fb1d757be84bc074504e118fb2e93774ea8c6960565528a59257",
       "primary_muscles": [
         "Mat_Muscle_Glutes"
       ],
@@ -1796,7 +1799,7 @@
         "pulley_height": "Thấp nhất"
       },
       "id": "ex-cable_glute_kickback",
-      "bundled": false,
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
@@ -1807,8 +1810,8 @@
       "name_vi": "Quỳ gối gập bụng với dây cáp",
       "name_en": "Cable Crunch",
       "equipment_type": "CABLE",
-      "model_3d_glb_url": "https://vigorai-production.up.railway.app/api/v1/exercises/CABLE_CRUNCH/glb",
-      "asset_checksum": "a2cae9132b6ec5c0fd36fa0d3379bc77a7de79666d2fd52f542619df516f6be0",
+      "model_3d_glb_url": "assets/3d_bundled/clips/cable_crunch.glb",
+      "asset_checksum": "e3efaaf340b23e0eca123fde79f6a999b889a81023142bdf41ad338fff5f9112",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -1840,7 +1843,3808 @@
         "pulley_height": "Cao nhất (dây thừng)"
       },
       "id": "ex-cable_crunch",
-      "bundled": false,
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-incline_barbell_bench_press",
+      "code": "INCLINE_BARBELL_BENCH_PRESS",
+      "name_vi": "Đẩy ngực trên với tạ đòn",
+      "name_en": "Incline Barbell Bench Press",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/incline_barbell_bench_press.glb",
+      "asset_checksum": "66efbce3f7bc4d59cbf684f2cd343f43582cf94e64737244c693fc7e99fcb069",
+      "primary_muscles": [
+        "Mat_Muscle_Chest"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Triceps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Hạ thanh đòn trôi quá cao lên cổ/xương đòn thay vì ngực trên",
+        "Xòe rộng khuỷu tay 90 độ ngang vai gây chèn ép khớp vai"
+      ],
+      "setup_guide": {
+        "bench_angle_deg": "30–35°",
+        "grip": "Rộng hơn vai 1.3–1.5x",
+        "arm_angle": "Khuỷu khép 45–60°"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-decline_barbell_bench_press",
+      "code": "DECLINE_BARBELL_BENCH_PRESS",
+      "name_vi": "Đẩy ngực dưới với tạ đòn",
+      "name_en": "Decline Barbell Bench Press",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/decline_barbell_bench_press.glb",
+      "asset_checksum": "ff4c94745d53c0b80c0e8fe4bcffdb7ba929a66f812e2583ed129a7178942ec3",
+      "primary_muscles": [
+        "Mat_Muscle_Chest"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Triceps",
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Xòe rộng khuỷu tay quá 75 độ khi hạ tạ",
+        "Bật nảy thanh đòn khỏi lồng ngực dưới và nhổm mông khỏi ghế"
+      ],
+      "setup_guide": {
+        "bench_angle_deg": "-15° đến -20°",
+        "grip": "Rộng hơn vai 1.3x",
+        "foot_placement": "Móc chặt đệm chân"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dumbbell_chest_fly",
+      "code": "DUMBBELL_CHEST_FLY",
+      "name_vi": "Ép ngực ngang với tạ đơn",
+      "name_en": "Dumbbell Chest Fly",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_chest_fly.glb",
+      "asset_checksum": "a3380e67f1a3de9a2abbc96c61e7704c58df019d5b67a004fdef53c445c61038",
+      "primary_muscles": [
+        "Mat_Muscle_Chest"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Biceps",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Hạ hai cánh tay quá sâu ra sau mặt phẳng vai gây rách bao khớp vai trước",
+        "Khóa thẳng cứng khuỷu tay tạo lực xoắn lớn lên khớp khuỷu"
+      ],
+      "setup_guide": {
+        "bench_angle_deg": "0° (Ghế phẳng)",
+        "elbow_position": "Hơi cong cố định 15–20°",
+        "range_of_motion": "Ngừng ngang mặt phẳng vai"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-pec_deck_fly",
+      "code": "PEC_DECK_FLY",
+      "name_vi": "Ép ngực máy Pec Deck",
+      "name_en": "Pec Deck Machine Fly",
+      "equipment_type": "MACHINE",
+      "model_3d_glb_url": "assets/3d_bundled/clips/pec_deck_fly.glb",
+      "asset_checksum": "25f1380036825ce256971bd47ddb8e1656fb1a8ef0c54b94149308b90bb2c13e",
+      "primary_muscles": [
+        "Mat_Muscle_Chest"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đẩy nhô vai về phía trước mất khóa xương bả vai",
+        "Để tay cầm giật kéo quá sâu ra sau lưng khi hết hiệp"
+      ],
+      "setup_guide": {
+        "seat_height": "Tay cầm ngang giữa ngực",
+        "bench_position": "Lưng dán sát đệm",
+        "elbow_position": "Chùng nhẹ ~15–20°"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dumbbell_pullover",
+      "code": "DUMBBELL_PULLOVER",
+      "name_vi": "Kéo tạ đơn qua đầu trên ghế",
+      "name_en": "Dumbbell Pullover",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_pullover.glb",
+      "asset_checksum": "3d7e497cdbb68631cea3c561db51bac3e348ae7c53d25cf60ad45ec853987f3f",
+      "primary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Chest"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Triceps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Ưỡn võng thắt lưng lên quá cao khỏi mặt ghế khi vươn tạ ra sau",
+        "Gập sâu khớp khuỷu quá 90 độ biến động tác thành bài tay sau"
+      ],
+      "setup_guide": {
+        "bench_angle_deg": "0° (Ghế phẳng)",
+        "elbow_position": "Hơi cong cố định ~15°",
+        "grip": "Đan hai tay đỡ mặt đĩa tạ trên"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-t_bar_row",
+      "code": "T_BAR_ROW",
+      "name_vi": "Kéo lưng chữ T trên máy",
+      "name_en": "T-Bar Row",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/t_bar_row.glb",
+      "asset_checksum": "cefd231e285674a6e45916773e94a08c1c602a28ec923f6c7ecacec9797b16ac",
+      "primary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Traps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Biceps",
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Hamstrings"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Gù tròn lưng dưới khi nghiêng người kéo tạ nặng",
+        "Giật đứng thẳng thân người lên quá cao để lấy đà"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Gập thân 35–45°",
+        "stance": "Rộng bằng vai, gối hơi chùng",
+        "grip": "Tay cầm V-grip dưới đòn"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-chest_supported_dumbbell_row",
+      "code": "CHEST_SUPPORTED_DUMBBELL_ROW",
+      "name_vi": "Kéo lưng sấp trên ghế dốc tạ đơn",
+      "name_en": "Chest-Supported Dumbbell Row",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/chest_supported_dumbbell_row.glb",
+      "asset_checksum": "654803781a7b7c2efb5d3bd6924db821360967cf55b1fd9f4b3e40c23e794bf8",
+      "primary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Traps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Biceps",
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nhổm ngực rời khỏi mặt đệm ghế dốc để giật vai lấy đà",
+        "Nhún vai lên cao sát tai thay vì kéo bả vai về sau"
+      ],
+      "setup_guide": {
+        "bench_angle_deg": "30–40° dốc lên",
+        "grip": "Lòng bàn tay hướng vào nhau",
+        "range_of_motion": "Ép bả vai ở đỉnh"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-barbell_shrug",
+      "code": "BARBELL_SHRUG",
+      "name_vi": "Nhún cầu vai với tạ đòn",
+      "name_en": "Barbell Shrug",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_shrug.glb",
+      "asset_checksum": "e1c6addc55fdad86867055098e43d891373402f82f0f2b1686c31f9dd5d76ef2",
+      "primary_muscles": [
+        "Mat_Muscle_Traps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Xoay tròn khớp vai về trước rồi ra sau (Shoulder Rolling)",
+        "Ngả lưng ra sau hoặc gập khuỷu tay kéo tạ bằng bắp tay trước"
+      ],
+      "setup_guide": {
+        "grip_width": "Rộng bằng hoặc nhỉnh hơn vai",
+        "torso_angle_deg": "Đứng thẳng tự nhiên",
+        "range_of_motion": "Nhún thẳng lên hướng tai"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dumbbell_shrug",
+      "code": "DUMBBELL_SHRUG",
+      "name_vi": "Nhún cầu vai với tạ đơn",
+      "name_en": "Dumbbell Shrug",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_shrug.glb",
+      "asset_checksum": "560d1dc5c7c845269b712aa85f17d7c94d18fdc7391cf71c599c537f339177a0",
+      "primary_muscles": [
+        "Mat_Muscle_Traps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Gập khuỷu tay dùng cơ tay trước kéo tạ lên",
+        "Xoay tròn vai về phía trước làm gù lưng trên"
+      ],
+      "setup_guide": {
+        "grip": "Giữ tạ ở hai bên hông",
+        "elbow_position": "Thẳng tự nhiên",
+        "torso_angle_deg": "Thẳng hoặc hơi chúi 5°"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-arnold_press",
+      "code": "ARNOLD_PRESS",
+      "name_vi": "Đẩy vai xoay tay kiểu Arnold",
+      "name_en": "Arnold Dumbbell Press",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/arnold_press.glb",
+      "asset_checksum": "d0c16dc3e76dfa71686a8c93e4a13a948b59add854d745cb5ed331444b27ea5a",
+      "primary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Triceps",
+        "Mat_Muscle_Traps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Ngả võng thắt lưng quá mức về sau khi đẩy tạ qua đầu",
+        "Xoay cổ tay qua nhanh hoặc không xoay đủ nửa vòng phía trước"
+      ],
+      "setup_guide": {
+        "bench_angle_deg": "80–85° (Ngồi tựa thẳng)",
+        "grip": "Lòng bàn tay hướng vào mặt ở đáy",
+        "range_of_motion": "Xoay mở 180° khi đẩy lên"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dumbbell_rear_delt_fly",
+      "code": "DUMBBELL_REAR_DELT_FLY",
+      "name_vi": "Dang tạ đơn gập người cho vai sau",
+      "name_en": "Dumbbell Rear Delt Fly",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_rear_delt_fly.glb",
+      "asset_checksum": "2f506fcfb4bcd059a5a0a0c68f9c8b5cfe98c120ad66fd45e2bfab9fee4f9b56",
+      "primary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Traps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Back_Lats"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Hamstrings"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Giật bật thân người đứng dậy lấy đà để vung tạ lên cao",
+        "Kéo khép hai bả vai quá sớm làm cơ lưng giữa gánh thay vai sau"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Gập thân gần song song sàn (~70°)",
+        "elbow_position": "Hơi cong 15–20°",
+        "grip": "Lòng bàn tay hướng vào nhau"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dumbbell_front_raise",
+      "code": "DUMBBELL_FRONT_RAISE",
+      "name_vi": "Nâng tạ đơn ra trước cho vai trước",
+      "name_en": "Dumbbell Front Raise",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_front_raise.glb",
+      "asset_checksum": "8105f30be488f9c5a151028231830a96f644bba0b58a7064b53b38125c889179",
+      "primary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Chest"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Traps"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đung đưa hông ngả lưng ra sau vung tạ lên quá cao vượt tầm mắt",
+        "Nhún cầu vai lên sát tai theo nhịp nâng"
+      ],
+      "setup_guide": {
+        "stance": "Rộng bằng hông",
+        "elbow_position": "Chùng nhẹ ~10–15°",
+        "range_of_motion": "Nâng ngang tầm vai"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-barbell_upright_row",
+      "code": "BARBELL_UPRIGHT_ROW",
+      "name_vi": "Kéo thanh đòn thẳng đứng cho vai",
+      "name_en": "Barbell Upright Row",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/barbell_upright_row.glb",
+      "asset_checksum": "ffa462cac29d607b60c41dd846dbc43171aed25df5668615c15e79ed0b2b7205",
+      "primary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Traps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Biceps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nắm hai tay quá hẹp sát nhau và kéo thanh đòn quá cao tới cằm gây kẹt gân vai",
+        "Lắc hông ngả người ra sau giật thanh đòn"
+      ],
+      "setup_guide": {
+        "grip_width": "Rộng bằng hoặc hơn vai (tránh nắm quá hẹp)",
+        "range_of_motion": "Kéo tối đa ngang ngực trên",
+        "torso_angle_deg": "Đứng thẳng vững"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-preacher_curl",
+      "code": "PREACHER_CURL",
+      "name_vi": "Cuốn tạ trên ghế Preacher",
+      "name_en": "Preacher Curl",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/preacher_curl.glb",
+      "asset_checksum": "4bc1fc2d9cf02632d4f1d6bec018863b13c6f74a3401d36c3c05c94b929a7e47",
+      "primary_muscles": [
+        "Mat_Muscle_Biceps"
+      ],
+      "secondary_muscles": [],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nhổm mông/ngực rời khỏi mặt đệm dốc để giật tạ lên",
+        "Duỗi khóa giật đột ngột khớp khuỷu tay ở điểm thấp nhất dưới đáy"
+      ],
+      "setup_guide": {
+        "seat_height": "Nách tựa vừa đỉnh đệm dốc",
+        "arm_angle": "Bắp tay ép sát đệm",
+        "range_of_motion": "Không khóa giật khớp khuỷu ở đáy"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-concentration_curl",
+      "code": "CONCENTRATION_CURL",
+      "name_vi": "Ngồi cuốn tạ đơn cô lập một tay",
+      "name_en": "Dumbbell Concentration Curl",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/concentration_curl.glb",
+      "asset_checksum": "813a791690c4729b8ff02588d23e6acb18405cd37584ca04059fb2750d0ac60f",
+      "primary_muscles": [
+        "Mat_Muscle_Biceps"
+      ],
+      "secondary_muscles": [],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Giật ngả thân người ra sau để kéo tạ lên khi mỏi",
+        "Để bắp tay sau trượt rời khỏi mặt trong đùi mất điểm tỳ"
+      ],
+      "setup_guide": {
+        "seat_height": "Ngồi mép ghế, chân mở rộng",
+        "elbow_position": "Tỳ mặt sau bắp tay vào mặt trong đùi",
+        "torso_angle_deg": "Hơi nghiêng giữ cố định"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-ez_bar_reverse_curl",
+      "code": "EZ_BAR_REVERSE_CURL",
+      "name_vi": "Cuốn tạ ngược tay cho cẳng tay",
+      "name_en": "EZ-Bar Reverse Curl",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/ez_bar_reverse_curl.glb",
+      "asset_checksum": "4e53cf8c8a8def02bc4329f096c1d4b5071dd97be8b2ee157c683dda1fa4f911",
+      "primary_muscles": [
+        "Mat_Muscle_Biceps"
+      ],
+      "secondary_muscles": [],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đưa khuỷu tay lao ra trước và vung thân người lấy đà",
+        "Gập gãy cổ tay xuống dưới thay vì giữ thẳng cổ tay"
+      ],
+      "setup_guide": {
+        "grip": "Nắm úp lòng bàn tay (Pronated Grip)",
+        "elbow_position": "Khóa sát hai bên sườn",
+        "stance": "Rộng bằng vai"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dumbbell_tricep_kickback",
+      "code": "DUMBBELL_TRICEP_KICKBACK",
+      "name_vi": "Đá tạ đơn ra sau cho tay sau",
+      "name_en": "Dumbbell Tricep Kickback",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_tricep_kickback.glb",
+      "asset_checksum": "8171d8bac5cbd40208c7601457a880de5ee12c2e44b95e9d5e19323c40a69317",
+      "primary_muscles": [
+        "Mat_Muscle_Triceps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Back_Lats"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Hạ thấp khuỷu tay buông thõng xuống và vung cả cánh tay như con lắc",
+        "Gù lưng trên hoặc nhấp nhô thân người lấy đà"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Gập thân ~60° lưng phẳng",
+        "elbow_position": "Nâng cao ngang lưng cố định",
+        "range_of_motion": "Duỗi thẳng cẳng tay ra sau"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-cable_overhead_tricep_ext",
+      "code": "CABLE_OVERHEAD_TRICEP_EXT",
+      "name_vi": "Duỗi cáp qua đầu cho tay sau",
+      "name_en": "Cable Overhead Tricep Extension",
+      "equipment_type": "CABLE",
+      "model_3d_glb_url": "assets/3d_bundled/clips/cable_overhead_tricep_ext.glb",
+      "asset_checksum": "11fce68192c3984752e66eafcd7d09cfac374780b49c1ff8ad1dcd35f10e8fe3",
+      "primary_muscles": [
+        "Mat_Muscle_Triceps"
+      ],
+      "secondary_muscles": [],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Shoulders"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Xòe rộng hai khuỷu tay sang ngang làm mất căng đầu dài tay sau",
+        "Ưỡn võng quá mức thắt lưng khi rướn tay đẩy dây cáp"
+      ],
+      "setup_guide": {
+        "pulley_height": "Thấp dưới hông hoặc ngang hông",
+        "stance": "Chân trước chân sau (Split Stance)",
+        "elbow_position": "Khép hướng lên trước trán"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-front_squat",
+      "code": "FRONT_SQUAT",
+      "name_vi": "Gánh tạ đòn phía trước vai",
+      "name_en": "Barbell Front Squat",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/front_squat.glb",
+      "asset_checksum": "059470c87fafe97360a556c65b0db3b4e74e8bd59349e41a57b02fdf7f9d59dd",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Traps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Sụp hạ hai khuỷu tay xuống thấp khiến lưng trên gù và thanh đòn lăn về trước",
+        "Chụm hai đầu gối vào trong (Knee Valgus) khi đứng lên"
+      ],
+      "setup_guide": {
+        "bar_position": "Kê trên rãnh vai trước (Front Rack)",
+        "elbow_position": "Giơ cao song song mặt sàn",
+        "stance": "Rộng bằng vai"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-sumo_deadlift",
+      "code": "SUMO_DEADLIFT",
+      "name_vi": "Kéo tạ đòn chân rộng kiểu Sumo",
+      "name_en": "Sumo Deadlift",
+      "equipment_type": "BARBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/sumo_deadlift.glb",
+      "asset_checksum": "c6c97a78e3ae290843369319ecc52b7b8c089a31db0a562768c7f9ca01da635e",
+      "primary_muscles": [
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Hamstrings",
+        "Mat_Muscle_Quads"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Traps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Để hai đầu gối đổ sụp vào trong thay vì mở theo hướng mũi chân",
+        "Giật nâng hông lên cao sớm (Stripper Pull) khiến lưng dưới cong gù"
+      ],
+      "setup_guide": {
+        "stance": "Mở rộng 1.5–1.8x vai, mũi chân chếch 35–45°",
+        "grip": "Nắm đòn hẹp trong khoảng hai chân",
+        "torso_angle_deg": "Ngực dựng thẳng hơn Conventional"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-bulgarian_split_squat",
+      "code": "BULGARIAN_SPLIT_SQUAT",
+      "name_vi": "Squat một chân với ghế sau",
+      "name_en": "Dumbbell Bulgarian Split Squat",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/bulgarian_split_squat.glb",
+      "asset_checksum": "335c8af8c3a42a3851f2a8c87c48eea5f6cb7f09411301b361383cf351773fae",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Calves"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đầu gối chân trước đổ chụm vào trong (Knee Valgus) và nhón gót chân trước",
+        "Đặt chân quá hẹp hoặc quá xa gây mất thăng bằng nghiêng hông"
+      ],
+      "setup_guide": {
+        "foot_placement": "Mu bàn chân sau đặt nhẹ trên mặt ghế",
+        "stance": "Bước chân trước cách ghế 2–2.5 bàn chân",
+        "torso_angle_deg": "Thẳng (vào đùi) hoặc hơi chúi 15° (vào mông)"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-hack_squat_machine",
+      "code": "HACK_SQUAT_MACHINE",
+      "name_vi": "Đạp Squat trượt nghiêng trên máy",
+      "name_en": "Hack Squat Machine",
+      "equipment_type": "MACHINE",
+      "model_3d_glb_url": "assets/3d_bundled/clips/hack_squat_machine.glb",
+      "asset_checksum": "38c6c5d79c026ef50327bacc9ac08f9aa69e8da45a6b381e391c65873700e411",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Calves",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nhấc gót chân trượt khỏi bàn đạp khi hạ xuống điểm sâu",
+        "Khóa cứng đầu gối đột ngột ở đỉnh động tác hoặc chụm gối vào trong"
+      ],
+      "setup_guide": {
+        "foot_plate": "Đặt hai bàn chân ở phần giữa – thấp bàn đạp",
+        "stance": "Rộng bằng vai, mũi chân mở nhẹ",
+        "bench_position": "Lưng & mông dán sát đệm tựa"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dumbbell_step_up",
+      "code": "DUMBBELL_STEP_UP",
+      "name_vi": "Bước lên bục với tạ đơn",
+      "name_en": "Dumbbell Step-Up",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_step_up.glb",
+      "asset_checksum": "22820ec21f8b1dc485ef728d3a18be5f999f07aec1de4ddf0757b09eed69a951",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Calves"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Dùng chân dưới bật nhảy đẩy người lên thay vì kéo bằng chân trên bục",
+        "Đầu gối chân trụ đổ chụm vào trong (Knee Valgus) khi lên bục"
+      ],
+      "setup_guide": {
+        "foot_placement": "Đặt trọn cả bàn chân trụ lên mặt bục",
+        "range_of_motion": "Chiều cao bục ngang hoặc dưới gối",
+        "torso_angle_deg": "Hơi nghiêng ~10° về trước"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-seated_calf_raise",
+      "code": "SEATED_CALF_RAISE",
+      "name_vi": "Ngồi nhón bắp chân trên máy",
+      "name_en": "Seated Calf Raise",
+      "equipment_type": "MACHINE",
+      "model_3d_glb_url": "assets/3d_bundled/clips/seated_calf_raise.glb",
+      "asset_checksum": "2cb03cd25d13681a995f7d5462503a2dcbf34d4c2d3882e319b8e6c0d0532fd3",
+      "primary_muscles": [
+        "Mat_Muscle_Calves"
+      ],
+      "secondary_muscles": [],
+      "stabilizer_muscles": [],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nhún bật nảy liên tục ở nửa biên độ trên mà không hạ hết gót chân",
+        "Lắc thân người dùng đà nâng đệm gối"
+      ],
+      "setup_guide": {
+        "pad_position": "Đệm tỳ đặt ngay trên đầu gối trước",
+        "foot_placement": "Đặt ụ mũi chân trên thanh kê",
+        "range_of_motion": "Hạ sâu gót chân & dừng 1s ở đáy"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-farmers_walk",
+      "code": "FARMERS_WALK",
+      "name_vi": "Xách tạ đi bộ bước nông dân",
+      "name_en": "Farmer's Walk",
+      "equipment_type": "DUMBBELL",
+      "model_3d_glb_url": "assets/3d_bundled/clips/farmers_walk.glb",
+      "asset_checksum": "f0b49f4e8feed48fb0074264127cabaacdfc9b8b113865527c3ad179cfc053ec",
+      "primary_muscles": [
+        "Mat_Muscle_Traps",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Calves"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Gù vai đổ thân người về phía trước khi tạ nặng",
+        "Lắc hông sang hai bên mất ổn định mỗi bước chân (Trendelenburg gait)"
+      ],
+      "setup_guide": {
+        "grip": "Nắm chặt giữa tay cầm tạ nặng",
+        "torso_angle_deg": "Thẳng đứng tự nhiên, ngực mở",
+        "stance": "Bước chân ngắn nhanh, đều nhịp"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-chest_dip",
+      "code": "CHEST_DIP",
+      "name_vi": "Xà kép nghiêng người cho ngực – tay sau",
+      "name_en": "Chest Dip",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/chest_dip.glb",
+      "asset_checksum": "fb7ef0ef66aa3fe236846abd9898a03ce00f67a1f6a5a019e63fdbf5ffe30bd8",
+      "primary_muscles": [
+        "Mat_Muscle_Chest",
+        "Mat_Muscle_Triceps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Rụt vai sát mang tai và xòe rộng khuỷu tay sang ngang",
+        "Hạ thân quá sâu vượt quá ngưỡng linh hoạt của khớp vai trước"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Nghiêng người về trước 20–30°",
+        "arm_angle": "Khuỷu khép ~35–45°",
+        "range_of_motion": "Hạ sâu tới khi vai ngang hoặc hơi thấp hơn khuỷu"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-tricep_bench_dip",
+      "code": "TRICEP_BENCH_DIP",
+      "name_vi": "Chống đẩy ngược trên ghế cho tay sau",
+      "name_en": "Tricep Bench Dip",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/tricep_bench_dip.glb",
+      "asset_checksum": "7fa3a5cd08552ec94d7cdf45ae67b0a1c6cedf95063c436d7ab9e597fb2bbaff",
+      "primary_muscles": [
+        "Mat_Muscle_Triceps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Chest"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đẩy hông trôi ra xa khỏi mép ghế khiến vai xoay trong cực độ",
+        "Sụp vai lên cổ và xòe khuỷu sang hai bên"
+      ],
+      "setup_guide": {
+        "hand_width": "Rộng bằng vai trên mép ghế",
+        "torso_angle_deg": "Lưng lướt sát mép ghế thẳng đứng",
+        "range_of_motion": "Gập khuỷu tối đa ~90°"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-diamond_push_up",
+      "code": "DIAMOND_PUSH_UP",
+      "name_vi": "Hít đất hẹp tay hình kim cương",
+      "name_en": "Diamond Push-Up",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/diamond_push_up.glb",
+      "asset_checksum": "7c410d9d8b888d4335791e970c2ef5925bd3b51a7bc091b07884d2bfc68f6b43",
+      "primary_muscles": [
+        "Mat_Muscle_Triceps",
+        "Mat_Muscle_Chest"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Võng sụp thắt lưng xuống sàn do mất gồng cơ bụng",
+        "Xòe hai khuỷu tay bè ngang 90 độ tạo áp lực lớn lên cổ tay"
+      ],
+      "setup_guide": {
+        "hand_width": "Hai ngón trỏ & cái tạo hình kim cương hẹp",
+        "arm_angle": "Khuỷu khép gần sườn (~30–45°)",
+        "torso_angle_deg": "Thân thẳng như tấm ván"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-decline_push_up",
+      "code": "DECLINE_PUSH_UP",
+      "name_vi": "Hít đất kê chân trên cao cho ngực trên",
+      "name_en": "Decline Push-Up",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/decline_push_up.glb",
+      "asset_checksum": "626d146777e03ed5467dad62235757cd057ad462a24fdc470871db0cdc1dbd32",
+      "primary_muscles": [
+        "Mat_Muscle_Chest",
+        "Mat_Muscle_Shoulders"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Triceps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Võng hông sụp thắt lưng khi chân đang kê trên bục cao",
+        "Xòe rộng khuỷu tay 90 độ ngang vai và rụt vai"
+      ],
+      "setup_guide": {
+        "foot_placement": "Mũi chân đặt vững trên bục cao ~40 cm",
+        "hand_width": "Rộng hơn vai 1.3x",
+        "arm_angle": "Khuỷu khép ~45°"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-pike_push_up",
+      "code": "PIKE_PUSH_UP",
+      "name_vi": "Hít đất chữ V ngược cho vai",
+      "name_en": "Pike Push-Up",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/pike_push_up.glb",
+      "asset_checksum": "098881e54447f76e4df7b6e9b4bd239574a46663aaa14b45716f4f994e763b60",
+      "primary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Triceps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Traps",
+        "Mat_Muscle_Chest"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Hạ đầu thẳng xuống giữa hai bàn tay thay vì chúi ra trước tạo đỉnh tam giác",
+        "Xòe rộng khuỷu tay sang ngang biến thành động tác chống đẩy ngực"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Gập hông cao thành chữ V ngược (Pike)",
+        "hand_width": "Rộng bằng vai",
+        "range_of_motion": "Trán hướng về trước mũi tay 15–20 cm"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-archer_push_up",
+      "code": "ARCHER_PUSH_UP",
+      "name_vi": "Hít đất một bên tay kiểu cung thủ",
+      "name_en": "Archer Push-Up",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/archer_push_up.glb",
+      "asset_checksum": "b1a93b1bb72a6f76085631b7d305da6a7544d05f3e645870d74c9ec6c9b50ba3",
+      "primary_muscles": [
+        "Mat_Muscle_Chest",
+        "Mat_Muscle_Triceps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Back_Lats"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Xoay vặn lệch hông sang bên khi dồn tải lên một tay",
+        "Võng sụp thắt lưng hoặc chùng hẳn cánh tay duỗi trợ lực"
+      ],
+      "setup_guide": {
+        "hand_width": "Rộng gấp 1.8–2x vai, mũi tay hơi xoay ngoài",
+        "torso_angle_deg": "Thân thẳng song song sàn, không xoay hông",
+        "range_of_motion": "Hạ ngực hướng sát tay trụ"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-chin_up",
+      "code": "CHIN_UP",
+      "name_vi": "Hít xà đơn nắm ngửa lòng bàn tay",
+      "name_en": "Chin-Up",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/chin_up.glb",
+      "asset_checksum": "9fb31259c9be43fd3acb56f48768a06ceb9177f5330f59cddb5d518c4a6ffa21",
+      "primary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Biceps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Traps",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đạp chân vung người lấy đà (Kipping) thay vì kéo bằng cơ lưng – tay",
+        "Chỉ kéo nửa biên độ (chưa đưa cằm vượt qua thanh xà)"
+      ],
+      "setup_guide": {
+        "grip": "Nắm ngửa lòng bàn tay hướng vào mặt (Supinated)",
+        "hand_width": "Rộng bằng vai",
+        "range_of_motion": "Kéo cằm vượt thanh xà, hạ duỗi thẳng tay"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-inverted_row",
+      "code": "INVERTED_ROW",
+      "name_vi": "Kéo xà thấp nằm ngửa cho lưng giữa",
+      "name_en": "Inverted Row",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/inverted_row.glb",
+      "asset_checksum": "3ace9d9c7d669766dcaccf5024d42999964818d4ed7b4e1f13947497ea54f056",
+      "primary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Traps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Biceps",
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Glutes"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Sụp võng hông xuống thấp khiến thân người gãy khúc khi kéo",
+        "Không kéo hết biên độ tới gần chạm thanh xà mà gập cổ rướn cằm"
+      ],
+      "setup_guide": {
+        "rack_height": "Thanh xà đặt ngang hông (~90 cm)",
+        "grip": "Rộng hơn vai, lòng bàn tay úp",
+        "torso_angle_deg": "Gót chân tỳ sàn, thân thẳng tắp"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-muscle_up",
+      "code": "MUSCLE_UP",
+      "name_vi": "Vượt xà đơn toàn thân",
+      "name_en": "Bar Muscle-Up",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/muscle_up.glb",
+      "asset_checksum": "657cbe652eaf8db0e16de0b9689291f6628c2338f0dc18fd0a59dd600a4cfb34",
+      "primary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Chest",
+        "Mat_Muscle_Triceps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Biceps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Traps"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Kéo lệch từng tay lên trước ('Chicken Wing') tạo lực xoắn khớp vai cực lớn",
+        "Vung đạp chân mất kiểm soát gây đập ngực vào xà"
+      ],
+      "setup_guide": {
+        "grip": "Nắm ngón cái bọc kín (hoặc False Grip nhẹ)",
+        "hand_width": "Rộng hơn vai chút",
+        "range_of_motion": "Kéo ngực bùng nổ + chuyển cổ tay (Transition) + Dip"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-bodyweight_squat",
+      "code": "BODYWEIGHT_SQUAT",
+      "name_vi": "Squat không tạ đúng chuẩn",
+      "name_en": "Bodyweight Squat",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/bodyweight_squat.glb",
+      "asset_checksum": "211e95943c7e1ae3c1287478368aaae105a13506863b3aa486fd07609ed01c98",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Chụm hai đầu gối vào trong (Knee Valgus) khi hạ hoặc đứng lên",
+        "Nhón gót chân lên khỏi sàn và gù tròn lưng trên"
+      ],
+      "setup_guide": {
+        "stance": "Rộng bằng vai, mũi chân mở 15–20°",
+        "arm_angle": "Hai tay đưa thẳng trước ngực giữ thăng bằng",
+        "range_of_motion": "Đùi song song hoặc sâu hơn sàn"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-pistol_squat",
+      "code": "PISTOL_SQUAT",
+      "name_vi": "Squat một chân thăng bằng",
+      "name_en": "Pistol Squat",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/pistol_squat.glb",
+      "asset_checksum": "8f5a34312f9988e95aa11ca385ffac0819626240da2292fa16e059827562c5bd",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Calves"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nhón gót chân trụ lên khỏi sàn do cứng cổ chân",
+        "Đầu gối chân trụ đổ sụp vào trong và thả rơi chân duỗi chạm sàn"
+      ],
+      "setup_guide": {
+        "stance": "Một chân trụ phẳng sàn, chân kia duỗi thẳng ra trước",
+        "arm_angle": "Hai tay duỗi thẳng về trước làm đối trọng",
+        "range_of_motion": "Ngồi sâu hết tầm chạm bắp chân trụ"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-glute_bridge",
+      "code": "GLUTE_BRIDGE",
+      "name_vi": "Nằm ngửa nâng hông siết mông",
+      "name_en": "Glute Bridge",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/glute_bridge.glb",
+      "asset_checksum": "2716e004ff2c0ce06a83ac7ed23d6400d874fbe1ca6bfe4758fe0a023d71acb7",
+      "primary_muscles": [
+        "Mat_Muscle_Glutes"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Quads"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Ưỡn võng quá mức thắt lưng ở đỉnh cao nhất (Lumbar Hyperextension)",
+        "Đặt bàn chân quá xa hoặc quá gần làm chuột rút đùi sau / gân gối"
+      ],
+      "setup_guide": {
+        "foot_placement": "Đặt gót chân cách mông ~1 bàn chân, ống đồng thẳng đứng ở đỉnh",
+        "stance": "Rộng bằng hông",
+        "torso_angle_deg": "Vai và đầu dán chặt thảm"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-nordic_hamstring_curl",
+      "code": "NORDIC_HAMSTRING_CURL",
+      "name_vi": "Gập người hạ chậm cho đùi sau kiểu Nordic",
+      "name_en": "Nordic Hamstring Curl",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/nordic_hamstring_curl.glb",
+      "asset_checksum": "9f5f69647bd7c71d63e0881669f867e2cdd6c12ebd61e86353d7c4f0562e7084",
+      "primary_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Calves"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Gập gãy tại khớp hông (Hip Flexion Piking) đưa mông lùi ra sau",
+        "Thả rơi tự do quá nhanh mất kiểm soát pha ly tâm"
+      ],
+      "setup_guide": {
+        "foot_placement": "Cổ chân chèn cố định chắc sau đệm/thanh giữ",
+        "knee_bend": "Quỳ trên đệm êm, gập gối 90° lúc đầu",
+        "torso_angle_deg": "Giữ thẳng từ gối đến vai suốt đường hạ"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-wall_sit",
+      "code": "WALL_SIT",
+      "name_vi": "Dựa tường giữ tấn vuông góc",
+      "name_en": "Wall Sit",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/wall_sit.glb",
+      "asset_checksum": "cad9462c3ba937c2825886db8381d95c8cf080dbc2493c93f81d7ab0cc4612ff",
+      "primary_muscles": [
+        "Mat_Muscle_Quads"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Calves"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Ngồi trượt quá cao không đạt góc gối 90 độ làm mất tải",
+        "Để đầu gối chụm vào trong và tỳ hai tay ấn mạnh lên đùi trợ lực"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Toàn bộ lưng & sau đầu dán sát tường",
+        "knee_bend": "Góc gối 90° (đùi song song sàn)",
+        "arm_angle": "Thả lỏng tay bên hông hoặc khoanh trước ngực"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-side_plank",
+      "code": "SIDE_PLANK",
+      "name_vi": "Chống khuỷu tay nghiêng một bên giữ thẳng người",
+      "name_en": "Forearm Side Plank",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/side_plank.glb",
+      "asset_checksum": "88fe3ae5b7069b4ef62e9c18224b2ca7d63b6486af0a375a5eba98537305c23f",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Glutes"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Back_Lats"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Sụp hông xệ thấp xuống gần sàn mất đường thẳng cột sống",
+        "Xoay đổ vai trên sấp về phía trước mặt thảm"
+      ],
+      "setup_guide": {
+        "elbow_position": "Khuỷu tay đặt thẳng ngay dưới khớp vai",
+        "foot_placement": "Hai chân xếp chồng hoặc so le giữ thăng bằng",
+        "torso_angle_deg": "Thân nằm trên một mặt phẳng nghiêng"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-hollow_body_hold",
+      "code": "HOLLOW_BODY_HOLD",
+      "name_vi": "Nằm ngửa giữ thân cong hình thuyền",
+      "name_en": "Hollow Body Hold",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/hollow_body_hold.glb",
+      "asset_checksum": "4f5b7f50e6abb12219ce3bb9b7a0cb9eae630a4023fd560be220ea4890d4dd7c",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Quads"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Võng hở vùng thắt lưng khỏi mặt thảm (Lumbar Hyperlordosis)",
+        "Hạ vai rơi xuống thảm làm gãy độ căng của cơ bụng thẳng"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Thắt lưng dán chặt hoàn toàn xuống thảm",
+        "arm_angle": "Hai tay vươn dài sát tai về sau",
+        "range_of_motion": "Vai & chân nhấc nhẹ ~15–25 cm khỏi sàn"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-l_sit_hold",
+      "code": "L_SIT_HOLD",
+      "name_vi": "Chống tay nâng chân vuông góc chữ L",
+      "name_en": "L-Sit Hold",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/l_sit_hold.glb",
+      "asset_checksum": "12ae9fab4e43b3a32ccbb4b08ba4e9dcc1ae7f39755c6b31ec663be6b8d71638",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Quads"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Triceps",
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Back_Lats"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Rụt vai sát mang tai khi chống lực nâng toàn thân",
+        "Chùng gập gối hoặc để gót chân rơi thõng xuống dưới phương ngang"
+      ],
+      "setup_guide": {
+        "hand_width": "Chống hai tay trên xà mini (Parallettes) rộng bằng vai",
+        "arm_angle": "Khóa thẳng khuỷu, nhấn vai hạ xuống",
+        "range_of_motion": "Hai chân duỗi thẳng song song sàn 90°"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-superman_back_extension",
+      "code": "SUPERMAN_BACK_EXTENSION",
+      "name_vi": "Nằm sấp nâng ngực và chân kiểu Siêu nhân",
+      "name_en": "Superman Back Extension",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/superman_back_extension.glb",
+      "asset_checksum": "0130e435d385e2723ee7c1e09433b68282b46205de3f321e28c250d190d4d4e2",
+      "primary_muscles": [
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Hamstrings",
+        "Mat_Muscle_Back_Lats"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Traps",
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Giật ngửa mạnh quá mức cột sống cổ và thắt lưng lên quá cao",
+        "Ngẩng gập gáy nhìn lên trần gây chèn ép đốt sống cổ"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Nằm sấp, mắt nhìn thẳng xuống mặt thảm",
+        "arm_angle": "Hai tay vươn thẳng về phía trước chữ Y",
+        "range_of_motion": "Nâng nhẹ êm ~15–20° vừa tầm siết mông"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-ab_wheel_rollout",
+      "code": "AB_WHEEL_ROLLOUT",
+      "name_vi": "Lăn bánh xe cơ bụng",
+      "name_en": "Ab Wheel Rollout",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/ab_wheel_rollout.glb",
+      "asset_checksum": "7b60e18b3eb7c87177e47cc61c970c2699b1bbbc15349ea2c2649ef80c55f7d3",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Triceps"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Glutes"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Sụp võng thắt lưng xuống sàn ở điểm lăn xa nhất",
+        "Chổng mông lùi ra sau quá nhiều trước khi lăn khiến bụng mất căng"
+      ],
+      "setup_guide": {
+        "knee_bend": "Quỳ trên đệm êm, giữ đùi hơi nghiêng tới",
+        "arm_angle": "Cánh tay duỗi thẳng khóa nhẹ bả vai",
+        "range_of_motion": "Chỉ lăn xa tới điểm lưng vẫn phẳng/cuộn nhẹ"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dead_bug",
+      "code": "DEAD_BUG",
+      "name_vi": "Nằm ngửa duỗi chéo tay chân kiểu Con Bọ",
+      "name_en": "Dead Bug",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dead_bug.glb",
+      "asset_checksum": "29299a85c47a84e3ada0ac7e18d929cb26503d6c830eac86d2076fb86c3e0f36",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Quads"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Để thắt lưng cong hở khỏi mặt thảm khi hạ tay và chân đối xứng",
+        "Duỗi vội quá nhanh bỏ qua kiểm soát hít thở siết lõi"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Thắt lưng ép chặt dính xuống mặt thảm",
+        "knee_bend": "Hông & gối gập 90° (Tabletop)",
+        "arm_angle": "Hai tay giơ thẳng đứng hướng trần"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-bird_dog",
+      "code": "BIRD_DOG",
+      "name_vi": "Quỳ chống tay duỗi chéo tay chân",
+      "name_en": "Bird Dog",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/bird_dog.glb",
+      "asset_checksum": "3d3b385b2c538c5ddcf4190a63802a3ffadaa6cf36aa0bb908492d18573c475d",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Glutes"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Shoulders"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đá chân lên quá cao quá thân người làm võng sụp thắt lưng",
+        "Xoay lệch mở hông sang một bên làm mất trục thăng bằng cột sống"
+      ],
+      "setup_guide": {
+        "hand_width": "Tay đặt thẳng dưới vai, gối thẳng dưới hông",
+        "torso_angle_deg": "Lưng phẳng tự nhiên song song mặt sàn",
+        "range_of_motion": "Tay & chân duỗi ngang thân (không đá cao quá hông)"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-russian_twist",
+      "code": "RUSSIAN_TWIST",
+      "name_vi": "Ngồi vặn mình chéo cơ liên sườn",
+      "name_en": "Russian Twist",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/russian_twist.glb",
+      "asset_checksum": "a42ca416d2d02abb01049032dc2a4eb25f022a09dbaa681ca2fcf010c2bd0cac",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Shoulders"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Gù tròn cong hẳn thắt lưng thay vì giữ ngực mở thẳng nghiêng 45°",
+        "Chỉ vung hai bàn tay qua lại nhanh mà không xoay phần lồng ngực – vai"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Ngả lưng thẳng ~45° khỏi sàn",
+        "knee_bend": "Gập gối, gót đặt sàn hoặc nhấc nhẹ",
+        "range_of_motion": "Xoay trọn hai vai & lồng ngực sang hai bên"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-bicycle_crunch",
+      "code": "BICYCLE_CRUNCH",
+      "name_vi": "Nằm gập bụng đạp xe xoay vai",
+      "name_en": "Bicycle Crunch",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/bicycle_crunch.glb",
+      "asset_checksum": "823f78995e67b25acd72f621cbbd7ce6f10931289eb09745720e4f8317a8272f",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Quads"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Dùng hai tay kéo gập giật mạnh cổ về trước gây đau đốt sống cổ",
+        "Khép hai khuỷu tay sát mặt thay vì xoay trọn vai hướng về gối chéo"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Thắt lưng dán chặt xuống thảm",
+        "arm_angle": "Ngón tay chạm hờ thái dương, khuỷu mở rộng",
+        "range_of_motion": "Xoay vai hướng về phía gối đối diện"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-dragon_flag",
+      "code": "DRAGON_FLAG",
+      "name_vi": "Nâng toàn thân hạ chậm Dragon Flag",
+      "name_en": "Dragon Flag",
+      "equipment_type": "BODYWEIGHT",
+      "model_3d_glb_url": "assets/3d_bundled/clips/dragon_flag.glb",
+      "asset_checksum": "9c2133fa57b4fc2ea842941983e1acc10b4beea87e3e91872d83dae96d0c0904",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Back_Lats",
+        "Mat_Muscle_Glutes"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Quads"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Gập gãy thành hình chữ V ở khớp hông (Hip Flexion Piking)",
+        "Võng sụp thắt lưng chạm đệm ghế khi hạ thân người xuống thấp"
+      ],
+      "setup_guide": {
+        "bench_position": "Nằm ngửa phần vai trên trên ghế, tay bám mép ghế sau đầu",
+        "torso_angle_deg": "Giữ thân thẳng tăm tắp từ vai xuống mũi chân",
+        "range_of_motion": "Hạ thân thẳng tới sát mặt ghế mà không chạm mông"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-band_pull_apart",
+      "code": "BAND_PULL_APART",
+      "name_vi": "Kéo giãn dây kháng lực ngang ngực",
+      "name_en": "Resistance Band Pull-Apart",
+      "equipment_type": "BAND",
+      "model_3d_glb_url": "assets/3d_bundled/clips/band_pull_apart.glb",
+      "asset_checksum": "e9d28c7abde00010b63052ce8986b6362915dbe6e3db2510a8344f4ddae29b60",
+      "primary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Traps"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Back_Lats"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nhún cầu vai lên sát tai khi kéo căng dây kháng lực",
+        "Ưỡn võng thắt lưng ra sau để ép hai tay chạm ngực"
+      ],
+      "setup_guide": {
+        "grip": "Nắm dây rộng bằng vai trước ngực (lòng bàn tay úp)",
+        "arm_angle": "Cánh tay thẳng nhẹ ngang vai",
+        "torso_angle_deg": "Đứng thẳng giữ bụng gồng"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-band_pallof_press",
+      "code": "BAND_PALLOF_PRESS",
+      "name_vi": "Đẩy dây kháng lực chống xoay thân",
+      "name_en": "Band Pallof Press",
+      "equipment_type": "BAND",
+      "model_3d_glb_url": "assets/3d_bundled/clips/band_pallof_press.glb",
+      "asset_checksum": "53d4458a996a0d726c1a560d4a205072ea2752d07edce0ff342edae0530faa31",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Glutes"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Back_Lats"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Để lực kéo của dây làm xoay vặn thân người hoặc hông về phía trụ neo",
+        "Nhún cao vai lên tai khi duỗi tay ra trước"
+      ],
+      "setup_guide": {
+        "pulley_height": "Buộc dây ngang độ cao xương ức",
+        "stance": "Đứng ngang trụ neo, chùng nhẹ gối (Athletic Stance)",
+        "range_of_motion": "Đẩy thẳng tay ra trước dọc trục giữa thân"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-burpee",
+      "code": "BURPEE",
+      "name_vi": "Chống đẩy bật nhảy toàn thân",
+      "name_en": "Burpee",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/burpee.glb",
+      "asset_checksum": "a8776508872ed7bca7ad7ea2664866bb7c8401c1ccdec0e04c6323f7d16e0deb",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Chest",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Triceps",
+        "Mat_Muscle_Glutes"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Calves"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Sụp võng thắt lưng xuống sàn khi đá hai chân ra sau vào tư thế Plank",
+        "Tiếp đất cứng khớp gối và chụm hai đầu gối vào trong khi nhảy bật"
+      ],
+      "setup_guide": {
+        "stance": "Rộng bằng vai",
+        "hand_width": "Chống chắc toàn bộ lòng bàn tay xuống sàn",
+        "range_of_motion": "Plank chắc chắn -> thu chân -> bật nhảy mềm gối"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-mountain_climber",
+      "code": "MOUNTAIN_CLIMBER",
+      "name_vi": "Chống tay kéo gối leo núi tại chỗ",
+      "name_en": "Mountain Climber",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/mountain_climber.glb",
+      "asset_checksum": "2c51c476bd333d8645ad4cee9e7c9a1c511297da0e12a68463d2b1f6c34b2161",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Quads"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Calves"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Chest",
+        "Mat_Muscle_Glutes"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nhỏng cao mông lên trần hoặc sụp võng thắt lưng xuống thảm",
+        "Trượt lùi vai ra sau đường cổ tay khiến hông nhảy tưng lên xuống"
+      ],
+      "setup_guide": {
+        "hand_width": "Hai tay đặt thẳng dưới hai khớp vai",
+        "torso_angle_deg": "Thân thẳng dốc như High Plank",
+        "range_of_motion": "Kéo luân phiên gối hướng về ngực sát sàn"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-jumping_jack",
+      "code": "JUMPING_JACK",
+      "name_vi": "Bật nhảy dang tay chân",
+      "name_en": "Jumping Jack",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/jumping_jack.glb",
+      "asset_checksum": "f8321cab9dca3e26d142331c60206ed85d5da8e0494d69d49db6dc5194da7c82",
+      "primary_muscles": [
+        "Mat_Muscle_Calves",
+        "Mat_Muscle_Shoulders"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Tiếp đất bằng gót chân hoặc đầu gối khóa thẳng cứng gây sốc khớp",
+        "Để hai đầu gối chụm vào trong (Knee Valgus) khi tiếp đất"
+      ],
+      "setup_guide": {
+        "foot_placement": "Tiếp đất êm trên ụ mũi bàn chân",
+        "knee_bend": "Luôn giữ đầu gối chùng mềm ~15°",
+        "arm_angle": "Vung tròn tay nhẹ nhàng qua đầu"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-high_knees",
+      "code": "HIGH_KNEES",
+      "name_vi": "Chạy nâng cao đùi tại chỗ",
+      "name_en": "High Knees",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/high_knees.glb",
+      "asset_checksum": "c9a11d09fe8e29f8d7f28d738547abd8becceb9e00b2b78db7d9ec9ff5d7a776",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Calves"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Hamstrings"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Ngả lưng ra phía sau thay vì giữ thân thẳng hơi chúi nhẹ về trước",
+        "Nâng gối thấp dưới hông và nện nặng cả gót chân xuống sàn"
+      ],
+      "setup_guide": {
+        "torso_angle_deg": "Thân thẳng hơi ngả tới 5°, bụng gồng",
+        "arm_angle": "Đánh tay chéo nhịp 90° như chạy nước rút",
+        "range_of_motion": "Nâng gối chạm độ cao ngang hông"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-jump_squat",
+      "code": "JUMP_SQUAT",
+      "name_vi": "Squat bật nhảy bùng nổ",
+      "name_en": "Jump Squat",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/jump_squat.glb",
+      "asset_checksum": "439c1881ae3623e65ea75f697b33595b7afa99919a18703dbe6fb58de1b19d0c",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Calves"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Tiếp đất cứng khớp gối làm tiếng nện lớn (không hạ hông hấp thụ lực)",
+        "Hai đầu gối chụm vào trong (Knee Valgus) khi chuẩn bị bật và lúc tiếp đất"
+      ],
+      "setup_guide": {
+        "stance": "Rộng bằng vai, mũi chân mở nhẹ 15°",
+        "range_of_motion": "Hạ Quarter/Half Squat -> Bật tối đa -> Tiếp đất mềm",
+        "arm_angle": "Đánh tay ra sau lấy đà rồi vung lên khi bật"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-box_jump",
+      "code": "BOX_JUMP",
+      "name_vi": "Nhảy bục tập sức bật Plyometric",
+      "name_en": "Box Jump",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/box_jump.glb",
+      "asset_checksum": "eeb78e7d03249243f072a5750fb769b1ae5b4d5788af1345ba061cf18329f7d1",
+      "primary_muscles": [
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Calves"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Tiếp đất trên bục trong tư thế chụm gối (Knee Valgus) và gù lưng",
+        "Nhảy bật ngược từ trên bục xuống thẳng mặt sàn gây quá tải gân gót"
+      ],
+      "setup_guide": {
+        "stance": "Đứng cách bục ~1 bàn chân, rộng bằng vai",
+        "range_of_motion": "Tiếp đất mềm bằng cả bàn chân trên mặt bục -> Đứng thẳng hông",
+        "foot_placement": "Bước xuống từng chân (Step down) để bảo vệ khớp"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-skater_jump",
+      "code": "SKATER_JUMP",
+      "name_vi": "Nhảy trượt băng ngang một chân",
+      "name_en": "Skater Jump",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/skater_jump.glb",
+      "asset_checksum": "cce7f7baa9feba975a7667fd14f1042f3e6d89829849ffc32f23273b635c4d9d",
+      "primary_muscles": [
+        "Mat_Muscle_Glutes",
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Calves"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Hamstrings",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Shoulders"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đầu gối chân trụ đổ chụm vào trong (Knee Valgus) khi phanh dừng người",
+        "Gù tròn gập sụp lưng khi với tay chéo xuống sàn"
+      ],
+      "setup_guide": {
+        "stance": "Nhảy ngang luân phiên L/R trên một chân trụ",
+        "knee_bend": "Chùng hông đẩy ra sau hấp thụ lực ngang",
+        "arm_angle": "Đánh tay tự nhiên như vận động viên trượt băng"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-jump_rope",
+      "code": "JUMP_ROPE",
+      "name_vi": "Nhảy dây nhịp điệu đốt mỡ",
+      "name_en": "Jump Rope",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/jump_rope.glb",
+      "asset_checksum": "e66fea9967ec2334a7f7c74f59b2c6d8fe5d51d9920729d833774a2ecd8aba26",
+      "primary_muscles": [
+        "Mat_Muscle_Calves"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Quads"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Abs_Core"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Bật nhảy quá cao trên không với đầu gối khóa cứng làm xóc khớp",
+        "Quay cả cánh tay rộng ngang thân thay vì xoay gọn bằng cổ tay"
+      ],
+      "setup_guide": {
+        "elbow_position": "Khép nhẹ hai khuỷu tay gần sườn, quay cổ tay",
+        "foot_placement": "Bật thấp chỉ vừa đủ dây lọt qua (~2–3 cm)",
+        "knee_bend": "Giữ gối đàn hồi rất nhẹ"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-battle_rope_wave",
+      "code": "BATTLE_ROPE_WAVE",
+      "name_vi": "Vung sóng dây thừng chiến đấu",
+      "name_en": "Battle Rope Alternating Wave",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/battle_rope_wave.glb",
+      "asset_checksum": "ffe47b5bf71ef09a4f321d802ba47191a477994615cf5f9f10c740fb505afb5e",
+      "primary_muscles": [
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Abs_Core"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Traps",
+        "Mat_Muscle_Quads",
+        "Mat_Muscle_Back_Lats"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Glutes"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Đứng thẳng gù tròn lưng dưới thay vì giữ thế tấn Quarter Squat phẳng lưng",
+        "Nhún hai cầu vai lên sát tai khi vung dây nhanh"
+      ],
+      "setup_guide": {
+        "stance": "Rộng hơn vai, tấn Quarter Squat vững chắc",
+        "torso_angle_deg": "Lưng phẳng nghiêng ~25–30°",
+        "grip": "Cầm đầu dây bằng lòng bàn tay hướng vào nhau"
+      },
+      "bundled": true,
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ]
+    },
+    {
+      "id": "ex-bear_crawl",
+      "code": "BEAR_CRAWL",
+      "name_vi": "Bò thấp kiểu gấu ổn định lõi",
+      "name_en": "Bear Crawl",
+      "equipment_type": "CARDIO",
+      "model_3d_glb_url": "assets/3d_bundled/clips/bear_crawl.glb",
+      "asset_checksum": "cd43c2fcf83659b9d52a945fe61261793d45e5725da6aee60f2305ed748fd058",
+      "primary_muscles": [
+        "Mat_Muscle_Abs_Core",
+        "Mat_Muscle_Shoulders",
+        "Mat_Muscle_Quads"
+      ],
+      "secondary_muscles": [
+        "Mat_Muscle_Chest",
+        "Mat_Muscle_Triceps",
+        "Mat_Muscle_Glutes"
+      ],
+      "stabilizer_muscles": [
+        "Mat_Muscle_Calves"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      },
+      "bad_form_warnings": [
+        "Nhỏng cao mông lên trời mất tư thế mặt bàn song song sàn",
+        "Lắc hông nghiêng mạnh sang hai bên mỗi khi nhấc tay – chân bước đi"
+      ],
+      "setup_guide": {
+        "hand_width": "Tay đặt dưới vai, gối gập 90° nhấc cách sàn 5 cm",
+        "torso_angle_deg": "Lưng phẳng song song mặt sàn",
+        "range_of_motion": "Bước chéo tay – chân đồng bộ (Tay P + Chân T)"
+      },
+      "bundled": true,
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"

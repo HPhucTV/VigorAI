@@ -1,1571 +1,4177 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "2.1.0",
   "owner": "M2",
-  "compression": "Binary_glTF_FastLoad",
-  "max_triangles_budget": 25000,
-  "total_bundled_bytes": 5600600,
+  "hybrid_mode": "gltf_native",
+  "compression": "Uncompressed_SmoothShaded_ZipNative",
+  "total_exercises": 100,
+  "total_bundled_bytes": 11025760,
+  "total_estimated_zip_bytes": 5356156,
   "assets": [
     {
       "code": "BASE_MANNEQUIN",
       "file_name": "base_mannequin.glb",
+      "asset_path": "assets/3d_bundled/base_mannequin.glb",
       "bundled": true,
       "size_bytes": 683984,
-      "sha256": "e7c7e192e099154f43ba04f65817322b9b41e96d7e4eefb26696660bd55f1bbf",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ]
+      "zip_est_bytes": 458474,
+      "sha256": "e7c7e192e099154f43ba04f65817322b9b41e96d7e4eefb26696660bd55f1bbf"
     },
     {
       "code": "BASE_MANNEQUIN_FEMALE",
       "file_name": "base_mannequin_female.glb",
+      "asset_path": "assets/3d_bundled/base_mannequin_female.glb",
       "bundled": true,
       "size_bytes": 684492,
-      "sha256": "5ece116275bd665956f0006690744022dbf7b58f5b1d245b06078d9b7a00b0e9",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ]
-    },
-    {
-      "code": "BARBELL_SQUAT",
-      "file_name": "barbell_squat.glb",
-      "bundled": true,
-      "size_bytes": 1437472,
-      "sha256": "7f06f9bf9e074965c5e41349bd30e2594996ae6cd791211c50ede096944992a5",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "PUSH_UP",
-      "file_name": "push_up.glb",
-      "bundled": true,
-      "size_bytes": 1391344,
-      "sha256": "7a33379c4fec9bdf97af2eb2c811254d931580011fd723f0f52fcb9da4d5d455",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
+      "zip_est_bytes": 453968,
+      "sha256": "5ece116275bd665956f0006690744022dbf7b58f5b1d245b06078d9b7a00b0e9"
     },
     {
       "code": "BARBELL_BENCH_PRESS",
       "file_name": "barbell_bench_press.glb",
+      "asset_path": "assets/3d_bundled/clips/barbell_bench_press.glb",
       "bundled": true,
-      "size_bytes": 1403308,
-      "sha256": "4a15ad4ad562c240d871c742030c463f920edaa0056e27f73dab3db81645f152",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "size_bytes": 103016,
+      "zip_est_bytes": 43718,
+      "sha256": "ada23f703ed4a3a1606df8b7086698963aa2a5fb5842873840fda532f6b706f2",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_Bench"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
       }
     },
     {
       "code": "INCLINE_DUMBBELL_PRESS",
       "file_name": "incline_dumbbell_press.glb",
-      "bundled": false,
-      "size_bytes": 1413636,
-      "sha256": "3eede66b50233dd9e8844bb1b4d193f1ea4e344168f560043799e58e27f1355b",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/incline_dumbbell_press.glb",
+      "bundled": true,
+      "size_bytes": 112136,
+      "zip_est_bytes": 47400,
+      "sha256": "c5ed99c9d4962c846770ffcf203303ee364819d8b3a0b05163afe6bc9834b0da",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_Bench_Incline",
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "PUSH_UP",
+      "file_name": "push_up.glb",
+      "asset_path": "assets/3d_bundled/clips/push_up.glb",
+      "bundled": true,
+      "size_bytes": 83380,
+      "zip_est_bytes": 45349,
+      "sha256": "3237284d69e5eae89a18d84cb3abddc40d96c327aeca5b39d710326820ffceed",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
       }
     },
     {
       "code": "CABLE_CHEST_FLY",
       "file_name": "cable_chest_fly.glb",
-      "bundled": false,
-      "size_bytes": 1451332,
-      "sha256": "01a0c400be563f3b75efcc0221cb103b08ee8f572b148984fb10f3c1636a64ba",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/cable_chest_fly.glb",
+      "bundled": true,
+      "size_bytes": 147088,
+      "zip_est_bytes": 70553,
+      "sha256": "b0bcb5f97e35f2956e74e7739f2acb807777a18f583b5c0b6e61425e1994dabe",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "WIDE_GRIP_PULLUP",
-      "file_name": "wide_grip_pullup.glb",
-      "bundled": false,
-      "size_bytes": 1408840,
-      "sha256": "cdf26a1489ae6f2d7ab9b831b603104a9bd244b1e98d652f0066d6ada79f1c49",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
+      "equip_meshes": [
+        "Equip_CableMachine",
+        "Equip_Cable_L",
+        "Equip_Cable_R",
+        "Equip_Handle_L",
+        "Equip_Handle_R"
       ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "LAT_PULLDOWN",
-      "file_name": "lat_pulldown.glb",
-      "bundled": false,
-      "size_bytes": 1437288,
-      "sha256": "7de3846799cde3bdd1b044a7cdedd09b2e5c3d7bbe20636600b0519f2ddeef9a",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "STRAIGHT_ARM_CABLE_PULLDOWN",
-      "file_name": "straight_arm_cable_pulldown.glb",
-      "bundled": false,
-      "size_bytes": 1407568,
-      "sha256": "8aa2d60bd1d8cd67131809138e9f2d3264d7bdb9c91869115099945a082a1774",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "BARBELL_BENT_OVER_ROW",
-      "file_name": "barbell_bent_over_row.glb",
-      "bundled": false,
-      "size_bytes": 1401464,
-      "sha256": "aebac963de70ef79a727fe9bbba8054bd04892d13bfa8e0e13a2321c51c418bc",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "SEATED_CABLE_ROW",
-      "file_name": "seated_cable_row.glb",
-      "bundled": false,
-      "size_bytes": 1437384,
-      "sha256": "cf90edf5b9d999745653711424eb045a24b275dd96b338779b931cc6eee1e072",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "BARBELL_DEADLIFT",
-      "file_name": "barbell_deadlift.glb",
-      "bundled": false,
-      "size_bytes": 1415384,
-      "sha256": "9aad605fce214c60a38bb0938d9bf85548151defc76f2ac8aca0f8c47256da3e",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "DUMBBELL_SHOULDER_PRESS",
-      "file_name": "dumbbell_shoulder_press.glb",
-      "bundled": false,
-      "size_bytes": 1413692,
-      "sha256": "d84f042bb5646b042a8e43a1f94bfed8c6197bc1c0080076241e8d5a70e3bb39",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "DUMBBELL_LATERAL_RAISE",
-      "file_name": "dumbbell_lateral_raise.glb",
-      "bundled": false,
-      "size_bytes": 1414516,
-      "sha256": "e73cf1ed8656af0b217e892d9660bd54c7f60ef6f66e466346ee83c957da45ac",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "CABLE_FACE_PULL",
-      "file_name": "cable_face_pull.glb",
-      "bundled": false,
-      "size_bytes": 1442104,
-      "sha256": "b600247af8f2ae43f375e844207f0696744fbde8b20087ab002b2d8a0c82d01e",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "BARBELL_BICEP_CURL",
-      "file_name": "barbell_bicep_curl.glb",
-      "bundled": false,
-      "size_bytes": 1398176,
-      "sha256": "085d1c84702ef9cd1a0e5c187ecc1db9d77167266a1ebe1acfb4ccfd66651695",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "DUMBBELL_HAMMER_CURL",
-      "file_name": "dumbbell_hammer_curl.glb",
-      "bundled": false,
-      "size_bytes": 1404776,
-      "sha256": "33c46bf74336d950d8da83df526317d7cd09497dc71421bc8af679bd286cedd1",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "INCLINE_DUMBBELL_CURL",
-      "file_name": "incline_dumbbell_curl.glb",
-      "bundled": false,
-      "size_bytes": 1393276,
-      "sha256": "8ccd077da1fa53c269234131bbf91abb699400392493d5190aaaad3aabceb26f",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "CABLE_TRICEP_PUSHDOWN",
-      "file_name": "cable_tricep_pushdown.glb",
-      "bundled": false,
-      "size_bytes": 1444840,
-      "sha256": "2b48cae2338c3c4aa2118f1c287a5b6e7c24bd4ffc9e065f8f565aa7e1cef780",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "SKULL_CRUSHER",
-      "file_name": "skull_crusher.glb",
-      "bundled": false,
-      "size_bytes": 1392068,
-      "sha256": "17065fd78a9b86939e96e53a749ce6a4b58f75228af75dd84cdf674e86da3090",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "OVERHEAD_DUMBBELL_TRICEP_EXT",
-      "file_name": "overhead_dumbbell_tricep_ext.glb",
-      "bundled": false,
-      "size_bytes": 1387244,
-      "sha256": "0fd3512940008677214dcebc1070d0fb5dd0b5dda535dae8b271c67bb2e5e6ba",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "LEG_PRESS",
-      "file_name": "leg_press.glb",
-      "bundled": false,
-      "size_bytes": 1423060,
-      "sha256": "647d7e1bc1e830318e22a6efa3aa4876d2b8a262e85c22ad31c1b233e0f66a9a",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "LEG_EXTENSION",
-      "file_name": "leg_extension.glb",
-      "bundled": false,
-      "size_bytes": 1410716,
-      "sha256": "4bdb1737a8443f055f39f3b5e71f447ef7710abf969e272db18ecfc07afdcf56",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "ROMANIAN_DEADLIFT",
-      "file_name": "romanian_deadlift.glb",
-      "bundled": false,
-      "size_bytes": 1416632,
-      "sha256": "eb688edfb829a1d43b23c0faa08749a984cf0b1cf5275dd37c0ff5e15a2994b7",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "LEG_CURL_MACHINE",
-      "file_name": "leg_curl_machine.glb",
-      "bundled": false,
-      "size_bytes": 1416852,
-      "sha256": "ec8491af794501501e920d0c1ba271065a2999a834b33d2752243e12708a34cb",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "SEATED_LEG_CURL",
-      "file_name": "seated_leg_curl.glb",
-      "bundled": false,
-      "size_bytes": 1423920,
-      "sha256": "2472a68b57333b6e5b849c2c164d01716476db89c158ef9bcf3b34dea84dc870",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "BARBELL_HIP_THRUST",
-      "file_name": "barbell_hip_thrust.glb",
-      "bundled": false,
-      "size_bytes": 1421732,
-      "sha256": "70a020e80f54a007816da89cb967384baca88a21145be2792bb530274486442f",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "WALKING_LUNGE",
-      "file_name": "walking_lunge.glb",
-      "bundled": false,
-      "size_bytes": 1400976,
-      "sha256": "decbd40454f8063e87700f889ed4ecac9ad9cff86b8a008243ca9c12c425cb88",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "CABLE_GLUTE_KICKBACK",
-      "file_name": "cable_glute_kickback.glb",
-      "bundled": false,
-      "size_bytes": 1409924,
-      "sha256": "8eb74f0b927dadf7ff4dbc5ceafbe33ddd036d79c3c5fe910fb4fb0f765e4e2a",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "HANGING_LEG_RAISE",
-      "file_name": "hanging_leg_raise.glb",
-      "bundled": false,
-      "size_bytes": 1411172,
-      "sha256": "6b3cea7a6238e31374c745647bd61fee431251169735f1765fe45dc4d1a0e4b4",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "CABLE_CRUNCH",
-      "file_name": "cable_crunch.glb",
-      "bundled": false,
-      "size_bytes": 1457492,
-      "sha256": "a2cae9132b6ec5c0fd36fa0d3379bc77a7de79666d2fd52f542619df516f6be0",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
-      }
-    },
-    {
-      "code": "PLANK",
-      "file_name": "plank.glb",
-      "bundled": false,
-      "size_bytes": 1401552,
-      "sha256": "2fe21ed182aa6c874233532eb37942cd26013f3f951b8c26c3b6acc2bfc0cc13",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
-      "clips": [
-        "Anim_GoodForm",
-        "Anim_BadForm"
-      ],
-      "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
       }
     },
     {
       "code": "MACHINE_CHEST_PRESS",
       "file_name": "machine_chest_press.glb",
-      "bundled": false,
-      "size_bytes": 792512,
-      "sha256": "1f045e9db43e4eb523ffdb8b26d119b0774e189b41858450cc588ca74e476055",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/machine_chest_press.glb",
+      "bundled": true,
+      "size_bytes": 117208,
+      "zip_est_bytes": 49365,
+      "sha256": "31b30e868efc63d641538e4a99b3e2b009ac8b4635222e65ee38a51b00e4bdd5",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_ChestPressArms",
+        "Equip_ChestPressMachine"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "BARBELL_DEADLIFT",
+      "file_name": "barbell_deadlift.glb",
+      "asset_path": "assets/3d_bundled/clips/barbell_deadlift.glb",
+      "bundled": true,
+      "size_bytes": 111880,
+      "zip_est_bytes": 55255,
+      "sha256": "e39a0be9e136a79cea3001dc83c3f9deb2c79beb509430a8a081f8b945626231",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "BARBELL_BENT_OVER_ROW",
+      "file_name": "barbell_bent_over_row.glb",
+      "asset_path": "assets/3d_bundled/clips/barbell_bent_over_row.glb",
+      "bundled": true,
+      "size_bytes": 97884,
+      "zip_est_bytes": 42982,
+      "sha256": "66f0c5c969d9cc55b1c042eb26a557a700c17ccc34167a070540703998616ff6",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "LAT_PULLDOWN",
+      "file_name": "lat_pulldown.glb",
+      "asset_path": "assets/3d_bundled/clips/lat_pulldown.glb",
+      "bundled": true,
+      "size_bytes": 133760,
+      "zip_est_bytes": 62755,
+      "sha256": "ee06dced6ed123901dd42ee5f921e2a4a67a95831c4f29c153285450dea8483d",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Cable_Lat",
+        "Equip_LatBar",
+        "Equip_LatMachine"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "SEATED_CABLE_ROW",
+      "file_name": "seated_cable_row.glb",
+      "asset_path": "assets/3d_bundled/clips/seated_cable_row.glb",
+      "bundled": true,
+      "size_bytes": 133852,
+      "zip_est_bytes": 60199,
+      "sha256": "cf5f8e5fc8f35fbbd7b154db74bcef6cdbe47c59c796f62c51e73901ee0d6824",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Cable_Row",
+        "Equip_SeatedRowMachine",
+        "Equip_VHandle"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
       }
     },
     {
       "code": "ONE_ARM_DUMBBELL_ROW",
       "file_name": "one_arm_dumbbell_row.glb",
-      "bundled": false,
-      "size_bytes": 764304,
-      "sha256": "1319b87721b1f3de3d45e583dc6ec619f931a063753454f0b7748035152af731",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/one_arm_dumbbell_row.glb",
+      "bundled": true,
+      "size_bytes": 88968,
+      "zip_est_bytes": 38580,
+      "sha256": "0374191b46f1ff13d39416094f5417b0be72333ad36dae87dff0d53e6bc00582",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_Bench",
+        "Equip_Dumbbell_R"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
       }
     },
     {
       "code": "BARBELL_OVERHEAD_PRESS",
       "file_name": "barbell_overhead_press.glb",
-      "bundled": false,
-      "size_bytes": 792164,
-      "sha256": "19bb39deb1cffa1e06e60ed0bdcd92ab8e906a32781fd2f285e358f8b0b43d2b",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/barbell_overhead_press.glb",
+      "bundled": true,
+      "size_bytes": 116784,
+      "zip_est_bytes": 56281,
+      "sha256": "74c1991bdb8a0662c5dd9b6e8f8654467fba17a0528ef619728c295c16d50676",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_LATERAL_RAISE",
+      "file_name": "dumbbell_lateral_raise.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_lateral_raise.glb",
+      "bundled": true,
+      "size_bytes": 105252,
+      "zip_est_bytes": 42971,
+      "sha256": "4d7c194a9fa4a187fe499c50067378ab27be69f93c576b8af556985e27cf248e",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "CABLE_FACE_PULL",
+      "file_name": "cable_face_pull.glb",
+      "asset_path": "assets/3d_bundled/clips/cable_face_pull.glb",
+      "bundled": true,
+      "size_bytes": 138168,
+      "zip_est_bytes": 56908,
+      "sha256": "edec01cc715549a9215b857d08d058fa095ce13928e38f7ec97a5a14ed1b10ad",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_CableTower_FacePull",
+        "Equip_Cable_FacePull",
+        "Equip_RopeBranch_L",
+        "Equip_RopeBranch_R",
+        "Equip_RopeHub",
+        "Equip_RopeKnob_L",
+        "Equip_RopeKnob_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_SHOULDER_PRESS",
+      "file_name": "dumbbell_shoulder_press.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_shoulder_press.glb",
+      "bundled": true,
+      "size_bytes": 110176,
+      "zip_est_bytes": 44365,
+      "sha256": "78bbd1346a5ca8e5b7d688c396a7e8445160e327cf955008f6d50f2c5fe1e70b",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Bench_Incline",
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "BARBELL_BICEP_CURL",
+      "file_name": "barbell_bicep_curl.glb",
+      "asset_path": "assets/3d_bundled/clips/barbell_bicep_curl.glb",
+      "bundled": true,
+      "size_bytes": 94320,
+      "zip_est_bytes": 40143,
+      "sha256": "4e53cf8c8a8def02bc4329f096c1d4b5071dd97be8b2ee157c683dda1fa4f911",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_HAMMER_CURL",
+      "file_name": "dumbbell_hammer_curl.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_hammer_curl.glb",
+      "bundled": true,
+      "size_bytes": 101144,
+      "zip_est_bytes": 41936,
+      "sha256": "496ea3cd6ea6cd7db5ab338bfc7b68b0a394585dffe83ca55ba45340c1f76425",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
       }
     },
     {
       "code": "CABLE_BICEP_CURL",
       "file_name": "cable_bicep_curl.glb",
-      "bundled": false,
-      "size_bytes": 777532,
-      "sha256": "8bc2f713b48c97bda92c721cc20fd1129cbeaaea5e1f30ed7d5c47fbbe6c6608",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/cable_bicep_curl.glb",
+      "bundled": true,
+      "size_bytes": 102480,
+      "zip_est_bytes": 45462,
+      "sha256": "427a45db436d31403a6fd532c90d64ca22b614a42e5852a656fc78d67c8ffbfe",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_CableTower",
+        "Equip_Cable_Center",
+        "Equip_StraightBar"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "CABLE_TRICEP_PUSHDOWN",
+      "file_name": "cable_tricep_pushdown.glb",
+      "asset_path": "assets/3d_bundled/clips/cable_tricep_pushdown.glb",
+      "bundled": true,
+      "size_bytes": 128576,
+      "zip_est_bytes": 53548,
+      "sha256": "ec91fff932267c6de08d96056bcc4fd5a1078c30ebcac5f2fd066c96eaea07f4",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_CableTower_FacePull",
+        "Equip_Cable_FacePull",
+        "Equip_RopeBranch_L",
+        "Equip_RopeBranch_R",
+        "Equip_RopeHub",
+        "Equip_RopeKnob_L",
+        "Equip_RopeKnob_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "OVERHEAD_DUMBBELL_TRICEP_EXT",
+      "file_name": "overhead_dumbbell_tricep_ext.glb",
+      "asset_path": "assets/3d_bundled/clips/overhead_dumbbell_tricep_ext.glb",
+      "bundled": true,
+      "size_bytes": 83648,
+      "zip_est_bytes": 34829,
+      "sha256": "db61b532afff57665abe2fcf8c85de08fbaba2d16ad3b72b4d09cea6e1cecf5d",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
       }
     },
     {
       "code": "CLOSE_GRIP_BENCH_PRESS",
       "file_name": "close_grip_bench_press.glb",
-      "bundled": false,
-      "size_bytes": 772120,
-      "sha256": "b1a5a0c341ad85802c93f429dd83d136789211880c0cf54750e58a5cfb864be5",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/close_grip_bench_press.glb",
+      "bundled": true,
+      "size_bytes": 99852,
+      "zip_est_bytes": 43242,
+      "sha256": "57e1d07730471c1fbd9f01a3bfb4cab7a35a4ead573c41600eba5101038122dd",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_Bench"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "BARBELL_SQUAT",
+      "file_name": "barbell_squat.glb",
+      "asset_path": "assets/3d_bundled/clips/barbell_squat.glb",
+      "bundled": true,
+      "size_bytes": 133560,
+      "zip_est_bytes": 62631,
+      "sha256": "48064233d5d2c4776733c1098c3c5221849060905708b16156bb0fcb7b49ce71",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_SquatRack"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
       }
     },
     {
       "code": "GOBLET_SQUAT",
       "file_name": "goblet_squat.glb",
-      "bundled": false,
-      "size_bytes": 783452,
-      "sha256": "451f4c89d5b5c37d8b5d6d2ca8303e1e79bde5d9a8ff8be1e52a9cfecc6ecae8",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/goblet_squat.glb",
+      "bundled": true,
+      "size_bytes": 110052,
+      "zip_est_bytes": 57506,
+      "sha256": "3dc25df854bbe9e59de1d95db42117aad5ef7f784632577229598edf7e087c7d",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_Dumbbell"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "ROMANIAN_DEADLIFT",
+      "file_name": "romanian_deadlift.glb",
+      "asset_path": "assets/3d_bundled/clips/romanian_deadlift.glb",
+      "bundled": true,
+      "size_bytes": 114192,
+      "zip_est_bytes": 55744,
+      "sha256": "3a3cd4484950ca0d75d944bae099bc91076648b2bb89f9ea23c461c9b3ef957e",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "LEG_PRESS",
+      "file_name": "leg_press.glb",
+      "asset_path": "assets/3d_bundled/clips/leg_press.glb",
+      "bundled": true,
+      "size_bytes": 116340,
+      "zip_est_bytes": 44061,
+      "sha256": "57658938fd43227f20d722305dd4295d1236c4f2831fa58bf92f0ae37e2dd57c",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_LegPressMachine",
+        "Equip_LegPressSled"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "WALKING_LUNGE",
+      "file_name": "walking_lunge.glb",
+      "asset_path": "assets/3d_bundled/clips/walking_lunge.glb",
+      "bundled": true,
+      "size_bytes": 89112,
+      "zip_est_bytes": 35042,
+      "sha256": "edd178e4a9eedc3c577f35892d859b5fe759165ad04d46abd7da7b8b83027ba7",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "LEG_CURL_MACHINE",
+      "file_name": "leg_curl_machine.glb",
+      "asset_path": "assets/3d_bundled/clips/leg_curl_machine.glb",
+      "bundled": true,
+      "size_bytes": 115084,
+      "zip_est_bytes": 46081,
+      "sha256": "ddf0526e6c92c50a3830260e60f155c6ad8fde7d6e61e5894d45bc5f95c367b3",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_LyingCurlArm",
+        "Equip_LyingCurlMachine"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
       }
     },
     {
       "code": "STANDING_CALF_RAISE",
       "file_name": "standing_calf_raise.glb",
-      "bundled": false,
-      "size_bytes": 758436,
-      "sha256": "fa523aa7f8982f3f130484eac06bb151eb4b32985d8096176d9025daa2b45f2f",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/standing_calf_raise.glb",
+      "bundled": true,
+      "size_bytes": 83144,
+      "zip_est_bytes": 29238,
+      "sha256": "636b91e3a525bad7f9f2654bd759b608cc273ca903fd3488aec09878b75be0ca",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_CalfMachine",
+        "Equip_CalfYoke"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "PLANK",
+      "file_name": "plank.glb",
+      "asset_path": "assets/3d_bundled/clips/plank.glb",
+      "bundled": true,
+      "size_bytes": 87104,
+      "zip_est_bytes": 46125,
+      "sha256": "4f9df0659cd389a358ff6b38423fc35b92a3fd244b31ca7bd9c195422afd0e47",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat_Plank"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "HANGING_LEG_RAISE",
+      "file_name": "hanging_leg_raise.glb",
+      "asset_path": "assets/3d_bundled/clips/hanging_leg_raise.glb",
+      "bundled": true,
+      "size_bytes": 105096,
+      "zip_est_bytes": 51378,
+      "sha256": "e664de0abd1b8ff159f0c46352fb014b3b60bb3e24ccb59bf3a76d34090d5de3",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_PullupRack"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
       }
     },
     {
       "code": "KETTLEBELL_SWING",
       "file_name": "kettlebell_swing.glb",
-      "bundled": false,
-      "size_bytes": 785280,
-      "sha256": "463af34a2cb1261899eca2fd53cce10f9c75438d08635f6e9787ef93445ebf95",
-      "extensions_used": [],
-      "materials": [
-        "Mat_Muscle_Abs_Core",
-        "Mat_Muscle_Back_Lats",
-        "Mat_Muscle_Biceps",
-        "Mat_Muscle_Calves",
-        "Mat_Muscle_Chest",
-        "Mat_Muscle_Glutes",
-        "Mat_Muscle_Hamstrings",
-        "Mat_Muscle_Quads",
-        "Mat_Muscle_Shoulders",
-        "Mat_Muscle_Traps",
-        "Mat_Muscle_Triceps"
-      ],
+      "asset_path": "assets/3d_bundled/clips/kettlebell_swing.glb",
+      "bundled": true,
+      "size_bytes": 109760,
+      "zip_est_bytes": 54033,
+      "sha256": "fdfd458af8673b99bc997b6004cc865ed9b9faf6c40c85711b880404e2858a5d",
       "clips": [
         "Anim_GoodForm",
         "Anim_BadForm"
       ],
+      "equip_meshes": [
+        "Equip_Kettlebell"
+      ],
       "phase_keyframes": {
-        "eccentric": [
-          0,
-          45
-        ],
-        "isometric": [
-          45,
-          55
-        ],
-        "concentric": [
-          55,
-          100
-        ]
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "WIDE_GRIP_PULLUP",
+      "file_name": "wide_grip_pullup.glb",
+      "asset_path": "assets/3d_bundled/clips/wide_grip_pullup.glb",
+      "bundled": true,
+      "size_bytes": 105352,
+      "zip_est_bytes": 53882,
+      "sha256": "403dcadee88ec47a74899cf37048aa8b8f5d47cdc813a88601e569b6227eca60",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_PullupRack"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "STRAIGHT_ARM_CABLE_PULLDOWN",
+      "file_name": "straight_arm_cable_pulldown.glb",
+      "asset_path": "assets/3d_bundled/clips/straight_arm_cable_pulldown.glb",
+      "bundled": true,
+      "size_bytes": 104040,
+      "zip_est_bytes": 47192,
+      "sha256": "07cf71166b5d6557c16898499ed481f5052245d6cfa4ea3b3d5ffd2a3d12f236",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_CableTower",
+        "Equip_Cable_Center",
+        "Equip_StraightBar"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "INCLINE_DUMBBELL_CURL",
+      "file_name": "incline_dumbbell_curl.glb",
+      "asset_path": "assets/3d_bundled/clips/incline_dumbbell_curl.glb",
+      "bundled": true,
+      "size_bytes": 95172,
+      "zip_est_bytes": 34645,
+      "sha256": "15ffc4258b0613c2bb86fbfbc4092e74949ef8a9e69840931dda5cc17ccc111a",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Bench_Incline",
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "SKULL_CRUSHER",
+      "file_name": "skull_crusher.glb",
+      "asset_path": "assets/3d_bundled/clips/skull_crusher.glb",
+      "bundled": true,
+      "size_bytes": 88616,
+      "zip_est_bytes": 34666,
+      "sha256": "d1d809dfd54b0908f60d7c1538a3197a35819086b5481d564557d67d124d2e0a",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_Bench"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "LEG_EXTENSION",
+      "file_name": "leg_extension.glb",
+      "asset_path": "assets/3d_bundled/clips/leg_extension.glb",
+      "bundled": true,
+      "size_bytes": 106008,
+      "zip_est_bytes": 38499,
+      "sha256": "e1b6f4a5723bc1549cb0de60325a1f439adea6ab83ba19e2c4ca193b1d0f7151",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_LegExtArm",
+        "Equip_LegExtMachine"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "SEATED_LEG_CURL",
+      "file_name": "seated_leg_curl.glb",
+      "asset_path": "assets/3d_bundled/clips/seated_leg_curl.glb",
+      "bundled": true,
+      "size_bytes": 126960,
+      "zip_est_bytes": 48340,
+      "sha256": "497731f1e64945d2f32bf9aaebac32a06f6193a529c23121f61c2763e8ed0359",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_SeatedCurlArm",
+        "Equip_SeatedCurlMachine"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "BARBELL_HIP_THRUST",
+      "file_name": "barbell_hip_thrust.glb",
+      "asset_path": "assets/3d_bundled/clips/barbell_hip_thrust.glb",
+      "bundled": true,
+      "size_bytes": 118536,
+      "zip_est_bytes": 57756,
+      "sha256": "0c2d4dc5bba0b63b85bfcf0f23a238140a4449d0579fe82ca8e9d2d20c3b63f3",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_HipThrustBench"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "CABLE_GLUTE_KICKBACK",
+      "file_name": "cable_glute_kickback.glb",
+      "asset_path": "assets/3d_bundled/clips/cable_glute_kickback.glb",
+      "bundled": true,
+      "size_bytes": 106392,
+      "zip_est_bytes": 47630,
+      "sha256": "5b810a745809fb1d757be84bc074504e118fb2e93774ea8c6960565528a59257",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_AnkleStrap",
+        "Equip_CableTower_Kickback",
+        "Equip_Cable_Kickback"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "CABLE_CRUNCH",
+      "file_name": "cable_crunch.glb",
+      "asset_path": "assets/3d_bundled/clips/cable_crunch.glb",
+      "bundled": true,
+      "size_bytes": 153160,
+      "zip_est_bytes": 74300,
+      "sha256": "e3efaaf340b23e0eca123fde79f6a999b889a81023142bdf41ad338fff5f9112",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_CableTower_FacePull",
+        "Equip_Cable_FacePull",
+        "Equip_Mat",
+        "Equip_RopeBranch_L",
+        "Equip_RopeBranch_R",
+        "Equip_RopeHub",
+        "Equip_RopeKnob_L",
+        "Equip_RopeKnob_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào"
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi"
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra"
+        }
+      }
+    },
+    {
+      "code": "INCLINE_BARBELL_BENCH_PRESS",
+      "file_name": "incline_barbell_bench_press.glb",
+      "asset_path": "assets/3d_bundled/clips/incline_barbell_bench_press.glb",
+      "bundled": true,
+      "size_bytes": 106852,
+      "zip_est_bytes": 45185,
+      "sha256": "66efbce3f7bc4d59cbf684f2cd343f43582cf94e64737244c693fc7e99fcb069",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_Bench_Incline"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DECLINE_BARBELL_BENCH_PRESS",
+      "file_name": "decline_barbell_bench_press.glb",
+      "asset_path": "assets/3d_bundled/clips/decline_barbell_bench_press.glb",
+      "bundled": true,
+      "size_bytes": 82764,
+      "zip_est_bytes": 29858,
+      "sha256": "ff4c94745d53c0b80c0e8fe4bcffdb7ba929a66f812e2583ed129a7178942ec3",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_Bench_Decline"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_CHEST_FLY",
+      "file_name": "dumbbell_chest_fly.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_chest_fly.glb",
+      "bundled": true,
+      "size_bytes": 103692,
+      "zip_est_bytes": 42973,
+      "sha256": "a3380e67f1a3de9a2abbc96c61e7704c58df019d5b67a004fdef53c445c61038",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Bench",
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "PEC_DECK_FLY",
+      "file_name": "pec_deck_fly.glb",
+      "asset_path": "assets/3d_bundled/clips/pec_deck_fly.glb",
+      "bundled": true,
+      "size_bytes": 89960,
+      "zip_est_bytes": 38267,
+      "sha256": "25f1380036825ce256971bd47ddb8e1656fb1a8ef0c54b94149308b90bb2c13e",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_PecArm_L",
+        "Equip_PecArm_R",
+        "Equip_PecDeckMachine"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_PULLOVER",
+      "file_name": "dumbbell_pullover.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_pullover.glb",
+      "bundled": true,
+      "size_bytes": 97364,
+      "zip_est_bytes": 45012,
+      "sha256": "3d7e497cdbb68631cea3c561db51bac3e348ae7c53d25cf60ad45ec853987f3f",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Bench",
+        "Equip_Dumbbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "T_BAR_ROW",
+      "file_name": "t_bar_row.glb",
+      "asset_path": "assets/3d_bundled/clips/t_bar_row.glb",
+      "bundled": true,
+      "size_bytes": 86700,
+      "zip_est_bytes": 40132,
+      "sha256": "cefd231e285674a6e45916773e94a08c1c602a28ec923f6c7ecacec9797b16ac",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_LandmineBase",
+        "Equip_TBar"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "CHEST_SUPPORTED_DUMBBELL_ROW",
+      "file_name": "chest_supported_dumbbell_row.glb",
+      "asset_path": "assets/3d_bundled/clips/chest_supported_dumbbell_row.glb",
+      "bundled": true,
+      "size_bytes": 107836,
+      "zip_est_bytes": 42331,
+      "sha256": "654803781a7b7c2efb5d3bd6924db821360967cf55b1fd9f4b3e40c23e794bf8",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Bench_Incline",
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BARBELL_SHRUG",
+      "file_name": "barbell_shrug.glb",
+      "asset_path": "assets/3d_bundled/clips/barbell_shrug.glb",
+      "bundled": true,
+      "size_bytes": 76080,
+      "zip_est_bytes": 28438,
+      "sha256": "e1c6addc55fdad86867055098e43d891373402f82f0f2b1686c31f9dd5d76ef2",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_SHRUG",
+      "file_name": "dumbbell_shrug.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_shrug.glb",
+      "bundled": true,
+      "size_bytes": 80016,
+      "zip_est_bytes": 28201,
+      "sha256": "560d1dc5c7c845269b712aa85f17d7c94d18fdc7391cf71c599c537f339177a0",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "ARNOLD_PRESS",
+      "file_name": "arnold_press.glb",
+      "asset_path": "assets/3d_bundled/clips/arnold_press.glb",
+      "bundled": true,
+      "size_bytes": 116480,
+      "zip_est_bytes": 47729,
+      "sha256": "d0c16dc3e76dfa71686a8c93e4a13a948b59add854d745cb5ed331444b27ea5a",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Bench_Upright80",
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_REAR_DELT_FLY",
+      "file_name": "dumbbell_rear_delt_fly.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_rear_delt_fly.glb",
+      "bundled": true,
+      "size_bytes": 100236,
+      "zip_est_bytes": 40150,
+      "sha256": "2f506fcfb4bcd059a5a0a0c68f9c8b5cfe98c120ad66fd45e2bfab9fee4f9b56",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_FRONT_RAISE",
+      "file_name": "dumbbell_front_raise.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_front_raise.glb",
+      "bundled": true,
+      "size_bytes": 104420,
+      "zip_est_bytes": 42205,
+      "sha256": "8105f30be488f9c5a151028231830a96f644bba0b58a7064b53b38125c889179",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BARBELL_UPRIGHT_ROW",
+      "file_name": "barbell_upright_row.glb",
+      "asset_path": "assets/3d_bundled/clips/barbell_upright_row.glb",
+      "bundled": true,
+      "size_bytes": 97112,
+      "zip_est_bytes": 39268,
+      "sha256": "ffa462cac29d607b60c41dd846dbc43171aed25df5668615c15e79ed0b2b7205",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "PREACHER_CURL",
+      "file_name": "preacher_curl.glb",
+      "asset_path": "assets/3d_bundled/clips/preacher_curl.glb",
+      "bundled": true,
+      "size_bytes": 96152,
+      "zip_est_bytes": 36455,
+      "sha256": "4bc1fc2d9cf02632d4f1d6bec018863b13c6f74a3401d36c3c05c94b929a7e47",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_PreacherBench"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "CONCENTRATION_CURL",
+      "file_name": "concentration_curl.glb",
+      "asset_path": "assets/3d_bundled/clips/concentration_curl.glb",
+      "bundled": true,
+      "size_bytes": 86212,
+      "zip_est_bytes": 35180,
+      "sha256": "813a791690c4729b8ff02588d23e6acb18405cd37584ca04059fb2750d0ac60f",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Bench",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "EZ_BAR_REVERSE_CURL",
+      "file_name": "ez_bar_reverse_curl.glb",
+      "asset_path": "assets/3d_bundled/clips/ez_bar_reverse_curl.glb",
+      "bundled": true,
+      "size_bytes": 94320,
+      "zip_est_bytes": 40143,
+      "sha256": "4e53cf8c8a8def02bc4329f096c1d4b5071dd97be8b2ee157c683dda1fa4f911",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_TRICEP_KICKBACK",
+      "file_name": "dumbbell_tricep_kickback.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_tricep_kickback.glb",
+      "bundled": true,
+      "size_bytes": 97976,
+      "zip_est_bytes": 39683,
+      "sha256": "8171d8bac5cbd40208c7601457a880de5ee12c2e44b95e9d5e19323c40a69317",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "CABLE_OVERHEAD_TRICEP_EXT",
+      "file_name": "cable_overhead_tricep_ext.glb",
+      "asset_path": "assets/3d_bundled/clips/cable_overhead_tricep_ext.glb",
+      "bundled": true,
+      "size_bytes": 119356,
+      "zip_est_bytes": 47412,
+      "sha256": "11fce68192c3984752e66eafcd7d09cfac374780b49c1ff8ad1dcd35f10e8fe3",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_CableTower_FacePull",
+        "Equip_Cable_FacePull",
+        "Equip_RopeBranch_L",
+        "Equip_RopeBranch_R",
+        "Equip_RopeHub",
+        "Equip_RopeKnob_L",
+        "Equip_RopeKnob_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "FRONT_SQUAT",
+      "file_name": "front_squat.glb",
+      "asset_path": "assets/3d_bundled/clips/front_squat.glb",
+      "bundled": true,
+      "size_bytes": 135276,
+      "zip_est_bytes": 64316,
+      "sha256": "059470c87fafe97360a556c65b0db3b4e74e8bd59349e41a57b02fdf7f9d59dd",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell",
+        "Equip_SquatRack"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "SUMO_DEADLIFT",
+      "file_name": "sumo_deadlift.glb",
+      "asset_path": "assets/3d_bundled/clips/sumo_deadlift.glb",
+      "bundled": true,
+      "size_bytes": 115144,
+      "zip_est_bytes": 57832,
+      "sha256": "c6c97a78e3ae290843369319ecc52b7b8c089a31db0a562768c7f9ca01da635e",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Barbell"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BULGARIAN_SPLIT_SQUAT",
+      "file_name": "bulgarian_split_squat.glb",
+      "asset_path": "assets/3d_bundled/clips/bulgarian_split_squat.glb",
+      "bundled": true,
+      "size_bytes": 95560,
+      "zip_est_bytes": 36322,
+      "sha256": "335c8af8c3a42a3851f2a8c87c48eea5f6cb7f09411301b361383cf351773fae",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R",
+        "Equip_PlyoBox"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "HACK_SQUAT_MACHINE",
+      "file_name": "hack_squat_machine.glb",
+      "asset_path": "assets/3d_bundled/clips/hack_squat_machine.glb",
+      "bundled": true,
+      "size_bytes": 79712,
+      "zip_est_bytes": 37756,
+      "sha256": "38c6c5d79c026ef50327bacc9ac08f9aa69e8da45a6b381e391c65873700e411",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_HackSled",
+        "Equip_HackSquatMachine"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DUMBBELL_STEP_UP",
+      "file_name": "dumbbell_step_up.glb",
+      "asset_path": "assets/3d_bundled/clips/dumbbell_step_up.glb",
+      "bundled": true,
+      "size_bytes": 96988,
+      "zip_est_bytes": 41303,
+      "sha256": "22820ec21f8b1dc485ef728d3a18be5f999f07aec1de4ddf0757b09eed69a951",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R",
+        "Equip_PlyoBox"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "SEATED_CALF_RAISE",
+      "file_name": "seated_calf_raise.glb",
+      "asset_path": "assets/3d_bundled/clips/seated_calf_raise.glb",
+      "bundled": true,
+      "size_bytes": 84232,
+      "zip_est_bytes": 41466,
+      "sha256": "2cb03cd25d13681a995f7d5462503a2dcbf34d4c2d3882e319b8e6c0d0532fd3",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_SeatedCalfArm",
+        "Equip_SeatedCalfMachine"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "FARMERS_WALK",
+      "file_name": "farmers_walk.glb",
+      "asset_path": "assets/3d_bundled/clips/farmers_walk.glb",
+      "bundled": true,
+      "size_bytes": 93012,
+      "zip_est_bytes": 39596,
+      "sha256": "f0b49f4e8feed48fb0074264127cabaacdfc9b8b113865527c3ad179cfc053ec",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Dumbbell_L",
+        "Equip_Dumbbell_R"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "CHEST_DIP",
+      "file_name": "chest_dip.glb",
+      "asset_path": "assets/3d_bundled/clips/chest_dip.glb",
+      "bundled": true,
+      "size_bytes": 82800,
+      "zip_est_bytes": 33668,
+      "sha256": "fb7ef0ef66aa3fe236846abd9898a03ce00f67a1f6a5a019e63fdbf5ffe30bd8",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_DipStation"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "TRICEP_BENCH_DIP",
+      "file_name": "tricep_bench_dip.glb",
+      "asset_path": "assets/3d_bundled/clips/tricep_bench_dip.glb",
+      "bundled": true,
+      "size_bytes": 78896,
+      "zip_est_bytes": 40158,
+      "sha256": "7fa3a5cd08552ec94d7cdf45ae67b0a1c6cedf95063c436d7ab9e597fb2bbaff",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_PlyoBox"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DIAMOND_PUSH_UP",
+      "file_name": "diamond_push_up.glb",
+      "asset_path": "assets/3d_bundled/clips/diamond_push_up.glb",
+      "bundled": true,
+      "size_bytes": 83652,
+      "zip_est_bytes": 45833,
+      "sha256": "7c410d9d8b888d4335791e970c2ef5925bd3b51a7bc091b07884d2bfc68f6b43",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DECLINE_PUSH_UP",
+      "file_name": "decline_push_up.glb",
+      "asset_path": "assets/3d_bundled/clips/decline_push_up.glb",
+      "bundled": true,
+      "size_bytes": 86816,
+      "zip_est_bytes": 46424,
+      "sha256": "626d146777e03ed5467dad62235757cd057ad462a24fdc470871db0cdc1dbd32",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat",
+        "Equip_PlyoBox"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "PIKE_PUSH_UP",
+      "file_name": "pike_push_up.glb",
+      "asset_path": "assets/3d_bundled/clips/pike_push_up.glb",
+      "bundled": true,
+      "size_bytes": 69152,
+      "zip_est_bytes": 34940,
+      "sha256": "098881e54447f76e4df7b6e9b4bd239574a46663aaa14b45716f4f994e763b60",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "ARCHER_PUSH_UP",
+      "file_name": "archer_push_up.glb",
+      "asset_path": "assets/3d_bundled/clips/archer_push_up.glb",
+      "bundled": true,
+      "size_bytes": 83920,
+      "zip_est_bytes": 46437,
+      "sha256": "b1a93b1bb72a6f76085631b7d305da6a7544d05f3e645870d74c9ec6c9b50ba3",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "CHIN_UP",
+      "file_name": "chin_up.glb",
+      "asset_path": "assets/3d_bundled/clips/chin_up.glb",
+      "bundled": true,
+      "size_bytes": 105492,
+      "zip_est_bytes": 53224,
+      "sha256": "9fb31259c9be43fd3acb56f48768a06ceb9177f5330f59cddb5d518c4a6ffa21",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_PullupRack"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "INVERTED_ROW",
+      "file_name": "inverted_row.glb",
+      "asset_path": "assets/3d_bundled/clips/inverted_row.glb",
+      "bundled": true,
+      "size_bytes": 88376,
+      "zip_est_bytes": 45577,
+      "sha256": "3ace9d9c7d669766dcaccf5024d42999964818d4ed7b4e1f13947497ea54f056",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_LowBarRack"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "MUSCLE_UP",
+      "file_name": "muscle_up.glb",
+      "asset_path": "assets/3d_bundled/clips/muscle_up.glb",
+      "bundled": true,
+      "size_bytes": 98884,
+      "zip_est_bytes": 47307,
+      "sha256": "657cbe652eaf8db0e16de0b9689291f6628c2338f0dc18fd0a59dd600a4cfb34",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_PullupRack"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BODYWEIGHT_SQUAT",
+      "file_name": "bodyweight_squat.glb",
+      "asset_path": "assets/3d_bundled/clips/bodyweight_squat.glb",
+      "bundled": true,
+      "size_bytes": 85932,
+      "zip_est_bytes": 47434,
+      "sha256": "211e95943c7e1ae3c1287478368aaae105a13506863b3aa486fd07609ed01c98",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "PISTOL_SQUAT",
+      "file_name": "pistol_squat.glb",
+      "asset_path": "assets/3d_bundled/clips/pistol_squat.glb",
+      "bundled": true,
+      "size_bytes": 89688,
+      "zip_est_bytes": 52126,
+      "sha256": "8f5a34312f9988e95aa11ca385ffac0819626240da2292fa16e059827562c5bd",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "GLUTE_BRIDGE",
+      "file_name": "glute_bridge.glb",
+      "asset_path": "assets/3d_bundled/clips/glute_bridge.glb",
+      "bundled": true,
+      "size_bytes": 86940,
+      "zip_est_bytes": 47478,
+      "sha256": "2716e004ff2c0ce06a83ac7ed23d6400d874fbe1ca6bfe4758fe0a023d71acb7",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "NORDIC_HAMSTRING_CURL",
+      "file_name": "nordic_hamstring_curl.glb",
+      "asset_path": "assets/3d_bundled/clips/nordic_hamstring_curl.glb",
+      "bundled": true,
+      "size_bytes": 74532,
+      "zip_est_bytes": 41161,
+      "sha256": "9f5f69647bd7c71d63e0881669f867e2cdd6c12ebd61e86353d7c4f0562e7084",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "WALL_SIT",
+      "file_name": "wall_sit.glb",
+      "asset_path": "assets/3d_bundled/clips/wall_sit.glb",
+      "bundled": true,
+      "size_bytes": 58988,
+      "zip_est_bytes": 23473,
+      "sha256": "cad9462c3ba937c2825886db8381d95c8cf080dbc2493c93f81d7ab0cc4612ff",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Wall"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "SIDE_PLANK",
+      "file_name": "side_plank.glb",
+      "asset_path": "assets/3d_bundled/clips/side_plank.glb",
+      "bundled": true,
+      "size_bytes": 78384,
+      "zip_est_bytes": 37987,
+      "sha256": "88fe3ae5b7069b4ef62e9c18224b2ca7d63b6486af0a375a5eba98537305c23f",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "HOLLOW_BODY_HOLD",
+      "file_name": "hollow_body_hold.glb",
+      "asset_path": "assets/3d_bundled/clips/hollow_body_hold.glb",
+      "bundled": true,
+      "size_bytes": 67276,
+      "zip_est_bytes": 30707,
+      "sha256": "4f5b7f50e6abb12219ce3bb9b7a0cb9eae630a4023fd560be220ea4890d4dd7c",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "L_SIT_HOLD",
+      "file_name": "l_sit_hold.glb",
+      "asset_path": "assets/3d_bundled/clips/l_sit_hold.glb",
+      "bundled": true,
+      "size_bytes": 73892,
+      "zip_est_bytes": 27736,
+      "sha256": "12ae9fab4e43b3a32ccbb4b08ba4e9dcc1ae7f39755c6b31ec663be6b8d71638",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_DipStation"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "SUPERMAN_BACK_EXTENSION",
+      "file_name": "superman_back_extension.glb",
+      "asset_path": "assets/3d_bundled/clips/superman_back_extension.glb",
+      "bundled": true,
+      "size_bytes": 90748,
+      "zip_est_bytes": 50656,
+      "sha256": "0130e435d385e2723ee7c1e09433b68282b46205de3f321e28c250d190d4d4e2",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "AB_WHEEL_ROLLOUT",
+      "file_name": "ab_wheel_rollout.glb",
+      "asset_path": "assets/3d_bundled/clips/ab_wheel_rollout.glb",
+      "bundled": true,
+      "size_bytes": 99328,
+      "zip_est_bytes": 51073,
+      "sha256": "7b60e18b3eb7c87177e47cc61c970c2699b1bbbc15349ea2c2649ef80c55f7d3",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_AbWheel",
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DEAD_BUG",
+      "file_name": "dead_bug.glb",
+      "asset_path": "assets/3d_bundled/clips/dead_bug.glb",
+      "bundled": true,
+      "size_bytes": 82364,
+      "zip_est_bytes": 40901,
+      "sha256": "29299a85c47a84e3ada0ac7e18d929cb26503d6c830eac86d2076fb86c3e0f36",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BIRD_DOG",
+      "file_name": "bird_dog.glb",
+      "asset_path": "assets/3d_bundled/clips/bird_dog.glb",
+      "bundled": true,
+      "size_bytes": 82096,
+      "zip_est_bytes": 42287,
+      "sha256": "3d3b385b2c538c5ddcf4190a63802a3ffadaa6cf36aa0bb908492d18573c475d",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "RUSSIAN_TWIST",
+      "file_name": "russian_twist.glb",
+      "asset_path": "assets/3d_bundled/clips/russian_twist.glb",
+      "bundled": true,
+      "size_bytes": 90888,
+      "zip_est_bytes": 56495,
+      "sha256": "a42ca416d2d02abb01049032dc2a4eb25f022a09dbaa681ca2fcf010c2bd0cac",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BICYCLE_CRUNCH",
+      "file_name": "bicycle_crunch.glb",
+      "asset_path": "assets/3d_bundled/clips/bicycle_crunch.glb",
+      "bundled": true,
+      "size_bytes": 76304,
+      "zip_est_bytes": 46990,
+      "sha256": "823f78995e67b25acd72f621cbbd7ce6f10931289eb09745720e4f8317a8272f",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "DRAGON_FLAG",
+      "file_name": "dragon_flag.glb",
+      "asset_path": "assets/3d_bundled/clips/dragon_flag.glb",
+      "bundled": true,
+      "size_bytes": 70324,
+      "zip_est_bytes": 34527,
+      "sha256": "9c2133fa57b4fc2ea842941983e1acc10b4beea87e3e91872d83dae96d0c0904",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Bench"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BAND_PULL_APART",
+      "file_name": "band_pull_apart.glb",
+      "asset_path": "assets/3d_bundled/clips/band_pull_apart.glb",
+      "bundled": true,
+      "size_bytes": 79276,
+      "zip_est_bytes": 38281,
+      "sha256": "e9d28c7abde00010b63052ce8986b6362915dbe6e3db2510a8344f4ddae29b60",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_ResistanceBand"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BAND_PALLOF_PRESS",
+      "file_name": "band_pallof_press.glb",
+      "asset_path": "assets/3d_bundled/clips/band_pallof_press.glb",
+      "bundled": true,
+      "size_bytes": 82184,
+      "zip_est_bytes": 38819,
+      "sha256": "53d4458a996a0d726c1a560d4a205072ea2752d07edce0ff342edae0530faa31",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_BandAnchorPost",
+        "Equip_ResistanceBand"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BURPEE",
+      "file_name": "burpee.glb",
+      "asset_path": "assets/3d_bundled/clips/burpee.glb",
+      "bundled": true,
+      "size_bytes": 72684,
+      "zip_est_bytes": 36584,
+      "sha256": "a8776508872ed7bca7ad7ea2664866bb7c8401c1ccdec0e04c6323f7d16e0deb",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "MOUNTAIN_CLIMBER",
+      "file_name": "mountain_climber.glb",
+      "asset_path": "assets/3d_bundled/clips/mountain_climber.glb",
+      "bundled": true,
+      "size_bytes": 70696,
+      "zip_est_bytes": 33330,
+      "sha256": "2c51c476bd333d8645ad4cee9e7c9a1c511297da0e12a68463d2b1f6c34b2161",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "JUMPING_JACK",
+      "file_name": "jumping_jack.glb",
+      "asset_path": "assets/3d_bundled/clips/jumping_jack.glb",
+      "bundled": true,
+      "size_bytes": 78936,
+      "zip_est_bytes": 43428,
+      "sha256": "f8321cab9dca3e26d142331c60206ed85d5da8e0494d69d49db6dc5194da7c82",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "HIGH_KNEES",
+      "file_name": "high_knees.glb",
+      "asset_path": "assets/3d_bundled/clips/high_knees.glb",
+      "bundled": true,
+      "size_bytes": 74340,
+      "zip_est_bytes": 42684,
+      "sha256": "c9a11d09fe8e29f8d7f28d738547abd8becceb9e00b2b78db7d9ec9ff5d7a776",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "JUMP_SQUAT",
+      "file_name": "jump_squat.glb",
+      "asset_path": "assets/3d_bundled/clips/jump_squat.glb",
+      "bundled": true,
+      "size_bytes": 82224,
+      "zip_est_bytes": 50133,
+      "sha256": "439c1881ae3623e65ea75f697b33595b7afa99919a18703dbe6fb58de1b19d0c",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BOX_JUMP",
+      "file_name": "box_jump.glb",
+      "asset_path": "assets/3d_bundled/clips/box_jump.glb",
+      "bundled": true,
+      "size_bytes": 86440,
+      "zip_est_bytes": 46533,
+      "sha256": "eeb78e7d03249243f072a5750fb769b1ae5b4d5788af1345ba061cf18329f7d1",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_PlyoBox"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "SKATER_JUMP",
+      "file_name": "skater_jump.glb",
+      "asset_path": "assets/3d_bundled/clips/skater_jump.glb",
+      "bundled": true,
+      "size_bytes": 77760,
+      "zip_est_bytes": 46454,
+      "sha256": "cce7f7baa9feba975a7667fd14f1042f3e6d89829849ffc32f23273b635c4d9d",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "JUMP_ROPE",
+      "file_name": "jump_rope.glb",
+      "asset_path": "assets/3d_bundled/clips/jump_rope.glb",
+      "bundled": true,
+      "size_bytes": 75752,
+      "zip_est_bytes": 33290,
+      "sha256": "e66fea9967ec2334a7f7c74f59b2c6d8fe5d51d9920729d833774a2ecd8aba26",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_JumpRope"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BATTLE_ROPE_WAVE",
+      "file_name": "battle_rope_wave.glb",
+      "asset_path": "assets/3d_bundled/clips/battle_rope_wave.glb",
+      "bundled": true,
+      "size_bytes": 86748,
+      "zip_est_bytes": 38638,
+      "sha256": "ffe47b5bf71ef09a4f321d802ba47191a477994615cf5f9f10c740fb505afb5e",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_BattleRope_L",
+        "Equip_BattleRope_R",
+        "Equip_RopeAnchor"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "code": "BEAR_CRAWL",
+      "file_name": "bear_crawl.glb",
+      "asset_path": "assets/3d_bundled/clips/bear_crawl.glb",
+      "bundled": true,
+      "size_bytes": 83868,
+      "zip_est_bytes": 49138,
+      "sha256": "cd43c2fcf83659b9d52a945fe61261793d45e5725da6aee60f2305ed748fd058",
+      "clips": [
+        "Anim_GoodForm",
+        "Anim_BadForm"
+      ],
+      "equip_meshes": [
+        "Equip_Mat"
+      ],
+      "phase_keyframes": {
+        "eccentric": {
+          "start": 0.0,
+          "end": 0.45,
+          "breath": "Hít vào",
+          "frames": [
+            0,
+            45
+          ]
+        },
+        "isometric": {
+          "start": 0.45,
+          "end": 0.55,
+          "breath": "Giữ lõi",
+          "frames": [
+            45,
+            55
+          ]
+        },
+        "concentric": {
+          "start": 0.55,
+          "end": 1.0,
+          "breath": "Thở ra",
+          "frames": [
+            55,
+            100
+          ]
+        }
       }
     }
   ]

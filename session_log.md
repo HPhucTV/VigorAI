@@ -17,7 +17,7 @@
 
 ---
 
-## Phiên 58 — 2026-12-14 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+## Phiên 61 — 2026-12-14 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
 - **Mục tiêu:** Giải quyết dứt điểm toàn bộ 7 ảnh lỗi thực địa mới của người dùng (`Chikki Snack Đùi Gà` mặt trước & mặt sau xoay ngang, `Kopiko` nguyên túi lớn, `Kopiko` viên kẹo lẻ mép răng cưa trên nền tối, `Bánh Đậu Xanh Quê Hương`, và `Xoài xanh` đa góc bị sót / nhầm sang táo) thành **`yolov8s-gymfood-v2.3`** (`112/112` lớp hoạt động), nâng cấp `ai_food_yolo.py`, pass đủ cổng kiểm chứng ONNX nội bộ & tập `test` 2.910 ảnh, triển khai nóng lên Railway Production và commit sạch trên nhánh `vu`.
 - **Phân tích nguyên nhân gốc & Sửa lỗi:**
   1. **Shortcut nén JPEG `4:2:0` & tổng hợp đa góc (`prepare_dataset.py`):** Khắc phục shortcut màu/nén khi tạo ảnh tổng hợp từ cutout PNG, bổ sung nguồn `v23-real` (`75` box), `v23-synth` (`2.355` box) & `multi-item-v23` (`2.400` box) gồm viên kẹo lẻ mép răng cưa `serr_kopiko`, gói snack mặt sau đặt ngang tự nhiên `3dback_horiz`, túi lớn `Kopiko`, hộp bánh đậu xanh (`BANH_PIA_TRUNG_THU`), `Xoài xanh` (`MANGO`), ổi, lê, bơ, chuối & tiền ưu tiên `CHOCOLATE_CANDY`; dựng **`model_b_v19`** tổng **`32.456` ảnh** (`23.717 train / 5.829 val / 2.910 test`, `112/112` lớp).
@@ -28,6 +28,113 @@
   - **KPI chính thức trên tập `test` 2.910 ảnh (ONNX CPU):** **`mAP@0.5 = 0.9393`** (`>= 0.80`), **`Precision = 0.9100`** (`>= 0.82`), **`Recall = 0.8798`** (`>= 0.78`), **`F1 = 0.8946`** (`>= 0.80`; Best F1 `0.8947` @ `0.35`), **`Infer = 131.4 ms`** (`< 150 ms`; `p50 = 108.0 ms`, `p95 = 294.0 ms`, `e2e = 136.16 ms`), **6/6 KPI PASS**. AP50 nổi bật: `MANGO = 0.9895`, `GUMMY_HARD_CANDY = 0.9778`, `CHIPS_POPCORN_SNACK = 0.9670`, `BANH_PIA_TRUNG_THU = 0.9329`, `DRINK_ENERGY = 0.9916`.
   - **Production Hot-Deploy (`f8dfd068-ac22-42d0-8f87-9f18771e3079`):** Đẩy `food_yolo_v1.onnx` lên `s3://gym3d-assets-5d0aytya2fro/ai_models/food_yolo_v1.onnx`, cập nhật biến môi trường Railway (`VIGOR_FOOD_MODEL_VERSION=yolov8s-gymfood-v2.3`), verify live `/api/v1/ai/food-analyze` đạt **`11/11` PASS** (`7/7` ảnh v2.3 + `k1`, `k2`, `b3`, `a4`). *(Lưu ý: container Python trên Railway giữ mã nguồn từ lần push trước cho tới khi người dùng chạy `git push origin vu` để kích hoạt build image mới với `_disambiguate_sideways_snack_foil` và quy đổi gram `< 0.09`.)*
 - **File cập nhật:** `ai_research/model_b_food_yolo/{food_classes.py,prepare_dataset.py,train_yolo.py}`, `backend/app/services/ai_food_yolo.py`, `backend/tests/test_ai_api.py`, `backend/ai_models/model_b_manifest.json`, `ai_research/evaluation_reports/model_b_v19_dataset_report.json`, `ai_research/evaluation_reports/model_b_v2_3_112classes/`, `ai_research/SOURCES.md`, `docs/taskboard.md`, `session_log.md`.
+
+---
+
+## Phiên 60 — 2026-12-13 22:05 | Thành viên: M2 | Task: Mở rộng Thư viện 3D lên 100 Bài tập Offline + Sửa Cơ sinh học BadForm (`T-M2-14` `[~]`, `T-M2-17`)
+
+### Mục tiêu phiên
+- Mở rộng thư viện bài tập 3D offline từ **39 lên 100 bài tập** (bổ sung **61** bài mới: `25` Gym Strength/Hypertrophy, `18` Calisthenics/Bodyweight, `18` Core/Band/Cardio-HIIT).
+- Nghiên cứu cơ chế chấn thương thực tế (NSCA/ExRx/Squat University/NASM/Physiopedia) và sửa triệt để toàn bộ lỗi `Anim_BadForm` phi logic trên **39 bài tập hiện có** (loại bỏ bay khỏi ghế khi Bench Press, thẳng khuỷu `114–132°` ở 4 bài Bicep Curl, nhảy hông `30 cm` ở Plank, nhảy/bay bàn chân ở Standing Calf Raise, gấp khuỷu `69°` ở RDL, tạ bay ngang ở Walking Lunge, snap khuỷu `26–29°` ở Incline DB Press/KB Swing).
+- Không chạm bất kỳ file `[OWNER: M4]` hoặc `[LOCKED STUB]` nào.
+
+### Những file đã tạo / chỉnh sửa
+- **Pipeline Blender 5.3 & Cơ sinh học (`assets_3d/scripts_blender_mcp/`):**
+  - `hybrid_rig_core.py`, `build_fixed_39_exercises.py`, `build_new_gym_25.py`, `build_new_calisthenics_18.py`, `build_new_core_band_cardio_18.py`: Xây dựng trọn bộ 100 builder xuất trực tiếp chuẩn Hybrid glTF-Native (loại bỏ human mesh trùng lặp, chỉ giữ 21 xương `Armature_GymHuman` + 2 clip `Anim_GoodForm`/`Anim_BadForm` + `Equip_*`), chuẩn hóa helper `_add_ctrl_bone_ht` và chuyển `BURPEE` arm swing sang angular FK để giữ mượt C¹.
+  - `catalog_existing_39.json`, `exercise_catalog_100.py`, `build_all_100_hybrid.py`: Quản lý Single Source of Truth 100 bài tập (kiểm tra đủ 11 `Mat_Muscle_*`), xuất đồng loạt 100 `clips/*.glb`, nâng cấp `assets_3d/exported_glb/assets_manifest.json` (`schema_version: "2.1.0"`, `total_exercises: 100`), sinh `mock_m2_exercises.json` và `exercise_coaching_guide.dart` (`100/100` bộ hướng dẫn 4 phần tiếng Việt).
+  - `verify_hybrid_threejs.mjs`: Nâng cấp cổng kiểm tra Three.js `0.170.0` cho 100 clip (Male `1.0` & Female `1.66/1.78`) bổ sung **Biomechanical Physics Gate** lấy mẫu 50 điểm/clip (bước C¹ `<= 28°`, `minFootY >= -0.06m`, `minElbow >= 18°`, `minKnee >= 22°`, chênh lệch Good/Bad `>= 0.025m`, và các cổng hồi quy riêng cho `PLANK`, 4 Bicep Curls, `ROMANIAN_DEADLIFT`, `BARBELL_BENCH_PRESS`, `CLOSE_GRIP_BENCH_PRESS`, `STANDING_CALF_RAISE`).
+- **Ứng dụng Flutter & Test (`mobile/` — `[OWNER: M2]`):**
+  - `mobile/assets/3d_bundled/clips/*.glb` (`100` files) & `mobile/assets/mock_json/mock_m2_exercises.json` (`161,839` bytes / `158.0 KB`).
+  - `mobile/lib/features/gym3d/data/exercise_coaching_guide.dart`: Đầy đủ `100/100` bài với cảnh báo `badFormDetails` đồng bộ 1-1 với animation 3D.
+  - `mobile/lib/features/gym3d/data/exercise_repository.dart`: Hỗ trợ nhãn `'CARDIO': 'Cardio / HIIT'`, `categoryOf()` (`GYM`/`CALISTHENICS`/`CARDIO`/`BAND`), danh sách `_bundledExerciseCodes` gồm 100 mã offline và tự nâng cấp cache SQLite cũ `39 -> 100` khi offline.
+  - `mobile/lib/features/gym3d/presentation/gym3d_library_screen.dart`: Thêm thanh chip danh mục (`Tất cả`, `Gym`, `Calisthenics`, `Cardio / HIIT`, `Dây kháng lực`), nhóm cơ `Bắp chân`, lọc dụng cụ `BAND`/`CARDIO` bằng `SingleChildScrollView` ngang an toàn trên màn hình 360dp + font 1.3x.
+  - `mobile/test/workout/workout_sprint2_test.dart`: Nâng kiểm chứng `mock_m2_exercises.json` & `ExerciseCoachingGuide.hasCuratedGuide` lên `100/100` bài + kiểm tra 4 nhóm danh mục.
+
+### Kiểm tra & Kết quả thực tế
+- **Three.js 0.170.0 + Biomechanical Physics Gate:** `node assets_3d/scripts_blender_mcp/verify_hybrid_threejs.mjs` -> **`100/100 PASSED, 0 FAILED`** (exit 0).
+- **Dung lượng đóng gói offline:**
+  - `mobile/assets/3d_bundled/` (`103` files gồm `base_mannequin.glb`, `base_mannequin_female.glb`, `100` `clips/*.glb`, `.gitkeep`): Raw **`11,025,853` bytes (`10.52 MB`)**, ZIP **`5,370,967` bytes (`5.12 MB`)**.
+  - `mobile/assets/3d_viewer/` (`6` files Three.js `0.170.0`): Raw **`902,337` bytes (`0.86 MB`)**, ZIP **`217,543` bytes (`0.21 MB`)**.
+  - Tổng phần 3D + Three.js khi nén APK/AAB = **`5.33 MB` ZIP** (nằm rất xa dưới trần 100 MB).
+- **Flutter Static & Tests:** `flutter analyze --no-pub --no-fatal-infos` -> `0` errors / `0` warnings; `flutter test --no-pub` -> **`+73: All tests passed!`** (`exit 0`).
+- **Quyền sở hữu Git:** `git status --short` xác nhận `0` file `[OWNER: M4]` và `0` file `[LOCKED STUB]` mới bị sửa đổi.
+
+### Việc cần làm ở phiên kế tiếp
+- Chuyển sang Giai đoạn 3–4 theo kế hoạch (`docs/v1_2_0_phase3_4_plan.md`): Tích hợp AI/offline hoặc hoàn thiện build `.aab` kiểm thử thiết bị Android thực địa (đo DevTools FPS/RAM `T-M2-14` và `16 KB` alignment).
+
+---
+
+## Phiên 59 — 2026-12-13 21:16 | Thành viên: M2 | Task: Giai đoạn 2 — Kiến trúc 3D Hybrid glTF-Native 100% Offline (`T-M2-14` `[~]`, `T-M2-17` cập nhật trần `< 100 MB`)
+
+### Mục tiêu phiên
+- Triển khai trọn vẹn **Giai đoạn 2** theo hướng **Phương án B (Hybrid glTF-Native Offline, `\$0` Server)** mà người dùng chọn (và nâng trần `.aab` lên `< 100 MB`): loại bỏ hoàn toàn tải `.glb` từ server & `model_viewer_plus`, đóng gói toàn bộ **39/39** bài tập 3D + **8** cấu hình cơ thể Nam/Nữ chạy thuần offline ngay trong app.
+- Không chạm bất kỳ file `[OWNER: M4]` nào; không sửa `onboarding_disclaimer_screen.dart` hay `readiness_recovery_3d_view.dart`.
+
+### Những file đã tạo / chỉnh sửa / dọn dẹp
+- **Pipeline 3D Blender/glTF (`assets_3d/`):**
+  - `assets_3d/scripts_blender_mcp/extract_hybrid_clips.py` *(mới)*: Pure-Python glTF 2.0 binary stripper tách sạch 39 file `.glb` bài tập gốc thành 39 file `clips/*.glb` siêu nhẹ (giữ 100% xương `Armature_GymHuman`, `Anim_GoodForm`, `Anim_BadForm` và toàn bộ lưới dụng cụ/máy/dây cáp `Equip_*`; loại bỏ 100% mesh thân người).
+  - `assets_3d/scripts_blender_mcp/verify_hybrid_threejs.mjs` *(mới)*: Kiểm chứng đọc thực tế bằng `three.module.min.js` + `GLTFLoader.js` cho cả 2 master mannequin (`base_mannequin.glb`, `base_mannequin_female.glb`) và toàn bộ 39/39 clips ở cả Male (`1.0`) và Female (`1.66/1.78`).
+  - `assets_3d/exported_glb/clips/*.glb` *(39 file mới)* & `assets_3d/exported_glb/assets_manifest.json` (nâng lên schema `"2.0.0"`, `hybrid_mode: "gltf_native"`).
+- **Three.js Engine & Bundled 3D Assets (`mobile/assets/`):**
+  - `mobile/assets/3d_viewer/` *(mới, 6 file)*: `viewer.html`, `three.module.min.js` (`0.170.0`), `GLTFLoader.js`, `BufferGeometryUtils.js`, `OrbitControls.js`, `RoomEnvironment.js` (rewritten imports sang relative `./`, 100% không CDN/importmap).
+  - `mobile/assets/3d_bundled/clips/*.glb` *(39 file mới)* + giữ 2 master morphable `base_mannequin.glb` & `base_mannequin_female.glb`; **đã xóa 9 file cũ dư thừa** (6 preset Draco tĩnh & 3 bài full-mesh cũ).
+  - `mobile/assets/mock_json/mock_m2_exercises.json`: Cập nhật toàn bộ `39/39` bài `"bundled": true`, trỏ `assets/3d_bundled/clips/<code_lower>.glb` kèm SHA-256 mới.
+- **Flutter Core & Viewer (`mobile/lib/`, `mobile/pubspec.yaml` `[LOCKED STUB]`):**
+  - `mobile/pubspec.yaml` & `mobile/pubspec.lock`: Đổi `model_viewer_plus` sang `webview_flutter: ^4.14.1` + khai báo assets `assets/3d_bundled/clips/` và `assets/3d_viewer/`.
+  - `mobile/lib/features/gym3d/data/local_3d_asset_server.dart` *(mới)*: Loopback HTTP server `127.0.0.1` phục vụ `viewer.html`, module Three.js và file `.glb` (chặn directory traversal `..`/`%2e`, chặn truy cập ngoài `assets/3d_bundled/` hoặc `3d_assets/`).
+  - `mobile/lib/features/gym3d/presentation/widgets/muscle_3d_viewer_widget.dart`: Thay lõi `<model-viewer>` sang `WebViewWidget` + `Local3DAssetServer` + Three.js Hybrid Dual-Mixer (`mannequinMixer` + `equipMixer`, scale Nữ `1.66/1.78`, `frustumCulled = false`, auto-framing từ world bone positions, raycast chọn cơ, 3 live morph targets, `vigorDispose()`). Giữ nguyên 100% public API.
+  - `mobile/lib/features/gym3d/data/exercise_repository.dart` & `mobile/lib/core/database/workout_tables.drift.dart`: Map đủ 39/39 bài sang `assets/3d_bundled/clips/*.glb` (`isBundled = true`) và tự chữa SQLite cũ (`_hasStaleUrl`).
+- **Tests & Docs:**
+  - `mobile/test/workout/local_3d_asset_server_test.dart` *(mới)*, `mobile/test/workout/gym3d_lifecycle_stress_test.dart`, `mobile/test/workout/workout_sprint2_test.dart`.
+  - `docs/v1_2_0_phase3_4_plan.md`, `docs/taskboard.md`, `session_log.md`.
+
+### Kiểm tra / Kết quả chạy thử
+- `python assets_3d/scripts_blender_mcp/extract_hybrid_clips.py`: Xuất & kiểm chứng **`39/39`** clips thành công; tổng `mobile/assets/3d_bundled/` (`41` files) = **`5.36 MB` raw (`2.65 MB` ZIP-est)**; tổng `mobile/assets/3d_viewer/` (`6` files) = **`0.86 MB` raw (`0.21 MB` ZIP-est)** $\rightarrow$ Tổng 3D + Three.js = **`6.22 MB` raw (`~2.86 MB` nén ZIP)**.
+- `node assets_3d/scripts_blender_mcp/verify_hybrid_threejs.mjs`: **`39/39 PASS`** cho cả Male & Female (`Anim_GoodForm` + `Anim_BadForm`, sai số `Hand_L` & `Equip_*` `< 1e-3`).
+- `flutter pub get --offline`: Exit `0`.
+- `flutter analyze --no-pub --no-fatal-infos`: Exit `0` (`0` errors, `0` warnings).
+- `flutter test --no-pub`: **`73/73 PASS`** (gồm `local_3d_asset_server_test.dart`, `gym3d_lifecycle_stress_test.dart`, `workout_sprint2_test.dart` và toàn bộ suite Health/AI/Workout).
+- `git status`: Xác nhận `0` file `[OWNER: M4]` bị chạm.
+
+### Việc cần làm ở phiên kế tiếp
+- Chạy build `.apk`/`.aab` hoặc kiểm tra thực tế màn hình 3D trên máy Android khi sẵn sàng (hoặc chuyển sang **Giai đoạn 3** trên nhánh `feat/v1.2.0-health-timer` sau khi `v1.1.0+4` được duyệt Production).
+
+---
+
+## Phiên 58 — 2026-12-13 20:52 | Thành viên: M1 + M2 + M3 | Task: Giai đoạn 1 (`T-M1-16` `[x]`, `T-M2-16` `[x]`, `T-M3-12` `[x]`, `T-M3-14` `[x]`, `T-M2-14` `[~]`, `T-M3-13/15` `[~]`) & Lưu plan Giai đoạn 3–4
+
+### Mục tiêu phiên
+- Hoàn thành trọn vẹn **Giai đoạn 1** (kiểm thử E2E/Load Test 50 CCU, độ phủ công thức Mobile, hạ tầng vận hành M3) mà **không đụng `[OWNER: M4]`**, **không sửa `[LOCKED STUB]`**, **không thêm migration DB** trong lúc bản `v1.1.0+4` vừa nộp Production CH Play.
+- Lưu toàn bộ kế hoạch **Giai đoạn 3–4 (`v1.2.0+5`)** vào tài liệu riêng để chống mất ngữ cảnh, rồi dừng lại chờ người dùng thảo luận về **Giai đoạn 2 (31 file `.glb` 3D)**.
+
+### Những file đã tạo / chỉnh sửa
+- **Tài liệu & Nghiệm thu kế hoạch (`v1.2.0` + Ops):**
+  - `docs/v1_2_0_phase3_4_plan.md` *(mới)*: Ghi chi tiết Giai đoạn 3 (`HealthConnectBridge` thật với `health: ^11.1.0`, `/health/steps`, `privacy_center_screen.dart`, `RestTimerForegroundService.kt` + `RestTimerActionReceiver.kt`) & Giai đoạn 4 (2 video Play Console, build `v1.2.0+5`, 4GB DevTools benchmark, Airplane Mode, 1.000 downloads; loại trừ 100% M4).
+  - `docs/production_ops_runbook.md` *(mới)* & `backend/scripts/backup_postgres.py` *(mới)*: Công cụ `--check-uptime` kiểm tra `/healthz`, `/delete-account`, `/api/v1/users/privacy-policy` & `--backup-pg` `pg_dump` nén `.sql.gz` tự xoay vòng 7 ngày.
+  - `docs/taskboard.md`, `session_log.md`: Cập nhật tiến độ lên **`43 / 63 Done (68.3%) · 8 [~] · 12 [ ]`**.
+- **M3 Backend:**
+  - `backend/Dockerfile`: Đồng bộ nhánh `INSTALL_AI_DEPS=false` cài `libgomp1` và giữ `onnxruntime`, `numpy`, `pillow` khớp `backend/Dockerfile.railway`.
+  - `backend/tests/test_core_api.py`: Bổ sung `test_cascade_delete_removes_user_media_on_s3_minio` kiểm chứng xóa object `users/{id}/...` thật trên MinIO khi gọi `DELETE /api/v1/users/me`.
+  - `backend/tests/load_test_50ccu.py` *(mới)*: Load test async 50 CCU dùng `asyncio` + `httpx` (`X-Forwarded-For` riêng từng VU), tự register & tự dọn `DELETE /users/me`.
+- **M1 & M2 Mobile Tests:**
+  - `mobile/test/health/auth_sync_delete_integration_test.dart` *(mới)*: Integration test trọn luồng `Register -> Offline Health (Biometric/Water/Sleep/Meal/Supplement + 3D cache) -> Sync Push/Pull LWW & max(steps) -> Export JSON -> Cascade Delete`, kèm test đầy đủ nhánh domain/formula của `health_tables.drift.dart`.
+  - `mobile/test/health/m1_platform_sync_fix_test.dart`: Thay `Future.delayed(30ms)` bằng `Completer refreshStarted` loại bỏ race timing khi chạy dưới `--coverage`.
+  - `mobile/test/workout/gym3d_lifecycle_stress_test.dart` *(mới)*: Stress test tự động 20 chu kỳ mount/update/dispose liên tiếp cho `Muscle3DViewerWidget` qua `_FakeWebViewPlatform`, kiểm chứng chạy `mv.pause();mv.src=''` và `0` exception.
+
+### Kiểm tra / Kết quả chạy thử
+- **Backend (`backend/`):**
+  - `pytest tests/test_core_api.py -v` trên Docker PostgreSQL 16 + MinIO: **`15/15 PASSED`** (bao gồm `test_cascade_delete_removes_user_media_on_s3_minio`).
+  - `load_test_50ccu.py --base-url http://127.0.0.1:8000 --ccu 50 --duration 15` trên Uvicorn + Postgres + MinIO: **`2,331/2,331` requests `2xx` (`100.0%`), `0` `4xx`, `0` `5xx`, `0` network errors, `144.04 RPS`, `p50 = 184.61 ms`, `p95 = 707.38 ms`**, dọn sạch `50/50` tài khoản test; đã dừng container `gym3d_postgres` & `gym3d_minio` sau khi xong.
+  - `backup_postgres.py --check-uptime --base-url https://vigorai-production.up.railway.app`: Cả 3 URL `/healthz`, `/delete-account`, `/api/v1/users/privacy-policy` đều trả **`200 OK`** (`all_ok: true`).
+- **Mobile (`mobile/`):**
+  - `flutter analyze --no-pub --no-fatal-infos`: **`0` errors, `0` warnings** (31 info hints deprecation có sẵn).
+  - `flutter test --no-pub --coverage -r expanded`: **`70/70` tests PASSED** (`+70: All tests passed!`).
+  - Coverage `health_tables.drift.dart`: **`225 / 225` (`100%`)** cho toàn bộ logic công thức & domain model (dòng `>= 81`; tổng file raw `225 / 275 = 81.82%` do 50 dòng đầu là Drift `Table` DDL compile-time biên dịch sang `app_database.g.dart`); `workout_calculators.dart`: `65 / 81` (`80.25%`).
+
+### Việc cần làm ở phiên kế tiếp
+- Thảo luận phương án triển khai **Giai đoạn 2** (chuẩn hóa/rebuild 31 file `.glb` cũ sang smooth-shaded + 3 morph targets trên Blender 5.3 & đồng bộ S3).
+- Thực hiện **Giai đoạn 3–4 (`v1.2.0+5`)** theo [docs/v1_2_0_phase3_4_plan.md](./docs/v1_2_0_phase3_4_plan.md) sau khi bản `v1.1.0+4` được Google Play duyệt Production.
+
 
 ---
 
