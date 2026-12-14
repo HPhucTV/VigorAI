@@ -627,7 +627,7 @@ class _LiveWorkoutLoggerScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Buổi tập: ${summary.session.sessionTitle}'),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             Text('• Thời gian: ${_formatDuration(_elapsedSeconds)}'),
             Text('• Tổng Volume Load: ${summary.session.totalVolumeKg} kg'),
             Text('• Số hiệp hoàn thành: ${summary.totalSets} (${summary.workingSets} hiệp chính)'),
@@ -639,12 +639,12 @@ class _LiveWorkoutLoggerScreenState
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               summary.syncedToServer
                   ? 'Đã đồng bộ dữ liệu buổi tập.'
                   : 'Đã lưu buổi tập trên máy (tự đồng bộ khi có mạng).',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              style: const TextStyle(fontSize: AppTypography.label, color: Colors.grey),
             ),
           ],
         ),
@@ -681,11 +681,11 @@ class _LiveWorkoutLoggerScreenState
           children: [
             Text(
               _activeSession?.sessionTitle ?? 'Buổi tập Gym',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold),
             ),
             Text(
               '⏱ ${_formatDuration(_elapsedSeconds)} · ${_liveTotalVolumeKg.toStringAsFixed(1)} kg · 🏆 $_livePrCount PR',
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: AppTypography.label),
             ),
           ],
         ),
@@ -694,7 +694,7 @@ class _LiveWorkoutLoggerScreenState
             tooltip: 'Đổi đơn vị kg / lbs',
             icon: Text(
               _useLbs ? 'LBS' : 'KG',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.label),
             ),
             onPressed: () => setState(() => _useLbs = !_useLbs),
           ),
@@ -720,7 +720,7 @@ class _LiveWorkoutLoggerScreenState
               ),
               content: const Text(
                 'Đã khôi phục buổi tập dang dở của bạn.',
-                style: TextStyle(fontSize: 12),
+                style: TextStyle(fontSize: AppTypography.label),
               ),
               actions: [
                 TextButton(
@@ -731,18 +731,18 @@ class _LiveWorkoutLoggerScreenState
             ),
           if (_isResting)
             Container(
-              color: const Color(0xFF12161E),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              color: AppColors.darkCard,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
               child: Row(
                 children: [
                   const Icon(Icons.timer, color: AppColors.volt),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(
                     'Nghỉ giữa hiệp: ${_formatDuration(_restRemainingSeconds)}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      fontSize: AppTypography.subtitle,
                     ),
                   ),
                   const Spacer(),
@@ -758,7 +758,7 @@ class _LiveWorkoutLoggerScreenState
                     onPressed: () => _adjustRest(-999),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(64, 34),
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                     ),
                     child: const Text('Bỏ qua'),
                   ),
@@ -767,16 +767,16 @@ class _LiveWorkoutLoggerScreenState
             ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 96),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.navClearance),
               children: [
                 ..._blocks.map((block) => _buildExerciseBlockCard(block)),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 OutlinedButton.icon(
                   onPressed: _addExerciseFromLibrary,
                   icon: const Icon(Icons.add),
                   label: const Text('Thêm bài tập vào buổi hôm nay'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   'Công thức 1RM: Trung bình Epley (1985) & Brzycki (1993) cho 2–10 reps.\n$_aiDisclaimer',
                   style: Theme.of(context).textTheme.bodySmall,
@@ -788,13 +788,13 @@ class _LiveWorkoutLoggerScreenState
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
           child: FilledButton.icon(
             onPressed: _isFinishing ? null : _finishWorkout,
             icon: _isFinishing
                 ? const SizedBox(
-                    width: 18,
-                    height: 18,
+                    width: AppSpacing.md,
+                    height: AppSpacing.md,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.check_circle_outline),
@@ -810,9 +810,9 @@ class _LiveWorkoutLoggerScreenState
     final aiRec = _aiRecByCode[ex.code.toUpperCase()];
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -825,7 +825,7 @@ class _LiveWorkoutLoggerScreenState
                       Text(
                         ex.nameVi,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: AppTypography.subtitle,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -852,8 +852,8 @@ class _LiveWorkoutLoggerScreenState
             // F21: AI Weight Recommendation & Deload Advisor card
             if (aiRec != null)
               Container(
-                margin: const EdgeInsets.only(top: 8, bottom: 6),
-                padding: const EdgeInsets.all(10),
+                margin: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
+                padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: aiRec.action == 'DELOAD'
                       ? AppColors.tintedSurface(context, AppColors.warningRed)
@@ -863,7 +863,7 @@ class _LiveWorkoutLoggerScreenState
                               AppColors.muscleRecoveredGreen,
                             )
                           : AppColors.tintedSurface(context, AppColors.primary),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Row(
                   children: [
@@ -872,7 +872,7 @@ class _LiveWorkoutLoggerScreenState
                           ? Icons.warning_amber_rounded
                           : aiRec.action == 'INCREASE'
                               ? Icons.trending_up
-                              : Icons.auto_awesome,
+                              : Icons.trending_up_rounded,
                       color: aiRec.action == 'DELOAD'
                           ? AppColors.warningRed
                           : aiRec.action == 'INCREASE'
@@ -880,7 +880,7 @@ class _LiveWorkoutLoggerScreenState
                               : AppColors.primary,
                       size: 20,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -889,12 +889,12 @@ class _LiveWorkoutLoggerScreenState
                             'AI Gợi ý (${aiRec.action}): ${aiRec.recommendedWeightKg} kg × ${aiRec.recommendedReps} reps',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 12,
+                              fontSize: AppTypography.label,
                             ),
                           ),
                           Text(
                             aiRec.reason,
-                            style: const TextStyle(fontSize: 11),
+                            style: const TextStyle(fontSize: AppTypography.micro),
                           ),
                         ],
                       ),
@@ -926,7 +926,7 @@ class _LiveWorkoutLoggerScreenState
               ),
             const Divider(height: 16),
             ...block.rows.map((row) => _buildSetRow(block, row)),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -995,13 +995,13 @@ class _LiveWorkoutLoggerScreenState
         row.lockedExerciseCode != null &&
         row.lockedExerciseCode != block.exercise.code.toUpperCase();
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         color: row.isCompleted
             ? AppColors.tintedSurface(context, AppColors.muscleRecoveredGreen)
             : AppColors.subtleSurface(context),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(
           color: row.isPr
               ? AppColors.calorieOrange
@@ -1034,14 +1034,14 @@ class _LiveWorkoutLoggerScreenState
                   child: Text(
                     row.setType == 'WARMUP' ? 'W' : '${row.setNumber}',
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: AppTypography.label,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 flex: 3,
                 child: TextFormField(
@@ -1054,7 +1054,7 @@ class _LiveWorkoutLoggerScreenState
                     labelText: _useLbs ? 'lbs' : 'kg',
                     isDense: true,
                     contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
                   ),
                   onChanged: (v) {
                     final parsed = double.tryParse(v.replaceAll(',', '.'));
@@ -1073,7 +1073,7 @@ class _LiveWorkoutLoggerScreenState
                   },
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 flex: 2,
                 child: TextFormField(
@@ -1085,7 +1085,7 @@ class _LiveWorkoutLoggerScreenState
                     labelText: 'Reps',
                     isDense: true,
                     contentPadding:
-                        EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
                   ),
                   onChanged: (v) {
                     final parsed = int.tryParse(v);
@@ -1102,7 +1102,7 @@ class _LiveWorkoutLoggerScreenState
                   },
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
               DropdownButton<double>(
                 value: row.rpe,
                 underline: const SizedBox.shrink(),
@@ -1110,7 +1110,7 @@ class _LiveWorkoutLoggerScreenState
                     .map(
                       (r) => DropdownMenuItem(
                         value: r,
-                        child: Text('RPE $r', style: const TextStyle(fontSize: 11)),
+                        child: Text('RPE $r', style: const TextStyle(fontSize: AppTypography.micro)),
                       ),
                     )
                     .toList(),
@@ -1142,7 +1142,7 @@ class _LiveWorkoutLoggerScreenState
                       : '1RM ước tính (Epley/Brzycki): ${row.estimated1rm.toStringAsFixed(1)} kg',
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppTypography.micro,
                     color: AppColors.secondaryText(context),
                   ),
                 ),
@@ -1151,7 +1151,7 @@ class _LiveWorkoutLoggerScreenState
                 const Text(
                   '🏆 PR MỚI!',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppTypography.micro,
                     fontWeight: FontWeight.bold,
                     color: AppColors.calorieOrange,
                   ),

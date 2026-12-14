@@ -110,7 +110,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       appBar: AppBar(title: const Text('Tạo tài khoản VigorAI')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
           child: Form(
             key: _formKey,
             child: Column(
@@ -120,23 +120,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   Card(
                     color: AppColors.tintedSurface(context, primaryColor),
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       child: Row(
                         children: [
-                          Icon(Icons.auto_awesome, color: primaryColor),
-                          const SizedBox(width: 10),
+                          Icon(Icons.insights_rounded, color: primaryColor),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               'Đã đồng bộ phác đồ: ${wizardProfile.targetCaloriesKcal.round()} kcal/ngày · '
                               '${wizardProfile.selectedProgram.shortLabelVi} (${wizardProfile.sessionsPerWeek} buổi/tuần).',
-                              style: const TextStyle(fontSize: 12.5),
+                              style: const TextStyle(fontSize: AppTypography.label),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                 ],
                 TextFormField(
                   controller: _nameController,
@@ -147,7 +147,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   validator: (v) =>
                       (v == null || v.trim().isEmpty) ? 'Nhập họ tên' : null,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -159,7 +159,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ? 'Email không hợp lệ'
                       : null,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: true,
@@ -171,7 +171,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ? 'Mật khẩu tối thiểu 8 ký tự'
                       : null,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
                     Expanded(
@@ -185,7 +185,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         onChanged: (v) => setState(() => _gender = v ?? 'MALE'),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: TextFormField(
                         controller: _heightController,
@@ -203,7 +203,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<String>(
                   initialValue: _fitnessGoal,
                   decoration:
@@ -216,7 +216,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                   onChanged: (v) => setState(() => _fitnessGoal = v ?? 'BULK'),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.md),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
@@ -231,7 +231,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     authState.disclaimerAccepted
                         ? 'Đã chấp thuận Miễn trừ Trách nhiệm Y tế'
                         : 'Bạn cần đồng ý Miễn trừ Y tế trước khi đăng ký',
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: AppTypography.body),
                   ),
                   trailing: authState.disclaimerAccepted
                       ? null
@@ -241,13 +241,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ),
                 ),
                 if (authState.errorMessage != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     authState.errorMessage!,
                     style: const TextStyle(color: Colors.red),
                   ),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 FilledButton(
                   onPressed:
                       (authState.isLoading || !authState.disclaimerAccepted)
@@ -255,7 +255,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           : _submitRegister,
                   child: const Text('Đăng ký & Bắt đầu'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.sm),
                 TextButton(
                   onPressed: () => context.go('/login'),
                   child: const Text('Đã có tài khoản? Quay lại Đăng nhập'),

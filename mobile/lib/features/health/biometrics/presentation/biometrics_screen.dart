@@ -38,12 +38,12 @@ class BiometricsScreen extends ConsumerWidget {
         label: const Text('Ghi nhận'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 88),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.navClearance),
         children: [
           if (latest != null) ...[
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -59,29 +59,29 @@ class BiometricsScreen extends ConsumerWidget {
                               '${latest.weightKg.toStringAsFixed(1)} kg',
                               maxLines: 1,
                               style: TextStyle(
-                                fontSize: 28,
+                                fontSize: AppTypography.display,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.telemetryCyan(context),
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           flex: 6,
                           child: Align(
                             alignment: Alignment.centerRight,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.sm,
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.tintedSurface(
                                   context,
                                   AppColors.telemetryCyan(context),
                                 ),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(AppRadius.md),
                                 border: Border.all(
                                   color: AppColors.telemetryCyan(context)
                                       .withValues(alpha: 0.3),
@@ -94,7 +94,7 @@ class BiometricsScreen extends ConsumerWidget {
                                   '${BiometricLogModel.classifyAsianBmi(latest.bmi)}',
                                   maxLines: 1,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: AppTypography.body,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.telemetryCyan(context),
                                   ),
@@ -105,15 +105,15 @@ class BiometricsScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       'Cập nhật: ${latest.loggedDateIso}',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppTypography.body,
                         color: AppColors.secondaryText(context),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,7 +126,7 @@ class BiometricsScreen extends ConsumerWidget {
                                   : '--',
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: _MetricTile(
                               label: 'Khối cơ',
@@ -135,7 +135,7 @@ class BiometricsScreen extends ConsumerWidget {
                                   : '--',
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: _MetricTile(
                               label: 'TB 7 ngày',
@@ -151,21 +151,21 @@ class BiometricsScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
           ],
 
           // Bieu do xu huong can nang + duong trung binh truot 7 ngay
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Biểu đồ Cân nặng & Đường xu hướng 7 ngày',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   const Wrap(
                     spacing: 16,
                     runSpacing: 6,
@@ -177,7 +177,7 @@ class BiometricsScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
                   if (chronological.length < 2)
                     const SizedBox(
                       height: 140,
@@ -197,20 +197,20 @@ class BiometricsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Bang 5 so do vong co the
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Số đo 5 vòng cơ thể (cm)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   ..._circumferenceFields.map((field) {
                     final curr = latest?.circumferencesCm[field.key];
                     final prev = previous?.circumferencesCm[field.key];
@@ -229,11 +229,11 @@ class BiometricsScreen extends ConsumerWidget {
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           if (delta != null && delta.abs() >= 0.05) ...[
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppSpacing.sm),
                             Text(
                               '${delta > 0 ? '+' : ''}${delta.toStringAsFixed(1)}',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: AppTypography.label,
                                 color: delta > 0
                                     ? AppColors.stepTeal
                                     : AppColors.calorieOrange,
@@ -248,20 +248,20 @@ class BiometricsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Lich su nhap gan day
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Lịch sử ghi nhận gần đây',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   ...logs.take(14).map(
                         (item) => ListTile(
                           dense: true,
@@ -320,10 +320,10 @@ class BiometricsScreen extends ConsumerWidget {
       isScrollControlled: true,
       builder: (sheetCtx) => Padding(
         padding: EdgeInsets.fromLTRB(
-          16,
-          16,
-          16,
-          MediaQuery.of(sheetCtx).viewInsets.bottom + 16,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          MediaQuery.of(sheetCtx).viewInsets.bottom + AppSpacing.md,
         ),
         child: Form(
           key: formKey,
@@ -334,9 +334,9 @@ class BiometricsScreen extends ConsumerWidget {
               children: [
                 const Text(
                   'Ghi nhận Cân nặng & Số đo',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: weightCtrl,
                   keyboardType:
@@ -352,7 +352,7 @@ class BiometricsScreen extends ConsumerWidget {
                     return null;
                   },
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
                     Expanded(
@@ -366,7 +366,7 @@ class BiometricsScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: TextFormField(
                         controller: muscleCtrl,
@@ -380,12 +380,12 @@ class BiometricsScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 const Text(
                   '5 vòng đo cơ thể (cm — tùy chọn)',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -402,7 +402,7 @@ class BiometricsScreen extends ConsumerWidget {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 FilledButton(
                   onPressed: () {
                     if (formKey.currentState?.validate() ?? false) {
@@ -503,8 +503,8 @@ class _WeightTrendChart extends StatelessWidget {
                 final iso = logs[idx].loggedDateIso;
                 final label = iso.length >= 10 ? iso.substring(5) : iso;
                 return Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(label, style: const TextStyle(fontSize: 10)),
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Text(label, style: const TextStyle(fontSize: AppTypography.micro)),
                 );
               },
             ),
@@ -541,10 +541,10 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.subtleSurface(context),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -555,18 +555,18 @@ class _MetricTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppTypography.label,
               color: AppColors.secondaryText(context),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.sm),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
               value,
               maxLines: 1,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -591,8 +591,8 @@ class _LegendDot extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 12)),
+        const SizedBox(width: AppSpacing.sm),
+        Text(label, style: const TextStyle(fontSize: AppTypography.label)),
       ],
     );
   }

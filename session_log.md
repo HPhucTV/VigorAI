@@ -17,6 +17,73 @@
 
 ---
 
+## Phiên 64 — 2026-12-15 00:32 | Thành viên: M2 (3D Blender MCP & WebGL Viewer) | Task: Rà soát 100/100 bài 3D, sửa dị dạng ngực/nách/xương đòn & kiểm chứng live trên Realme 9 (`T-M2-14`)
+- **Mục tiêu phiên:**
+  1. Xử lý triệt để lỗi dị dạng được phát hiện thêm trên máy thật (`GLUTE_BRIDGE` / `Nằm ngửa nâng hông siết mông`, avatar `Nam Gầy`, góc `Ngang`: gai nhọn vùng ngực/nách và khuỷu tay chĩa lên trần) và rà soát toàn bộ 100/100 bài tập 3D.
+  2. Build lại `app-release.apk`, cài đặt qua Wi-Fi ADB lên Realme 9 (`RMX3521`), và kiểm chứng trực tiếp bằng mắt qua ảnh chụp màn hình GPU thật.
+- **File đã chỉnh sửa (`[OWNER: M2]`):**
+  - `assets_3d/scripts_blender_mcp/build_base_mannequin.py`: thay vách cắt `z = 1.28` bằng hàm chuyển mượt, chuyển trọng số dư `UpperArm`/`Clavicle` trên chest/lats (`sid == 1`) về `Spine_02`/`Spine_03`, và chạy 8 lượt Laplacian qua vùng vai/hông; xuất lại cả 8 Mannequin (`base_mannequin.glb` = `731,480 B`, nữ + 6 preset).
+  - `assets_3d/scripts_blender_mcp/build_sprint2_exercises.py`: giới hạn xoắn trục `Clavicle` tối đa `±20°` (`0.25 * sh_ang`) và làm mượt góc xoay khi duỗi thẳng tay (`elbow_deg >= 145°`), loại bỏ vặn ngực/cầu vai.
+  - `assets_3d/scripts_blender_mcp/build_new_calisthenics_18.py`: chỉnh `_pose_glute_bridge` với `elbow_pole = Vector((sx * 0.90, 0.35, -0.18)).normalized()` và bàn tay đặt xuôi xuống thảm.
+  - `assets_3d/scripts_blender_mcp/build_new_gym_25.py`: chỉnh `_pose_cable_overhead_tricep_ext` (`roll_x = Vector((-1, 0, 0))` và đảo L/R chân tấn khớp hướng `+Y`), sửa dứt điểm lỗi gối/chân quay ngược.
+  - `assets_3d/scripts_blender_mcp/verify_hybrid_threejs.mjs`: thêm cổng kiểm tra `CLAV_ROLL <= 24°` (`maxClavRoll`) cho cả 100 clip.
+  - Xuất lại 100/100 clip vào `assets_3d/exported_glb/clips/` và `mobile/assets/3d_bundled/clips/`.
+- **Kết quả kiểm định & Thiết bị thật:**
+  - `node assets_3d/scripts_blender_mcp/verify_hybrid_threejs.mjs`: **`100 / 100 PASSED, 0 FAILED`**; rà soát trực quan 10 contact sheet Blender cho tất cả 100 bài.
+  - `flutter test --no-pub test/workout/`: **`30 / 30 PASS`**.
+  - Build `mobile/build/app/outputs/flutter-apk/app-release.apk` (`74,362,101 bytes`); dung lượng `mobile/assets/3d_bundled/` (`109` file): **`11.36 MB`** (`< 100 MB`).
+  - Wi-Fi ADB Realme 9 (`192.168.1.192:43165`): cài đặt thành công bản APK `74,362,101 bytes`, chụp và đối chiếu trực tiếp `GLUTE_BRIDGE` (`Nam Gầy`, `Ngang`), `CABLE_OVERHEAD_TRICEP_EXT`, `OVERHEAD_DUMBBELL_TRICEP_EXT`, `HOLLOW_BODY_HOLD` cùng logcat WebGL/Chromium/FATAL (`0` lỗi).
+- **Việc cần làm ở phiên kế tiếp:**
+  - Nếu cần phát hành Google Play bản cập nhật mới, build lại `.aab` từ trạng thái 3D đã kiểm chứng này và đối chiếu `docs/chplay_submission_checklist.md`.
+
+## Phiên 63 — 2026-12-14 23:53 | Thành viên: M2 (3D Blender MCP & WebGL Viewer) | Task: Sửa triệt để lỗi Cầm nắm, Lật tay, Xuyên thiết bị & Bóp méo bắp tay toàn bộ 100 bài 3D (`T-M2-14`)
+- **Mục tiêu phiên:**
+  1. Khắc phục **toàn bộ 4 nhóm lỗi 3D thực địa** trên cả 100 bài tập (đặc biệt 61 bài mới + 6 bài người dùng chụp ảnh `PUSH_UP`, `HANGING_LEG_RAISE`, `WIDE_GRIP_PULLUP`, `CHEST_DIP`, `PIKE_PUSH_UP`, `CHIN_UP`):
+     - Thiếu cầm nắm (`Morph_HandGrip` sống động theo từng bài tập thay vì bàn tay xòe phẳng).
+     - Tay/cổ tay bị lật ngược biến dạng khi khuỷu gập ~90° hoặc nâng qua đầu (`Parallel Transport` + mở biên quay `Clavicle`).
+     - Bắp tay/vùng nách bị bóp méo/lõm do `ARMATURE_AUTO` A-pose làm loang trọng số `Spine_02` vào `Biceps/Triceps` và `UpperArm` vào `Chest/Back_Lats/Abs_Core`.
+     - Bộ phận đi xuyên thiết bị/sàn/đòn tạ (`DECLINE_BARBELL_BENCH_PRESS`, `HACK_SQUAT_MACHINE`, `PREACHER_CURL`, `T_BAR_ROW`, `BAND_PALLOF_PRESS`, `DUMBBELL_LATERAL_RAISE`, `GLUTE_BRIDGE`, `BURPEE`, `DEAD_BUG`).
+  2. Kiểm định 100% tự động bằng Three.js 0.170.0 + render Blender 5.3 đối chiếu trực quan, kiểm tra Flutter tests & đóng gói `app-release.apk`.
+- **Những file đã tạo / chỉnh sửa (`[OWNER: M2]` + `viewer.html`, `0` file `[OWNER: M4]`, `[OWNER: M1]`, hay `[LOCKED STUB]` bị chạm):**
+  - `assets_3d/scripts_blender_mcp/build_base_mannequin.py`: Giữ nguyên đỉnh ngón tay (`Decimate_Body`), thêm Shape Key #4 **`Morph_HandGrip`** (`index = 3`, giữ `Basis` mở phẳng khi chống sàn) trên cả Nam/Nữ; bổ sung `_sanitize_vertex_weights` & tách vùng làm mượt Laplacian không cho loang qua nách (`nz < 1.28`) hay bẹn/bụng (giảm `Spine_02` trên `Biceps` từ `0.49` xuống `<= 0.09` chỉ tại đường viền khớp vai, `0.00` suốt thân bắp tay & khử `UpperArm` khỏi `Abs_Core`).
+  - `assets_3d/scripts_blender_mcp/hybrid_rig_core.py`: Thêm `get_hand_grip_weight(code)` (`0.0` chống sàn, `0.35` mép ghế bench-dip, `0.45` nắm nhẹ, `1.0` nắm chặt tạ/xà/cáp) xuất vào `scene["hand_grip"]`; sửa con lăn cổ chân `Equip_Bench_Decline` (`-0.68, 0.62`), trục `Bone_HackSled` (`HACK_SQUAT_MACHINE`), hạ đệm `Equip_PreacherBench` (`Z=0.89`), đưa bánh tạ `Equip_TBar` ra phía trước bàn tay (`Y_local=0.82..0.88`).
+  - `mobile/assets/3d_viewer/viewer.html`: Đọc `scene.userData.hand_grip` từ clip `.glb` hiện tại và truyền trực tiếp vào morph target `Morph_HandGrip` qua `applyMorphInternal`.
+  - `assets_3d/scripts_blender_mcp/build_sprint2_exercises.py`: Nâng cấp `_aim_bone_world` (dùng **Geodesic Parallel Transport** `ua_y.rotation_difference(fore_y)` thay phép chiếu phẳng bị suy biến tại góc khuỷu 90° + nội suy `hand_z_on_fore -> tgt_y`), nâng cấp `_solve_two_bone_ik_world` (chia tải xoắn lên `Clavicle` tới `58%` / `±90°` + sửa kẹp dấu khi `|sh_ang| > 172°`), chỉnh `elbow_pole` bài `OVERHEAD_DUMBBELL_TRICEP_EXT`.
+  - `assets_3d/scripts_blender_mcp/build_new_gym_25.py`, `build_fixed_39_exercises.py`, `build_new_calisthenics_18.py`, `build_new_core_band_cardio_18.py`: Tinh chỉnh tư thế `T_BAR_ROW`, `PREACHER_CURL`, `HACK_SQUAT_MACHINE`, `DECLINE_BARBELL_BENCH_PRESS`, `FRONT_SQUAT`, `DUMBBELL_LATERAL_RAISE`, `GLUTE_BRIDGE`, `BAND_PALLOF_PRESS`, `DEAD_BUG`, `BURPEE`.
+  - `assets_3d/scripts_blender_mcp/verify_hybrid_threejs.mjs`: Dùng `transportedTwistDeg` (Geodesic Parallel Transport) kiểm tra khớp vai/khuỷu/cổ tay và bổ sung kiểm tra va chạm thiết bị + độ hở nắm tay (`GRIP_GAP`).
+  - Xuất mới toàn bộ `8` mannequin (Nam/Nữ + 6 preset) + `100` clip `.glb` tại `mobile/assets/3d_bundled/` (tổng `11.36 MB`, `< 100 MB`) và `assets_3d/exported_glb/`.
+- **Kiểm tra / Kết quả chạy thử:**
+  - `node assets_3d/scripts_blender_mcp/verify_hybrid_threejs.mjs`: **`100 / 100 PASSED, 0 FAILED`** (từ `47/100` lên `100/100`: `0 ELB_FLIP`, `0 KNEE_FLIP`, `0 LOW_ELB`, `0 EQUIP_PIERCE`, `0 GRIP_GAP`, `0` C1 elbow/knee jumps).
+  - Render Blender 5.3 Workbench kiểm định trực quan (`sheet1_user_reported.png`, `sheet1_user_reported__PUSH_UP.png`, `sheet2_calisthenics_core.png`, `sheet3_gym_pierce_fixes.png`): xác nhận `PUSH_UP` góc ngang bắp tay/vai/nách mượt đều không bóp méo, `HANGING_LEG_RAISE`/`WIDE_GRIP_PULLUP`/`CHIN_UP` ngón tay nắm chặt thanh xà, không bài nào xuyên thiết bị.
+  - `flutter test --no-pub test/workout/`: **30 / 30 PASS**.
+  - `flutter build apk --release --dart-define=MVP_CLOSED_TESTING=false`: Thành công, xuất `mobile/build/app/outputs/flutter-apk/app-release.apk` (`70.9 MB`).
+  - `adb` Wi-Fi (`192.168.1.192:39183` — **Realme 9 `RMX3521`**): Đã cài bản APK mới (`74,372,329 bytes`), chạy nghiệm thu trực tiếp `PUSH_UP` (góc `Ngang`, hết bóp méo bắp tay/nách), `WIDE_GRIP_PULLUP` (ngón tay co ôm xà), `CHEST_DIP` (nắm xà kép chuẩn, không xuyên vật thể) với **0** lỗi WebGL/JS trong logcat Chromium.
+- **Việc cần làm ở phiên kế tiếp:**
+  - Người dùng tự nghiệm thu thêm các bài tập ưa thích trên điện thoại Realme 9 đã cài sẵn bản mới; khi sẵn sàng có thể đóng gói `.aab` hoặc push Git theo từng PR sạch `[OWNER: M2]`.
+
+---
+
+## Phiên 62 — 2026-12-14 23:05 | Thành viên: M1 + M2 (Design System 8pt Grid & Anti-AI-Slop UI Architecture) | Task: Chuẩn hóa Design Tokens 8pt Grid & Loại bỏ Magic Numbers / AI Slop toàn App
+- **Mục tiêu phiên:** Thiết lập hệ thống **Design Tokens** cố định theo **lưới 8pt (`8, 16, 24, 32, 40, 48, 56, 64, 96`) + nửa lưới `4pt`** (`AppSpacing.xs`) trước khi thiết kế/mở rộng UI, loại bỏ toàn bộ Magic Numbers (khoảng cách, bo góc, cỡ chữ `.5` / số lẻ) và khử các dấu hiệu **"AI Slop"** (icon lấp lánh `Icons.auto_awesome*` / `psychology_outlined`, mã màu `Color(0x...)` rải rác ngoài Theme, và nhãn ALL-CAPS `10.5px` micro-kicker trên AppBar) trên toàn bộ 22 file màn hình/widget trong `mobile/lib/features/` + khóa hồi quy bằng test tự động.
+- **Những file đã tạo / chỉnh sửa:**
+  - **Tạo mới (`[OWNER: M1]`):**
+    - `mobile/lib/core/theme/app_tokens.dart`: Single Source of Truth định nghĩa `AppSpacing` (`zero, xs=4, sm=8, md=16, lg=24, xl=32, xl2=40, xxl=48, xxl2=56, xxxl=64, navClearance=96`), `AppInsets`, `AppGaps`, `AppRadius` (`sm=8, md=16, lg=24, pill=999`), `AppTypography` (thang 7 cấp số nguyên `11, 12, 14, 16, 18, 24, 32`) và `AppSizes` (`minTouchTarget=48, toolbarHeight=64, avatarMd=40, avatarLg=48, iconSm/Md/Lg`).
+    - `mobile/test/theme/design_system_guard_test.dart`: Bộ test tự động quét toàn bộ 58 file `.dart` trong `mobile/lib/` đảm bảo không còn `EdgeInsets`/`SizedBox` lệch lưới 8pt/4pt, không còn `BorderRadius.circular` / `fontSize` ngoài bảng token, không còn `Color(0x...)` ngoài `lib/core/theme/` và không còn `Icons.auto_awesome*`.
+  - **Cập nhật (`[OWNER: M1]` & `[OWNER: M2]`):**
+    - `mobile/lib/core/theme/app_theme.dart`: Re-export `app_tokens.dart`, tập trung toàn bộ màu semantic/stage/plate/bbox (`heroDarkStart/End`, `darkTrack`, `darkMutedText`, `mutedSlate`, `slateLight/Medium/Dark`, `stageCanvas`, `stageGradientTop/Bottom`, `loginGradientTop/Bottom`, `voltLight/Deep`, `innerPlateCyan`, `plate*`, `barbell*`, `bboxPalette`) vào `AppColors`, token hóa `lightTheme` & `darkTheme`.
+    - `mobile/lib/features/**` (**22 files**): Chuẩn hóa toàn bộ spacing (`741` tham chiếu `AppSpacing/Insets/Gaps`), radii (`77` tham chiếu `AppRadius`), typography (`214` tham chiếu `AppTypography`), sizes (`10` tham chiếu `AppSizes`); gom `37` `Color(0x...)` về `AppColors.*`; thay `9` `Icons.auto_awesome*` + `1` `Icons.psychology_outlined` bằng icon chuyên ngành (`insights_*`, `monitor_heart_rounded`, `tune_rounded`, `center_focus_strong_rounded`, `trending_up_rounded`, `track_changes_rounded`); xóa `_appBarKickerForTab` ALL-CAPS ở `health_dashboard_screen.dart` và tinh chỉnh padding dọc `food_scan_screen.dart` theo lưới 8pt/4pt để vừa viewport.
+- **Quyết định kỹ thuật / Lưu ý quan trọng:**
+  - Chọn **Phương án 1A + 2A**: lưới 8pt + đúng 1 mức nửa lưới `4pt` cho micro-gap, khóa cứng 4 bán kính bo góc (`8/16/24/999`) và thang chữ 7 cấp số nguyên (`11/12/14/16/18/24/32`).
+  - Tuân thủ nghiêm ngặt Ownership & CH Play Guardrails: **0** thay đổi với `[OWNER: M4]` và **0** thay đổi với `[LOCKED STUB]` (`pubspec.yaml`, `main.dart`, `app_router.dart`, `app_database.dart`); giữ nguyên Miễn trừ Y tế, `Mifflin-St Jeor (1990)`, `Epley/Brzycki`, Xóa tài khoản và 5 màu cơ bắp 3D.
+- **Kiểm tra / Kết quả chạy thử:**
+  - Kiểm toán tĩnh trên `58` file trong `mobile/lib/`: **0** `EdgeInsets` lệch lưới 8pt/4pt, **0** `BorderRadius.circular` ngoài bảng token, **0** `fontSize` thô/lẻ `.5`, **0** `Color(0x...)` ngoài `core/theme/`, **0** `Icons.auto_awesome*` / `Icons.psychology_outlined`.
+  - `flutter analyze --no-pub --no-fatal-infos`: Exit `0` (**0 errors · 0 warnings**, chỉ còn 32 `info` `deprecated_member_use` sẵn có từ `flutter/material.dart`).
+  - `flutter test --no-pub`: **82 / 82 PASS** (bao gồm `design_system_guard_test.dart`, `m1_auth_food_fix_test.dart`, và toàn bộ test màn hẹp `360dp + fontScale 1.3x` ở `ui_layout_and_copy_test.dart`).
+- **Việc cần làm ở phiên kế tiếp:**
+  - Mọi component/màn hình UI mới đều dùng `AppSpacing`/`AppInsets`/`AppGaps`/`AppRadius`/`AppTypography`/`AppColors`; chạy `flutter test test/theme/design_system_guard_test.dart` trước mỗi commit để khóa chuẩn Design System.
+
+---
+
 ## Phiên 61 — 2026-12-14 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
 - **Mục tiêu:** Giải quyết dứt điểm toàn bộ 7 ảnh lỗi thực địa mới của người dùng (`Chikki Snack Đùi Gà` mặt trước & mặt sau xoay ngang, `Kopiko` nguyên túi lớn, `Kopiko` viên kẹo lẻ mép răng cưa trên nền tối, `Bánh Đậu Xanh Quê Hương`, và `Xoài xanh` đa góc bị sót / nhầm sang táo) thành **`yolov8s-gymfood-v2.3`** (`112/112` lớp hoạt động), nâng cấp `ai_food_yolo.py`, pass đủ cổng kiểm chứng ONNX nội bộ & tập `test` 2.910 ảnh, triển khai nóng lên Railway Production và commit sạch trên nhánh `vu`.
 - **Phân tích nguyên nhân gốc & Sửa lỗi:**

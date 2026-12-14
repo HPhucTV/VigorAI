@@ -246,6 +246,7 @@
       femaleMannequinUrl: '',
       isFemale: false,
       morph: [0, 0, 0],
+      handGrip: 0,
       colors: {},
       cameraPreset: 'front',
       animationName: 'Anim_GoodForm',
@@ -392,7 +393,7 @@
       }
     }
 
-    function applyMorphInternal(slim, fat, muscle) {
+    function applyMorphInternal(slim, fat, muscle, handGrip) {
       if (!currentMannequinEntry) return;
       for (const mesh of currentMannequinEntry.meshes) {
         const inf = mesh.morphTargetInfluences;
@@ -404,6 +405,9 @@
         if (idxSlim < inf.length) inf[idxSlim] = slim;
         if (idxFat < inf.length) inf[idxFat] = fat;
         if (idxMus < inf.length) inf[idxMus] = muscle;
+        if (dict['Morph_HandGrip'] !== undefined && dict['Morph_HandGrip'] < inf.length) {
+          inf[dict['Morph_HandGrip']] = handGrip || 0;
+        }
       }
     }
 
@@ -553,7 +557,16 @@
         }
 
         const morph = activeState.morph || [0, 0, 0];
-        applyMorphInternal(morph[0] || 0, morph[1] || 0, morph[2] || 0);
+        const grip =
+          activeState.mode === 'hybrid' &&
+          currentClipGltf &&
+          currentClipGltf.scene &&
+          currentClipGltf.scene.userData &&
+          currentClipGltf.scene.userData.hand_grip != null
+            ? Number(currentClipGltf.scene.userData.hand_grip)
+            : 0;
+        activeState.handGrip = grip;
+        applyMorphInternal(morph[0] || 0, morph[1] || 0, morph[2] || 0, grip);
         applyMuscleColorsInternal(activeState.colors || {});
         applyCameraPresetInternal(activeState.cameraPreset || 'front', true);
         renderer.render(scene, camera);
@@ -604,7 +617,7 @@
 
     window.vigorSetBodyMorph = function(slim, fat, muscle) {
       activeState.morph = [slim || 0, fat || 0, muscle || 0];
-      applyMorphInternal(slim || 0, fat || 0, muscle || 0);
+      applyMorphInternal(slim || 0, fat || 0, muscle || 0, activeState.handGrip || 0);
     };
 
     window.vigorSetAvatar = async function(isFemale, slim, fat, muscle) {
@@ -613,7 +626,7 @@
       activeState.morph = [slim || 0, fat || 0, muscle || 0];
 
       if (nextFemale === Boolean(activeState.isFemale) && currentMannequinEntry) {
-        applyMorphInternal(slim || 0, fat || 0, muscle || 0);
+        applyMorphInternal(slim || 0, fat || 0, muscle || 0, activeState.handGrip || 0);
         return;
       }
 
@@ -643,7 +656,7 @@
           bindAnimationsForActiveScene(savedNorm);
         }
 
-        applyMorphInternal(slim || 0, fat || 0, muscle || 0);
+        applyMorphInternal(slim || 0, fat || 0, muscle || 0, activeState.handGrip || 0);
         applyMuscleColorsInternal(activeState.colors || {});
         applyCameraPresetInternal(activeState.cameraPreset || 'front', true);
       } catch (err) {

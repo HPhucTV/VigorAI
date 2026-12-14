@@ -82,7 +82,7 @@ function inspectMannequin(gltf, label) {
       throw new Error(`${label} thieu material ${req}`);
     }
   }
-  for (const req of ['Morph_Slim', 'Morph_BodyFat', 'Morph_MuscleMass']) {
+  for (const req of ['Morph_Slim', 'Morph_BodyFat', 'Morph_MuscleMass', 'Morph_HandGrip']) {
     if (!morphNames.has(req)) {
       throw new Error(`${label} thieu morph target ${req}`);
     }
@@ -150,6 +150,103 @@ const BICEP_CURL_CODES = new Set([
   'INCLINE_DUMBBELL_CURL',
 ]);
 
+const SINGLE_ARM_RIGHT_GRIP_CODES = new Set([
+  'CONCENTRATION_CURL',
+  'ONE_ARM_DUMBBELL_ROW',
+]);
+
+const OVERHEAD_BEHIND_HEAD_CODES = new Set([
+  'OVERHEAD_DUMBBELL_TRICEP_EXT',
+  'CABLE_OVERHEAD_TRICEP_EXT',
+]);
+
+function getBoneAxes(b) {
+  const m = new THREE.Matrix3().setFromMatrix4(b.matrixWorld);
+  return {
+    pos: new THREE.Vector3().setFromMatrixPosition(b.matrixWorld),
+    x: new THREE.Vector3(1, 0, 0).applyMatrix3(m).normalize(),
+    y: new THREE.Vector3(0, 1, 0).applyMatrix3(m).normalize(),
+    z: new THREE.Vector3(0, 0, 1).applyMatrix3(m).normalize(),
+  };
+}
+
+function projAngleDeg(v1, v2, axis) {
+  const p1 = v1.clone().addScaledVector(axis, -v1.dot(axis));
+  const p2 = v2.clone().addScaledVector(axis, -v2.dot(axis));
+  if (p1.length() < 1e-4 || p2.length() < 1e-4) return 0;
+  p1.normalize();
+  p2.normalize();
+  return (Math.acos(Math.max(-1, Math.min(1, p1.dot(p2)))) * 180.0) / Math.PI;
+}
+
+function transportedTwistDeg(ay, az, by, bz) {
+  const q = new THREE.Quaternion().setFromUnitVectors(ay, by);
+  const azTr = az.clone().applyQuaternion(q);
+  return projAngleDeg(azTr, bz, by);
+}
+
+function segTriHit(p0, p1, a, b, c) {
+  const dir = p1.clone().sub(p0);
+  const len = dir.length();
+  if (len < 1e-5) return false;
+  dir.divideScalar(len);
+  const e1 = b.clone().sub(a);
+  const e2 = c.clone().sub(a);
+  const h = dir.clone().cross(e2);
+  const det = e1.dot(h);
+  if (Math.abs(det) < 1e-7) return false;
+  const f = 1.0 / det;
+  const s = p0.clone().sub(a);
+  const u = f * s.dot(h);
+  if (u < 0 || u > 1) return false;
+  const q = s.clone().cross(e1);
+  const v = f * dir.dot(q);
+  if (v < 0 || u + v > 1) return false;
+  const t = f * e2.dot(q);
+  return t > 0.03 && t < len - 0.03;
+}
+
+function extractEquipTris(equipRoot, excludeSubstrs) {
+  const tris = [];
+  const vA = new THREE.Vector3();
+  const vB = new THREE.Vector3();
+  const vC = new THREE.Vector3();
+  equipRoot.traverse((o) => {
+    if (!o.isMesh) return;
+    const name = o.name || '';
+    if (excludeSubstrs.some((sub) => name.includes(sub))) return;
+    const g = o.geometry;
+    const pos = g.attributes.position;
+    if (!pos) return;
+    const idx = g.index;
+    const mw = o.matrixWorld;
+    const triCount = idx ? idx.count / 3 : pos.count / 3;
+    for (let i = 0; i < triCount; i++) {
+      const i0 = idx ? idx.getX(i * 3) : i * 3;
+      const i1 = idx ? idx.getX(i * 3 + 1) : i * 3 + 1;
+      const i2 = idx ? idx.getX(i * 3 + 2) : i * 3 + 2;
+      vA.fromBufferAttribute(pos, i0).applyMatrix4(mw);
+      vB.fromBufferAttribute(pos, i1).applyMatrix4(mw);
+      vC.fromBufferAttribute(pos, i2).applyMatrix4(mw);
+      tris.push([vA.clone(), vB.clone(), vC.clone(), name]);
+    }
+  });
+  return tris;
+}
+
+const _triObj = new THREE.Triangle();
+const _closestPt = new THREE.Vector3();
+function minDistToTris(pt, tris) {
+  let best = 999;
+  for (const [a, b, c] of tris) {
+    _triObj.set(a, b, c);
+    _triObj.closestPointToPoint(pt, _closestPt);
+    const d = pt.distanceTo(_closestPt);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
 async function main() {
   const manifestPath = path.join(REPO_ROOT, 'assets_3d', 'exported_glb', 'assets_manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
@@ -186,8 +283,13 @@ async function main() {
     });
 
     const clipsByName = new Map((clipGltf.animations || []).map((c) => [c.name, c]));
+    const handGripMeta = clipGltf.scene?.userData?.hand_grip;
     const physicsStats = {};
     const sampledPositions = {};
+    const geomErrors = [];
+    if (typeof handGripMeta !== 'number' || handGripMeta < 0 || handGripMeta > 1) {
+      geomErrors.push(`missing/invalid scene.userData.hand_grip=${handGripMeta}`);
+    }
 
     for (const clipName of ['Anim_GoodForm', 'Anim_BadForm']) {
       const sourceClip = clipsByName.get(clipName);
@@ -211,6 +313,16 @@ async function main() {
       let maxPelvisY = -Infinity;
       let minSpine03Y = Infinity;
       let maxSpine03Y = -Infinity;
+      let maxShTwist = 0;
+      let maxClavRoll = 0;
+      let minElbDot = 1;
+      let maxElbTwist = 0;
+      let maxWrTwist = 0;
+      let maxKneeDot = -1;
+      let minHeadY = Infinity;
+      let minElbY = Infinity;
+      let pierceHit = null;
+      let maxGripGap = 0;
       let prevElbL = null;
       let prevElbR = null;
       let prevKneeL = null;
@@ -219,6 +331,13 @@ async function main() {
 
       restoreRest(male);
       equipRoot.scale.setScalar(1.0);
+      male.root.updateMatrixWorld(true);
+      const sp3RestM4 = male.bones.get('Spine_03').matrixWorld.clone();
+      const sp3RestInv = sp3RestM4.clone().invert();
+      const clavRestRel = {
+        L: sp3RestInv.clone().multiply(male.bones.get('Clavicle_L').matrixWorld),
+        R: sp3RestInv.clone().multiply(male.bones.get('Clavicle_R').matrixWorld),
+      };
       const mClipMale = retargetClip(sourceClip, male.bones, 1.0);
       const mMixerMale = new THREE.AnimationMixer(male.root);
       const eMixerMale = new THREE.AnimationMixer(equipRoot);
@@ -274,6 +393,76 @@ async function main() {
         minSpine03Y = Math.min(minSpine03Y, s3y);
         maxSpine03Y = Math.max(maxSpine03Y, s3y);
 
+        const hdY = frameBones.get('Head').y;
+        minHeadY = Math.min(minHeadY, hdY);
+        minElbY = Math.min(minElbY, frameBones.get('Forearm_L').y, frameBones.get('Forearm_R').y);
+
+        const sp3Cur = male.bones.get('Spine_03').matrixWorld;
+        for (const s of ['L', 'R']) {
+          const cl = getBoneAxes(male.bones.get('Clavicle_' + s));
+          const expM = sp3Cur.clone().multiply(clavRestRel[s]);
+          const expC = new THREE.Matrix3().setFromMatrix4(expM);
+          const ey = new THREE.Vector3(0, 1, 0).applyMatrix3(expC).normalize();
+          const ez = new THREE.Vector3(0, 0, 1).applyMatrix3(expC).normalize();
+          maxClavRoll = Math.max(maxClavRoll, transportedTwistDeg(ey, ez, cl.y, cl.z));
+          const ua = getBoneAxes(male.bones.get('UpperArm_' + s));
+          const fa = getBoneAxes(male.bones.get('Forearm_' + s));
+          const ha = getBoneAxes(male.bones.get('Hand_' + s));
+          maxShTwist = Math.max(maxShTwist, transportedTwistDeg(cl.y, cl.z, ua.y, ua.z));
+          maxElbTwist = Math.max(maxElbTwist, transportedTwistDeg(ua.y, ua.z, fa.y, fa.z));
+          maxWrTwist = Math.max(maxWrTwist, transportedTwistDeg(fa.y, fa.z, ha.y, ha.z));
+          const eAng = jointAngleDeg(ua.pos, fa.pos, ha.pos);
+          if (eAng < 145.0) {
+            const crease = ua.pos.clone().sub(fa.pos).normalize().add(ha.pos.clone().sub(fa.pos).normalize()).normalize();
+            minElbDot = Math.min(minElbDot, ua.z.dot(crease));
+          }
+          const th = getBoneAxes(male.bones.get('Thigh_' + s));
+          const ca = getBoneAxes(male.bones.get('Calf_' + s));
+          const fo = getBoneAxes(male.bones.get('Foot_' + s));
+          const kAng = jointAngleDeg(th.pos, ca.pos, fo.pos);
+          if (kAng < 145.0) {
+            const kCrease = th.pos.clone().sub(ca.pos).normalize().add(fo.pos.clone().sub(ca.pos).normalize()).normalize();
+            maxKneeDot = Math.max(maxKneeDot, th.x.dot(kCrease));
+          }
+        }
+
+        if (syncIdxSet.has(i) && equipMeshes.length > 0) {
+          const pierceTris = extractEquipTris(equipRoot, ['Mat', 'Wall', 'Band', 'AnkleStrap']);
+          if (pierceTris.length > 0 && !pierceHit) {
+            const segs = [
+              ['Spine', frameBones.get('Pelvis'), frameBones.get('Spine_03')],
+              ['UpperArm_L', frameBones.get('UpperArm_L'), frameBones.get('Forearm_L')],
+              ['UpperArm_R', frameBones.get('UpperArm_R'), frameBones.get('Forearm_R')],
+              ['Forearm_L', frameBones.get('Forearm_L'), frameBones.get('Hand_L')],
+              ['Forearm_R', frameBones.get('Forearm_R'), frameBones.get('Hand_R')],
+              ['Thigh_L', frameBones.get('Thigh_L'), frameBones.get('Calf_L')],
+              ['Thigh_R', frameBones.get('Thigh_R'), frameBones.get('Calf_R')],
+              ['Calf_L', frameBones.get('Calf_L'), frameBones.get('Foot_L')],
+              ['Calf_R', frameBones.get('Calf_R'), frameBones.get('Foot_R')],
+            ];
+            for (const [sn, p0, p1] of segs) {
+              for (const [a, b, c, en] of pierceTris) {
+                if (segTriHit(p0, p1, a, b, c)) {
+                  pierceHit = `${sn}x${en}`;
+                  break;
+                }
+              }
+              if (pierceHit) break;
+            }
+          }
+          if (clipName === 'Anim_GoodForm' && handGripMeta === 1.0 && code !== 'DRAGON_FLAG' && code !== 'CABLE_GLUTE_KICKBACK') {
+            const gripTris = extractEquipTris(equipRoot, ['Mat', 'Wall']);
+            if (gripTris.length > 0) {
+              const sides = SINGLE_ARM_RIGHT_GRIP_CODES.has(code) ? ['R'] : ['L', 'R'];
+              for (const s of sides) {
+                const ha = getBoneAxes(male.bones.get('Hand_' + s));
+                const palm = ha.pos.clone().addScaledVector(ha.y, 0.052);
+                maxGripGap = Math.max(maxGripGap, minDistToTris(palm, gripTris));
+              }
+            }
+          }
+        }
+
         if (syncIdxSet.has(i)) {
           maleHandPos.push(frameBones.get('Hand_L').clone());
           if (equipMeshes.length > 0) {
@@ -302,6 +491,16 @@ async function main() {
         footYRange: maxFootY - minFootY,
         pelvisRange: maxPelvisY - minPelvisY,
         spine03Range: maxSpine03Y - minSpine03Y,
+        maxShTwist,
+        maxClavRoll,
+        minElbDot,
+        maxElbTwist,
+        maxWrTwist,
+        maxKneeDot,
+        minHeadY,
+        minElbY,
+        pierceHit,
+        maxGripGap,
       };
 
       // 2. Female (scale = 1.66 / 1.78)
@@ -351,8 +550,8 @@ async function main() {
       eMixerFemale.uncacheRoot(equipRoot);
     }
 
-    // 3. Biomechanical Physics Gate assertions
-    const clipErrors = [];
+    // 3. Biomechanical Physics & Anatomy Gates
+    const clipErrors = [...geomErrors];
     for (const clipName of ['Anim_GoodForm', 'Anim_BadForm']) {
       const st = physicsStats[clipName];
       if (st.maxElbowStep > 28.0) {
@@ -369,6 +568,36 @@ async function main() {
       }
       if (st.minKnee < 22.0) {
         clipErrors.push(`${clipName}: minKnee=${st.minKnee.toFixed(1)} deg < 22`);
+      }
+      if (st.minElbDot < -0.08) {
+        clipErrors.push(`${clipName}: ELB_FLIP minDot=${st.minElbDot.toFixed(2)} < -0.08`);
+      }
+      if (st.maxElbTwist > 85.0) {
+        clipErrors.push(`${clipName}: ELB_TWIST=${st.maxElbTwist.toFixed(0)} deg > 85`);
+      }
+      if (st.maxWrTwist > 75.0) {
+        clipErrors.push(`${clipName}: WR_TWIST=${st.maxWrTwist.toFixed(0)} deg > 75`);
+      }
+      if (!OVERHEAD_BEHIND_HEAD_CODES.has(code) && st.maxShTwist > 130.0) {
+        clipErrors.push(`${clipName}: SH_TWIST=${st.maxShTwist.toFixed(0)} deg > 130`);
+      }
+      if (st.maxClavRoll > 24.0) {
+        clipErrors.push(`${clipName}: CLAV_ROLL=${st.maxClavRoll.toFixed(1)} deg > 24`);
+      }
+      if (st.maxKneeDot > 0.12) {
+        clipErrors.push(`${clipName}: KNEE_FLIP maxDot=${st.maxKneeDot.toFixed(2)} > 0.12`);
+      }
+      if (st.minElbY < 0.03) {
+        clipErrors.push(`${clipName}: LOW_ELB minElbY=${st.minElbY.toFixed(3)}m < 0.03`);
+      }
+      if (st.minHeadY < 0.10) {
+        clipErrors.push(`${clipName}: LOW_HEAD minHeadY=${st.minHeadY.toFixed(3)}m < 0.10`);
+      }
+      if (st.pierceHit) {
+        clipErrors.push(`${clipName}: EQUIP_PIERCE=${st.pierceHit}`);
+      }
+      if (st.maxGripGap > 0.065) {
+        clipErrors.push(`${clipName}: GRIP_GAP=${st.maxGripGap.toFixed(3)}m > 0.065`);
       }
     }
 

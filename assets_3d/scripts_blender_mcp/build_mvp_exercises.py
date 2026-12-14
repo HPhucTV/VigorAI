@@ -565,13 +565,15 @@ def _pose_push_up(arm_obj, depth: float, bad_form: bool) -> None:
         _aim_bone_world(arm_obj, f"Foot_{side}", Vector((0.0, -0.60, -0.80)).normalized(), Vector((1.0, 0.0, 0.0)))
 
     # Hands planted flat on mat (Z = 0.048) with thumbs inward (-sx*X) -> palm faces down (0, 0, -1)
+    import build_sprint2_exercises as s2
+
     hand_y = -0.52
     hand_x = 0.30 if bad_form else 0.24
     for side, sx in (("L", 1.0), ("R", -1.0)):
         wrist_target = Vector((sx * hand_x, hand_y, 0.048))
         # Good form tucks elbows ~45 deg back (+Y); bad form flares 90 deg out (+/-X)
         elbow_pole = Vector((sx * 0.95, 0.15, 0.25)) if bad_form else Vector((sx * 0.45, 0.85, 0.28))
-        _solve_two_bone_ik_world(
+        s2._solve_two_bone_ik_world(
             arm_obj,
             f"UpperArm_{side}",
             f"Forearm_{side}",
@@ -580,7 +582,13 @@ def _pose_push_up(arm_obj, depth: float, bad_form: bool) -> None:
             Vector((0.0, 0.0, 1.0)),
             Vector((0.0, 0.0, 1.0)),
         )
-        _aim_bone_world(arm_obj, f"Hand_{side}", Vector((0.0, -1.0, 0.0)), Vector((-sx * 1.0, 0.0, 0.0)))
+        s2._aim_bone_world(
+            arm_obj,
+            f"Hand_{side}",
+            Vector((0.0, -1.0, 0.0)),
+            Vector((-sx * 1.0, 0.0, 0.0)),
+            max_wrist_bend_deg=85.0,
+        )
 
 
 def build_push_up(export_paths: list[Path]) -> dict:

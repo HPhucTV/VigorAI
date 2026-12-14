@@ -95,21 +95,6 @@ class _HealthDashboardScreenState extends ConsumerState<HealthDashboardScreen>
     }
   }
 
-  String _appBarKickerForTab(int index) {
-    switch (index) {
-      case 1:
-        return 'KẾ HOẠCH TẬP LUYỆN';
-      case 2:
-        return 'BLENDER 3D STUDIO';
-      case 3:
-        return 'NĂNG LƯỢNG & MACRO';
-      case 4:
-        return 'PHÂN TÍCH SINH LÝ';
-      default:
-        return 'VIGORAI · HÔM NAY';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!_isFlutterTest) {
@@ -136,34 +121,17 @@ class _HealthDashboardScreenState extends ConsumerState<HealthDashboardScreen>
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 62,
-        titleSpacing: 20,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _appBarKickerForTab(currentTab),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-                color: AppColors.telemetryCyan(context),
-              ),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              _appBarTitleForTab(currentTab, displayName),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
-            ),
-          ],
+        toolbarHeight: AppSizes.toolbarHeight,
+        titleSpacing: AppSpacing.md,
+        title: Text(
+          _appBarTitleForTab(currentTab, displayName),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: AppTypography.title,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
         ),
         actions: [
           const _SyncStatusChip(),
@@ -182,7 +150,7 @@ class _HealthDashboardScreenState extends ConsumerState<HealthDashboardScreen>
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 16, left: 2),
+            padding: const EdgeInsets.only(right: AppSpacing.md, left: AppSpacing.xs),
             child: _ProfileAvatarButton(initialChar: initialChar),
           ),
         ],
@@ -242,19 +210,19 @@ class _SyncStatusChip extends ConsumerWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(right: 4),
+      padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: ActionChip(
         visualDensity: VisualDensity.compact,
         avatar: isSyncing
             ? const SizedBox(
-                width: 14,
-                height: 14,
+                width: AppSpacing.md,
+                height: AppSpacing.md,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.cloud_upload_outlined, size: 15),
         label: Text(
           isSyncing ? 'Đang...' : 'Đồng bộ ($pendingCount)',
-          style: const TextStyle(fontSize: 11.5),
+          style: const TextStyle(fontSize: AppTypography.micro),
         ),
         onPressed: isSyncing
             ? null
@@ -293,7 +261,7 @@ class _ProfileAvatarButton extends ConsumerWidget {
       message: 'Hồ sơ & Cài đặt',
       child: InkWell(
         key: const Key('profile_avatar_button'),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: () => context.push('/profile'),
         child: Stack(
           clipBehavior: Clip.none,
@@ -316,7 +284,7 @@ class _ProfileAvatarButton extends ConsumerWidget {
                 initialChar,
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  fontSize: 15,
+                  fontSize: AppTypography.subtitle,
                   color: isDark ? AppColors.volt : Colors.white,
                 ),
               ),
@@ -444,8 +412,8 @@ class _VigorFloatingDock extends StatelessWidget {
       label: 'Dinh dưỡng',
     ),
     (
-      icon: Icons.auto_awesome_outlined,
-      selectedIcon: Icons.auto_awesome,
+      icon: Icons.insights_outlined,
+      selectedIcon: Icons.insights_rounded,
       label: 'AI & Cơ thể',
     ),
   ];
@@ -463,11 +431,11 @@ class _VigorFloatingDock extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        margin: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: dockBg,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.subtleBorder(context)),
           boxShadow: AppColors.cardShadow(context),
         ),
@@ -476,20 +444,20 @@ class _VigorFloatingDock extends StatelessWidget {
             for (var i = 0; i < _items.length; i++)
               Expanded(
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   onTap: () => onSelected(i),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     curve: Curves.easeOutCubic,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 7,
+                      horizontal: AppSpacing.xs,
+                      vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
                       color: selectedIndex == i
                           ? activePillBg
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -501,14 +469,14 @@ class _VigorFloatingDock extends StatelessWidget {
                           size: 20,
                           color: selectedIndex == i ? activeFg : inactiveFg,
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: AppSpacing.xs),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
                             _items[i].label,
                             maxLines: 1,
                             style: TextStyle(
-                              fontSize: 10.5,
+                              fontSize: AppTypography.micro,
                               fontWeight: selectedIndex == i
                                   ? FontWeight.w700
                                   : FontWeight.w500,
@@ -612,34 +580,34 @@ class _TodayOverviewTab extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: controller.load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.lg),
         children: [
           if (healthState.errorMessage != null) ...[
             Card(
               color: AppColors.tintedSurface(context, AppColors.warningRed),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Text(healthState.errorMessage!),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
           ],
 
           // 1. Obsidian Dual Hero Card (Readiness Ring + Today Workout)
           Container(
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF151C28), Color(0xFF0C1017)],
+                colors: [AppColors.heroDarkStart, AppColors.heroDarkEnd],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.08),
               ),
               boxShadow: AppColors.cardShadow(context),
             ),
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -647,17 +615,17 @@ class _TodayOverviewTab extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     InkWell(
-                      borderRadius: BorderRadius.circular(44),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                       onTap: () =>
                           ref.read(mainTabIndexProvider.notifier).state = 4,
                       child: SizedBox(
-                        width: 78,
-                        height: 78,
+                        width: AppSpacing.navClearance,
+                        height: AppSpacing.navClearance,
                         child: CustomPaint(
                           painter: _ReadinessArcPainter(
                             progress: (readinessScore / 100.0).clamp(0.0, 1.0),
                             color: AppColors.volt,
-                            trackColor: const Color(0xFF232C3D),
+                            trackColor: AppColors.darkTrack,
                           ),
                           child: Center(
                             child: Column(
@@ -667,17 +635,17 @@ class _TodayOverviewTab extends ConsumerWidget {
                                   '$readinessScore',
                                   style: const TextStyle(
                                     color: AppColors.volt,
-                                    fontSize: 22,
+                                    fontSize: AppTypography.headline,
                                     fontWeight: FontWeight.w800,
                                     height: 1.0,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: AppSpacing.xs),
                                 const Text(
                                   'SẴN SÀNG',
                                   style: TextStyle(
-                                    color: Color(0xFF8B95A5),
-                                    fontSize: 7.5,
+                                    color: AppColors.darkMutedText,
+                                    fontSize: AppTypography.micro,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.6,
                                   ),
@@ -688,7 +656,7 @@ class _TodayOverviewTab extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -699,32 +667,32 @@ class _TodayOverviewTab extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.volt,
-                              fontSize: 10.5,
+                              fontSize: AppTypography.micro,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.1,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpacing.xs),
                           Text(
                             heroTitle,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 18,
+                              fontSize: AppTypography.title,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
                               height: 1.2,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpacing.xs),
                           Text(
                             heroMusclesSummary,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFF94A3B8),
-                              fontSize: 12,
+                              color: AppColors.mutedSlate,
+                              fontSize: AppTypography.label,
                               height: 1.35,
                             ),
                           ),
@@ -733,17 +701,17 @@ class _TodayOverviewTab extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   children: [
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.volt,
-                        foregroundColor: const Color(0xFF090B0F),
-                        minimumSize: const Size(0, 42),
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        foregroundColor: AppColors.darkScaffold,
+                        minimumSize: const Size(0, AppSizes.avatarMd),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                       ),
                       onPressed: () {
                         final route = todayRoutine != null
@@ -761,7 +729,7 @@ class _TodayOverviewTab extends ConsumerWidget {
                           color: Colors.white.withValues(alpha: 0.25),
                         ),
                         minimumSize: const Size(0, 42),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                       ),
                       onPressed: () =>
                           ref.read(mainTabIndexProvider.notifier).state = 1,
@@ -773,7 +741,7 @@ class _TodayOverviewTab extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
 
           // 2. Airy 2x2 Bento Telemetry Grid
           IntrinsicHeight(
@@ -792,7 +760,7 @@ class _TodayOverviewTab extends ConsumerWidget {
                     onTap: () => context.push('/health/nutrition'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: _BentoMetricTile(
                     kicker: 'VẬN ĐỘNG',
@@ -807,7 +775,7 @@ class _TodayOverviewTab extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -823,7 +791,7 @@ class _TodayOverviewTab extends ConsumerWidget {
                     onTap: () => context.push('/health/sleep'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: _BentoMetricTile(
                     kicker: 'CƠ THỂ',
@@ -844,16 +812,16 @@ class _TodayOverviewTab extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
 
           // 3. Smart Hydration Telemetry Card
           if (daily != null)
             Card(
               child: InkWell(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
                 onTap: () => context.push('/health/hydration'),
                 child: Padding(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -867,11 +835,11 @@ class _TodayOverviewTab extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 15,
+                                fontSize: AppTypography.subtitle,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Text(
                             '${daily.waterMl} / ${daily.targetWaterMl} ml',
                             style: const TextStyle(
@@ -881,9 +849,9 @@ class _TodayOverviewTab extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.sm),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: LinearProgressIndicator(
                           value: daily.targetWaterMl > 0
                               ? (daily.waterMl / daily.targetWaterMl)
@@ -894,7 +862,7 @@ class _TodayOverviewTab extends ConsumerWidget {
                           minHeight: 8,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.md),
                       Wrap(
                         spacing: 8,
                         runSpacing: 6,
@@ -957,15 +925,15 @@ class _BentoMetricTile extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.subtleBorder(context)),
         boxShadow: AppColors.cardShadow(context),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -975,13 +943,13 @@ class _BentoMetricTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 10.5,
+                  fontSize: AppTypography.micro,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.0,
                   color: AppColors.secondaryText(context),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -992,18 +960,18 @@ class _BentoMetricTile extends StatelessWidget {
                     Text(
                       bigValue,
                       style: const TextStyle(
-                        fontSize: 25,
+                        fontSize: AppTypography.headline,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.7,
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                     if (unit.isNotEmpty) ...[
-                      const SizedBox(width: 4),
+                      const SizedBox(width: AppSpacing.xs),
                       Text(
                         unit,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppTypography.label,
                           fontWeight: FontWeight.w600,
                           color: accentColor,
                         ),
@@ -1012,9 +980,9 @@ class _BentoMetricTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
               ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: LinearProgressIndicator(
                   value: progress.clamp(0.0, 1.0),
                   minHeight: 5,
@@ -1022,13 +990,13 @@ class _BentoMetricTile extends StatelessWidget {
                   backgroundColor: AppColors.subtleSurface(context),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: AppTypography.micro,
                   color: AppColors.secondaryText(context),
                 ),
               ),
@@ -1100,23 +1068,23 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: controller.load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.lg),
         children: [
           // Vong tron Calo & 3 Thanh Macro
           Card(
             child: InkWell(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               onTap: () => context.push('/health/nutrition'),
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
                         SizedBox(
-                          width: 72,
-                          height: 72,
+                          width: AppSpacing.xxxl,
+                          height: AppSpacing.xxxl,
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
@@ -1139,7 +1107,7 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1148,15 +1116,15 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
                                 'Mục tiêu Calo & Macro',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 15,
+                                  fontSize: AppTypography.subtitle,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpacing.xs),
                               Text(
                                 '${healthState.totalCaloriesConsumed.round()} / '
                                 '${healthState.targetCaloriesKcal.round()} kcal',
                                 style: const TextStyle(
-                                  fontSize: 19,
+                                  fontSize: AppTypography.title,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.calorieOrange,
                                 ),
@@ -1164,7 +1132,7 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
                               Text(
                                 'Theo Mifflin-St Jeor (1990)',
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: AppTypography.micro,
                                   color: AppColors.secondaryText(context),
                                 ),
                               ),
@@ -1174,21 +1142,21 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
                         const Icon(Icons.chevron_right),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.md),
                     _CompactMacroBar(
                       label: 'Đạm',
                       current: healthState.totalProteinConsumed,
                       target: macros.proteinG,
                       color: AppColors.musclePrimaryRed,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     _CompactMacroBar(
                       label: 'Carb',
                       current: healthState.totalCarbsConsumed,
                       target: macros.carbsG,
                       color: AppColors.hydrationBlue,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     _CompactMacroBar(
                       label: 'Fat',
                       current: healthState.totalFatConsumed,
@@ -1200,15 +1168,15 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
 
           // The lon: Quet mon an bang AI (Mau 01 Obsidian/Volt action card)
           Material(
             color: AppColors.isDark(context)
                 ? AppColors.darkElevated
-                : const Color(0xFF12161E),
+                : AppColors.darkCard,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               side: BorderSide(
                 color: AppColors.volt.withValues(alpha: 0.35),
               ),
@@ -1216,18 +1184,18 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
               onTap: () => context.push('/health/food-scan'),
               leading: Container(
-                width: 44,
-                height: 44,
+                width: AppSizes.avatarMd,
+                height: AppSizes.avatarMd,
                 decoration: BoxDecoration(
                   color: AppColors.volt,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: const Icon(
                   Icons.camera_alt_outlined,
-                  color: Color(0xFF090B0F),
+                  color: AppColors.darkScaffold,
                 ),
               ),
               title: const Text(
@@ -1239,7 +1207,7 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
               ),
               subtitle: const Text(
                 'Chụp ảnh khay cơm để ước tính Calo và Đạm/Carb/Fat tự động',
-                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5),
+                style: TextStyle(color: AppColors.mutedSlate, fontSize: AppTypography.label),
               ),
               trailing: const Icon(
                 Icons.arrow_forward_ios,
@@ -1248,7 +1216,7 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
 
           // Nhac nuoc nhanh
           if (daily != null) ...[
@@ -1256,7 +1224,7 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
               color: AppColors.tintedSurface(context, AppColors.hydrationBlue),
               child: ListTile(
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                 onTap: () => context.push('/health/hydration'),
                 leading: const Icon(
                   Icons.water_drop_outlined,
@@ -1276,16 +1244,16 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
           ],
 
           // Checklist Thuc pham bo sung hom nay
           Card(
             child: InkWell(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               onTap: () => context.push('/health/supplements'),
               child: Padding(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1299,25 +1267,25 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 15,
+                              fontSize: AppTypography.subtitle,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
                           '${healthState.weeklySupplementAdherencePct.toStringAsFixed(0)}% tuần',
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppTypography.label,
                             color: AppColors.muscleRecoveredGreen,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     if (healthState.supplements.isEmpty)
                       const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 6),
+                        padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
                         child: Text(
                           'Chưa có lịch bổ sung — chạm để thêm Creatine, Whey, Omega-3.',
                         ),
@@ -1363,19 +1331,19 @@ class _AiAndBodyTab extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
           child: Row(
             children: [
               Expanded(
                 child: Card(
                   color: AppColors.tintedSurface(context, cyan),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                     onTap: () => context.push('/health/biometrics'),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
                       ),
                       child: Row(
                         children: [
@@ -1384,7 +1352,7 @@ class _AiAndBodyTab extends StatelessWidget {
                             color: cyan,
                             size: 20,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           const Expanded(
                             child: Text(
                               'Cân nặng & BMI',
@@ -1392,7 +1360,7 @@ class _AiAndBodyTab extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 12.5,
+                                fontSize: AppTypography.label,
                               ),
                             ),
                           ),
@@ -1402,7 +1370,7 @@ class _AiAndBodyTab extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Card(
                   color: AppColors.tintedSurface(
@@ -1410,12 +1378,12 @@ class _AiAndBodyTab extends StatelessWidget {
                     AppColors.muscleRecoveredGreen,
                   ),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                     onTap: () => context.push('/health/progress-photos'),
                     child: const Padding(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
                       ),
                       child: Row(
                         children: [
@@ -1424,7 +1392,7 @@ class _AiAndBodyTab extends StatelessWidget {
                             color: AppColors.muscleRecoveredGreen,
                             size: 20,
                           ),
-                          SizedBox(width: 8),
+                          SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               'Ảnh tiến độ',
@@ -1432,7 +1400,7 @@ class _AiAndBodyTab extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 12.5,
+                                fontSize: AppTypography.label,
                               ),
                             ),
                           ),
@@ -1476,20 +1444,20 @@ class _CompactMacroBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(fontSize: 12.5)),
+            Text(label, style: const TextStyle(fontSize: AppTypography.label)),
             Text(
               '${current.round()} / ${target.round()} g',
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: AppTypography.label,
                 fontWeight: FontWeight.w700,
                 color: color,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: 6,

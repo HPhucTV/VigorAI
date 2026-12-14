@@ -110,10 +110,10 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
         return ListView(
           padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            widget.embedded ? 24 : 90,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            widget.embedded ? AppSpacing.lg : AppSpacing.navClearance,
           ),
           children: [
             SizedBox(
@@ -126,11 +126,11 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                 children: [
                   const Text(
                     'Lịch tập trong tuần',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
                   TextButton.icon(
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                       visualDensity: VisualDensity.compact,
                     ),
                     onPressed: () => _openBuilder(),
@@ -140,7 +140,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -149,7 +149,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                   final hasRoutine = routines
                       .any((r) => r.scheduledWeekdays.contains(e.key));
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
                     child: ChoiceChip(
                       label: Text(hasRoutine ? '${e.value} •' : e.value),
                       selected: selected,
@@ -160,7 +160,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                 }).toList(),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -171,14 +171,14 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                     onSelected: (_) =>
                         setState(() => _segment = _RoutineSegment.myRoutines),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   ChoiceChip(
                     label: const Text('Chương trình VĐV (5)'),
                     selected: _segment == _RoutineSegment.proPrograms,
                     onSelected: (_) =>
                         setState(() => _segment = _RoutineSegment.proPrograms),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   ChoiceChip(
                     label: Text('Mẫu chuẩn (${templateRoutines.length})'),
                     selected: _segment == _RoutineSegment.templates,
@@ -188,16 +188,16 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             if (_segment == _RoutineSegment.proPrograms) ...[
               Text(
                 'Áp dụng ngay giáo án VĐV theo nơi tập (${fitnessProfile.trainingLocation.shortLabelVi}) & quỹ ${fitnessProfile.sessionDurationMin} phút:',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppTypography.label,
                   color: AppColors.secondaryText(context),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
               ...SmartRoutineGenerator.proProgramsCatalog.map((item) {
                 final isActive = fitnessProfile.selectedProgram == item.type &&
                     fitnessProfile.hasCompletedWizard;
@@ -205,9 +205,9 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                   color: isActive
                       ? AppColors.tintedSurface(context, primaryColor)
                       : null,
-                  margin: const EdgeInsets.only(bottom: 10),
+                  margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -218,40 +218,40 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                                 item.title,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 15,
+                                  fontSize: AppTypography.subtitle,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: AppSpacing.sm),
                             Chip(
                               visualDensity: VisualDensity.compact,
                               label: Text(
                                 item.frequencyLabel,
-                                style: const TextStyle(fontSize: 11),
+                                style: const TextStyle(fontSize: AppTypography.micro),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           item.athleteTag,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppTypography.label,
                             fontWeight: FontWeight.w600,
                             color: primaryColor,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpacing.sm),
                         Text(item.focusSummary),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           item.targetAudience,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppTypography.label,
                             color: AppColors.secondaryText(context),
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpacing.sm),
                         FilledButton.icon(
                           onPressed: _applyingProgram
                               ? null
@@ -262,7 +262,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                           icon: Icon(
                             isActive
                                 ? Icons.check_circle_outline
-                                : Icons.auto_awesome,
+                                : Icons.tune_rounded,
                             size: 18,
                           ),
                           label: Text(
@@ -286,7 +286,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                     color: primaryColor,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.sm),
                 ...todaysRoutines.map(
                   (r) => _RoutineCard(
                     routine: r,
@@ -315,14 +315,14 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
               if (_segment == _RoutineSegment.myRoutines) ...[
                 const Text(
                   'Giáo án Cá nhân & Lịch AI tạo',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 if (myRoutines.isEmpty)
                   Card(
                     color: AppColors.tintedSurface(context, primaryColor),
                     child: Padding(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -330,11 +330,11 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                             'Chưa có giáo án cá nhân riêng',
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpacing.xs),
                           const Text(
                             'Bạn có thể tự thiết kế giáo án hoặc chọn nhanh 1 trong 5 Chương trình VĐV bên cạnh.',
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: AppSpacing.sm),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -343,7 +343,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
                                 onPressed: () => setState(
                                   () => _segment = _RoutineSegment.proPrograms,
                                 ),
-                                icon: const Icon(Icons.auto_awesome, size: 18),
+                                icon: const Icon(Icons.tune_rounded, size: 18),
                                 label: const Text('Xem Chương trình VĐV'),
                               ),
                               OutlinedButton.icon(
@@ -383,9 +383,9 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
               ] else ...[
                 const Text(
                   'Mẫu Giáo án Cơ bản',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 ...templateRoutines.map(
                   (r) => _RoutineCard(
                     routine: r,
@@ -479,9 +479,9 @@ class _RoutineCard extends StatelessWidget {
     final primaryColor = Theme.of(context).colorScheme.primary;
     return Card(
       color: highlight ? AppColors.tintedSurface(context, primaryColor) : null,
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -492,32 +492,32 @@ class _RoutineCard extends StatelessWidget {
                     routine.name,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      fontSize: AppTypography.subtitle,
                     ),
                   ),
                 ),
                 if (routine.isTemplate)
                   const Chip(
-                    label: Text('Mẫu', style: TextStyle(fontSize: 11)),
+                    label: Text('Mẫu', style: TextStyle(fontSize: AppTypography.micro)),
                     visualDensity: VisualDensity.compact,
                   )
                 else if (routine.id.startsWith(SmartRoutineGenerator.aiPlanIdPrefix))
                   Chip(
                     label: Text(
                       'Theo hồ sơ',
-                      style: TextStyle(fontSize: 11, color: primaryColor),
+                      style: TextStyle(fontSize: AppTypography.micro, color: primaryColor),
                     ),
                     visualDensity: VisualDensity.compact,
                   ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               '${_formatSplitVi(routine.splitType)} · ${routine.exercises.length} bài tập'
               '${hasSuperset ? " · Có cặp nối tiếp" : ""}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: 6,
               runSpacing: 4,
@@ -528,13 +528,13 @@ class _RoutineCard extends StatelessWidget {
                 return Chip(
                   label: Text(
                     '$displayName (${ex.targetSets}x${ex.targetRepMin}-${ex.targetRepMax})',
-                    style: const TextStyle(fontSize: 11),
+                    style: const TextStyle(fontSize: AppTypography.micro),
                   ),
                   visualDensity: VisualDensity.compact,
                 );
               }).toList(),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Expanded(
@@ -547,7 +547,7 @@ class _RoutineCard extends StatelessWidget {
                     label: const Text('Bắt đầu tập'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 IconButton(
                   tooltip: 'Nhân bản',
                   onPressed: onDuplicate,
@@ -763,10 +763,10 @@ class _RoutineBuilderSheetState extends State<_RoutineBuilderSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+        left: AppSpacing.md,
+        right: AppSpacing.md,
+        top: AppSpacing.md,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.md,
       ),
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.85,
@@ -778,7 +778,7 @@ class _RoutineBuilderSheetState extends State<_RoutineBuilderSheet> {
               children: [
                 const Text(
                   'Thiết kế Giáo án (Kéo thả & Superset)',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: AppTypography.subtitle, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -793,7 +793,7 @@ class _RoutineBuilderSheetState extends State<_RoutineBuilderSheet> {
                 isDense: true,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String>(
               initialValue:
                   _splits.contains(_splitType) ? _splitType : 'CUSTOM',
@@ -808,7 +808,7 @@ class _RoutineBuilderSheetState extends State<_RoutineBuilderSheet> {
                 if (v != null) setState(() => _splitType = v);
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: 6,
               children: [1, 2, 3, 4, 5, 6, 7].map((d) {
@@ -829,7 +829,7 @@ class _RoutineBuilderSheetState extends State<_RoutineBuilderSheet> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -897,7 +897,7 @@ class _RoutineBuilderSheetState extends State<_RoutineBuilderSheet> {
                 },
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             FilledButton.icon(
               onPressed: () {
                 if (_entries.isEmpty) return;

@@ -6,7 +6,7 @@
       "name_en": "Barbell Bench Press",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_bench_press.glb",
-      "asset_checksum": "ada23f703ed4a3a1606df8b7086698963aa2a5fb5842873840fda532f6b706f2",
+      "asset_checksum": "4b6e6f8e4d4c83ddefbb8df40662cbf84478e18c978652d64cc6cb6c071ec4aa",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -67,7 +67,7 @@
       "name_en": "Incline Dumbbell Press",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/incline_dumbbell_press.glb",
-      "asset_checksum": "c5ed99c9d4962c846770ffcf203303ee364819d8b3a0b05163afe6bc9834b0da",
+      "asset_checksum": "1ff0859d4c1ac0f456eac0ddeba2c88e2647c8975161079a51be77df932411bd",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -115,7 +115,7 @@
       "name_en": "Push-Up",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/push_up.glb",
-      "asset_checksum": "3237284d69e5eae89a18d84cb3abddc40d96c327aeca5b39d710326820ffceed",
+      "asset_checksum": "4dbc5dd08bffbe8841e15ec30e413d2562072375993719f739d9238404de7c84",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -175,7 +175,7 @@
       "name_en": "Pec Deck Fly / Cable Crossover",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/cable_chest_fly.glb",
-      "asset_checksum": "b0bcb5f97e35f2956e74e7739f2acb807777a18f583b5c0b6e61425e1994dabe",
+      "asset_checksum": "98b128b9a19065f517c1e23ab341efd66b86fc881dad2b34ddb1436d8d4e8e39",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -223,7 +223,7 @@
       "name_en": "Machine Chest Press",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/machine_chest_press.glb",
-      "asset_checksum": "31b30e868efc63d641538e4a99b3e2b009ac8b4635222e65ee38a51b00e4bdd5",
+      "asset_checksum": "73822be02e5135282de94f82135f6a8482414be12ce26a1d41bbf588091b5b36",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -268,7 +268,7 @@
       "name_en": "Barbell Deadlift",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_deadlift.glb",
-      "asset_checksum": "e39a0be9e136a79cea3001dc83c3f9deb2c79beb509430a8a081f8b945626231",
+      "asset_checksum": "d63c6fd34a06edaff8785e0b2b95a71bc1f316cae7ba6c675c0c45cacd008de4",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Hamstrings",
@@ -319,7 +319,7 @@
       "name_en": "Barbell Bent-Over Row",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_bent_over_row.glb",
-      "asset_checksum": "66f0c5c969d9cc55b1c042eb26a557a700c17ccc34167a070540703998616ff6",
+      "asset_checksum": "eae8a21914c8838ad3b8669752dd18ba74b9b2fa914babc554513707e785121a",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Traps"
@@ -369,7 +369,7 @@
       "name_en": "Lat Pulldown",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/lat_pulldown.glb",
-      "asset_checksum": "ee06dced6ed123901dd42ee5f921e2a4a67a95831c4f29c153285450dea8483d",
+      "asset_checksum": "822c7f7e469c76c79f8d0be59a7a716fe7ba183b70062a644abf21529725fa87",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats"
       ],
@@ -417,7 +417,7 @@
       "name_en": "Seated Cable Row",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/seated_cable_row.glb",
-      "asset_checksum": "cf5f8e5fc8f35fbbd7b154db74bcef6cdbe47c59c796f62c51e73901ee0d6824",
+      "asset_checksum": "1fbaaa504900005d9945de6f3d4b66384608bf94ea36bd4f5d8b4b6a1f0dea79",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Traps"
@@ -465,7 +465,7 @@
       "name_en": "One-Arm Dumbbell Row",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/one_arm_dumbbell_row.glb",
-      "asset_checksum": "0374191b46f1ff13d39416094f5417b0be72333ad36dae87dff0d53e6bc00582",
+      "asset_checksum": "80cabc0a900d7b662ece85082ed9db25c37f823fc225ac2ca4d3b24e8473899f",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats"
       ],
@@ -512,7 +512,7 @@
       "name_en": "Barbell Overhead Press",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_overhead_press.glb",
-      "asset_checksum": "74c1991bdb8a0662c5dd9b6e8f8654467fba17a0528ef619728c295c16d50676",
+      "asset_checksum": "a7c5c12858a37f6ad1a491e60727cb6b3209a17a980feeca8670a6fa61dde315",
       "primary_muscles": [
         "Mat_Muscle_Shoulders"
       ],
@@ -560,7 +560,7 @@
       "name_en": "Dumbbell Lateral Raise",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_lateral_raise.glb",
-      "asset_checksum": "4d7c194a9fa4a187fe499c50067378ab27be69f93c576b8af556985e27cf248e",
+      "asset_checksum": "80b76d3ac4b5acb3f88b8ac5a550814c0ecc064bf3a4cd4204140a415bf3620e",
       "primary_muscles": [
         "Mat_Muscle_Shoulders"
       ],
@@ -607,7 +607,7 @@
       "name_en": "Cable Face Pull",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/cable_face_pull.glb",
-      "asset_checksum": "edec01cc715549a9215b857d08d058fa095ce13928e38f7ec97a5a14ed1b10ad",
+      "asset_checksum": "01c5f6f2592a5bccfbd5443db935d4a9132d7e574bd04e1186447fd16d059029",
       "primary_muscles": [
         "Mat_Muscle_Shoulders",
         "Mat_Muscle_Traps"
@@ -654,7 +654,7 @@
       "name_en": "Seated Dumbbell Shoulder Press",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_shoulder_press.glb",
-      "asset_checksum": "78bbd1346a5ca8e5b7d688c396a7e8445160e327cf955008f6d50f2c5fe1e70b",
+      "asset_checksum": "a9861f9d7ebd03f718feae23cb4e9aa6c8fae6b2c0257aab8a9c9813f26971d7",
       "primary_muscles": [
         "Mat_Muscle_Shoulders"
       ],
@@ -700,7 +700,7 @@
       "name_en": "Barbell Bicep Curl",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_bicep_curl.glb",
-      "asset_checksum": "4e53cf8c8a8def02bc4329f096c1d4b5071dd97be8b2ee157c683dda1fa4f911",
+      "asset_checksum": "001a71df53a71471d25421e36aa94be4d8b17056db3965bf8dee9e4e345bcc40",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -745,7 +745,7 @@
       "name_en": "Dumbbell Hammer Curl",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_hammer_curl.glb",
-      "asset_checksum": "496ea3cd6ea6cd7db5ab338bfc7b68b0a394585dffe83ca55ba45340c1f76425",
+      "asset_checksum": "76c9bcb281d42042b4a688f1efa3ffacbc7fe690a0270332ef83eb4b5de073cc",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -789,7 +789,7 @@
       "name_en": "Cable Bicep Curl",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/cable_bicep_curl.glb",
-      "asset_checksum": "427a45db436d31403a6fd532c90d64ca22b614a42e5852a656fc78d67c8ffbfe",
+      "asset_checksum": "c7cc0e6a2b4420557a05bedc0ba65898ef4a7a9c7f95fee7b6458191500c21e8",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -833,7 +833,7 @@
       "name_en": "Cable Tricep Pushdown",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/cable_tricep_pushdown.glb",
-      "asset_checksum": "ec91fff932267c6de08d96056bcc4fd5a1078c30ebcac5f2fd066c96eaea07f4",
+      "asset_checksum": "d57aca94bb5e6801dd5e55b2671cb6c636fd8b552eb4f49db63241d9daa3f624",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -877,7 +877,7 @@
       "name_en": "Overhead Dumbbell Tricep Extension",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/overhead_dumbbell_tricep_ext.glb",
-      "asset_checksum": "db61b532afff57665abe2fcf8c85de08fbaba2d16ad3b72b4d09cea6e1cecf5d",
+      "asset_checksum": "b9d9344ae040748897b94a4e9212403666d8cf885ca35864bf7d9e0cdb6a3610",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -921,7 +921,7 @@
       "name_en": "Close-Grip Bench Press",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/close_grip_bench_press.glb",
-      "asset_checksum": "57e1d07730471c1fbd9f01a3bfb4cab7a35a4ead573c41600eba5101038122dd",
+      "asset_checksum": "56fbaa00bd17427de63c8c7eaab3ffbc2325b08e9457383ddf4c89b99154d559",
       "primary_muscles": [
         "Mat_Muscle_Triceps",
         "Mat_Muscle_Chest"
@@ -968,7 +968,7 @@
       "name_en": "Barbell Back Squat",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_squat.glb",
-      "asset_checksum": "48064233d5d2c4776733c1098c3c5221849060905708b16156bb0fcb7b49ce71",
+      "asset_checksum": "cb1dead8e577ee86cc7fa914640dd7b7f0c0e1c81661b063f739edec29df6202",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -1029,7 +1029,7 @@
       "name_en": "Goblet Squat",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/goblet_squat.glb",
-      "asset_checksum": "3dc25df854bbe9e59de1d95db42117aad5ef7f784632577229598edf7e087c7d",
+      "asset_checksum": "a907ee135f46060e4e24b782cc669e40351c9e689f91cde9615dafc1664e0f1c",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -1076,7 +1076,7 @@
       "name_en": "Romanian Deadlift",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/romanian_deadlift.glb",
-      "asset_checksum": "3a3cd4484950ca0d75d944bae099bc91076648b2bb89f9ea23c461c9b3ef957e",
+      "asset_checksum": "d071622cbac870d0a92049c9d4ec27d3f1d246512b0147d659eaf64383b669ac",
       "primary_muscles": [
         "Mat_Muscle_Hamstrings",
         "Mat_Muscle_Glutes"
@@ -1124,7 +1124,7 @@
       "name_en": "Machine Leg Press",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/leg_press.glb",
-      "asset_checksum": "57658938fd43227f20d722305dd4295d1236c4f2831fa58bf92f0ae37e2dd57c",
+      "asset_checksum": "c88e008d877ad11e07827959abace3b9607cd98cf5d6a08b7d46ab2b4cff5a39",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -1170,7 +1170,7 @@
       "name_en": "Dumbbell Walking Lunge",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/walking_lunge.glb",
-      "asset_checksum": "edd178e4a9eedc3c577f35892d859b5fe759165ad04d46abd7da7b8b83027ba7",
+      "asset_checksum": "e8df45b5ddc5b1ecbee6b0ff07af0697376da3f793f56b1ab5942a782dbc3522",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -1219,7 +1219,7 @@
       "name_en": "Seated/Lying Leg Curl",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/leg_curl_machine.glb",
-      "asset_checksum": "ddf0526e6c92c50a3830260e60f155c6ad8fde7d6e61e5894d45bc5f95c367b3",
+      "asset_checksum": "c213e7147d72d8355bf6124a73e9865caaffe6faad7e66d2a739693d95563820",
       "primary_muscles": [
         "Mat_Muscle_Hamstrings"
       ],
@@ -1263,7 +1263,7 @@
       "name_en": "Standing Calf Raise",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/standing_calf_raise.glb",
-      "asset_checksum": "636b91e3a525bad7f9f2654bd759b608cc273ca903fd3488aec09878b75be0ca",
+      "asset_checksum": "16dc5ed9042e6626ca36d4582a94b6140e8b7b44c64d5b42a1dded1fe1112bcd",
       "primary_muscles": [
         "Mat_Muscle_Calves"
       ],
@@ -1308,7 +1308,7 @@
       "name_en": "Forearm Plank",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/plank.glb",
-      "asset_checksum": "4f9df0659cd389a358ff6b38423fc35b92a3fd244b31ca7bd9c195422afd0e47",
+      "asset_checksum": "968ce08faada09c9d143faf9b89c2a715614f3eafbd650630bfa197ead9812cb",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -1354,7 +1354,7 @@
       "name_en": "Hanging Leg Raise",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/hanging_leg_raise.glb",
-      "asset_checksum": "e664de0abd1b8ff159f0c46352fb014b3b60bb3e24ccb59bf3a76d34090d5de3",
+      "asset_checksum": "41a2acb369256f1a82a11fb76c931f1be51d83f54aa37673d2d3b9fd1f4d1560",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -1400,7 +1400,7 @@
       "name_en": "Kettlebell Swing",
       "equipment_type": "KETTLEBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/kettlebell_swing.glb",
-      "asset_checksum": "fdfd458af8673b99bc997b6004cc865ed9b9faf6c40c85711b880404e2858a5d",
+      "asset_checksum": "8e69d98d4077822216fd95d167ced648b830f9688b9870ea3bc8577416af3a75",
       "primary_muscles": [
         "Mat_Muscle_Glutes",
         "Mat_Muscle_Hamstrings"
@@ -1448,7 +1448,7 @@
       "name_en": "Wide-Grip Pull-up",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/wide_grip_pullup.glb",
-      "asset_checksum": "403dcadee88ec47a74899cf37048aa8b8f5d47cdc813a88601e569b6227eca60",
+      "asset_checksum": "8419fdb59a91ae7cbcb3a21bcd39b6b2456362506383fbef244405b48f3b1ca4",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats"
       ],
@@ -1495,7 +1495,7 @@
       "name_en": "Straight-Arm Cable Pulldown",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/straight_arm_cable_pulldown.glb",
-      "asset_checksum": "07cf71166b5d6557c16898499ed481f5052245d6cfa4ea3b3d5ffd2a3d12f236",
+      "asset_checksum": "86f91910840ba0bba20078809e84baead1004f07c38acceb2a19da5da0d2da53",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats"
       ],
@@ -1541,7 +1541,7 @@
       "name_en": "Incline Dumbbell Curl",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/incline_dumbbell_curl.glb",
-      "asset_checksum": "15ffc4258b0613c2bb86fbfbc4092e74949ef8a9e69840931dda5cc17ccc111a",
+      "asset_checksum": "11a432dbbb86bae29d7c873bfdfbca004160c27a42675716338045e6314b714c",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -1585,7 +1585,7 @@
       "name_en": "Skull Crusher",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/skull_crusher.glb",
-      "asset_checksum": "d1d809dfd54b0908f60d7c1538a3197a35819086b5481d564557d67d124d2e0a",
+      "asset_checksum": "82b2602eb28792fdd8f54229413d716a7bcc95c450c7046b50cc812dc4a76a9d",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -1630,7 +1630,7 @@
       "name_en": "Leg Extension",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/leg_extension.glb",
-      "asset_checksum": "e1b6f4a5723bc1549cb0de60325a1f439adea6ab83ba19e2c4ca193b1d0f7151",
+      "asset_checksum": "67fabc4169340484c71cb06f86dff9105650801e91dc770580a673c9e2c363d8",
       "primary_muscles": [
         "Mat_Muscle_Quads"
       ],
@@ -1674,7 +1674,7 @@
       "name_en": "Seated Leg Curl",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/seated_leg_curl.glb",
-      "asset_checksum": "497731f1e64945d2f32bf9aaebac32a06f6193a529c23121f61c2763e8ed0359",
+      "asset_checksum": "4e5e284d3f795ef37c24b4e6c0d98660704d7f465b4deac29f2666352531a450",
       "primary_muscles": [
         "Mat_Muscle_Hamstrings"
       ],
@@ -1718,7 +1718,7 @@
       "name_en": "Barbell Hip Thrust",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_hip_thrust.glb",
-      "asset_checksum": "0c2d4dc5bba0b63b85bfcf0f23a238140a4449d0579fe82ca8e9d2d20c3b63f3",
+      "asset_checksum": "886737ebde6fc272921addf06355a9450372108475fa7873d7b7a56c02f6e1e8",
       "primary_muscles": [
         "Mat_Muscle_Glutes"
       ],
@@ -1765,7 +1765,7 @@
       "name_en": "Cable Glute Kickback",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/cable_glute_kickback.glb",
-      "asset_checksum": "5b810a745809fb1d757be84bc074504e118fb2e93774ea8c6960565528a59257",
+      "asset_checksum": "78065a5f5df8d43edc78302d536aff5405fdcf804f8b29f3f880b5d741482616",
       "primary_muscles": [
         "Mat_Muscle_Glutes"
       ],
@@ -1811,7 +1811,7 @@
       "name_en": "Cable Crunch",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/cable_crunch.glb",
-      "asset_checksum": "e3efaaf340b23e0eca123fde79f6a999b889a81023142bdf41ad338fff5f9112",
+      "asset_checksum": "73177f34ee04aae075559e8473f07f0b3da10e47d2a5805536ff4afde976cd70",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -1856,7 +1856,7 @@
       "name_en": "Incline Barbell Bench Press",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/incline_barbell_bench_press.glb",
-      "asset_checksum": "66efbce3f7bc4d59cbf684f2cd343f43582cf94e64737244c693fc7e99fcb069",
+      "asset_checksum": "a0c11d34128dd991ff9bf53c52b055597482dc19d7cf196e0b100e4f902e9594",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -1918,7 +1918,7 @@
       "name_en": "Decline Barbell Bench Press",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/decline_barbell_bench_press.glb",
-      "asset_checksum": "ff4c94745d53c0b80c0e8fe4bcffdb7ba929a66f812e2583ed129a7178942ec3",
+      "asset_checksum": "f08db1a5cecfe1f5ee34915e1f509dab5f2de94a77a7730b6345b34db60c383c",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -1980,7 +1980,7 @@
       "name_en": "Dumbbell Chest Fly",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_chest_fly.glb",
-      "asset_checksum": "a3380e67f1a3de9a2abbc96c61e7704c58df019d5b67a004fdef53c445c61038",
+      "asset_checksum": "cd977f9db984e0db4bd774c720a28f75e7fdf46869b68a6979e63d4a4f02394e",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -2042,7 +2042,7 @@
       "name_en": "Pec Deck Machine Fly",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/pec_deck_fly.glb",
-      "asset_checksum": "25f1380036825ce256971bd47ddb8e1656fb1a8ef0c54b94149308b90bb2c13e",
+      "asset_checksum": "9537e04fe7a96e0c0706d842cbfdffb15ec0950f3e69fce8e09b1c535fe622b5",
       "primary_muscles": [
         "Mat_Muscle_Chest"
       ],
@@ -2103,7 +2103,7 @@
       "name_en": "Dumbbell Pullover",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_pullover.glb",
-      "asset_checksum": "3d7e497cdbb68631cea3c561db51bac3e348ae7c53d25cf60ad45ec853987f3f",
+      "asset_checksum": "939206282f6ce77981235887fa74e0a8a7bd7ce923809b0fd0b3348a05b9560c",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Chest"
@@ -2165,7 +2165,7 @@
       "name_en": "T-Bar Row",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/t_bar_row.glb",
-      "asset_checksum": "cefd231e285674a6e45916773e94a08c1c602a28ec923f6c7ecacec9797b16ac",
+      "asset_checksum": "b877879d70edf147ebade459fd7fdcfe7fd5b605d3dda36ff85b0581bf8d0256",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Traps"
@@ -2229,7 +2229,7 @@
       "name_en": "Chest-Supported Dumbbell Row",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/chest_supported_dumbbell_row.glb",
-      "asset_checksum": "654803781a7b7c2efb5d3bd6924db821360967cf55b1fd9f4b3e40c23e794bf8",
+      "asset_checksum": "625739087c491a8741b3ff76e137bb99c0acab6825d3328971f4171fa8da7248",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Traps"
@@ -2292,7 +2292,7 @@
       "name_en": "Barbell Shrug",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_shrug.glb",
-      "asset_checksum": "e1c6addc55fdad86867055098e43d891373402f82f0f2b1686c31f9dd5d76ef2",
+      "asset_checksum": "948ed8d9420b3d3c06d774890c039bd30eecfee7fe1b5b1aeada2ee7b58d42fb",
       "primary_muscles": [
         "Mat_Muscle_Traps"
       ],
@@ -2353,7 +2353,7 @@
       "name_en": "Dumbbell Shrug",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_shrug.glb",
-      "asset_checksum": "560d1dc5c7c845269b712aa85f17d7c94d18fdc7391cf71c599c537f339177a0",
+      "asset_checksum": "0b85bcdab7a05d723d0485421f028a8f54b6d309c01da34c0f18d7bf20e41164",
       "primary_muscles": [
         "Mat_Muscle_Traps"
       ],
@@ -2414,7 +2414,7 @@
       "name_en": "Arnold Dumbbell Press",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/arnold_press.glb",
-      "asset_checksum": "d0c16dc3e76dfa71686a8c93e4a13a948b59add854d745cb5ed331444b27ea5a",
+      "asset_checksum": "8ca7370ff45038481084848ae03f7a9dd4530d48c91ef495e8739d652a6847bf",
       "primary_muscles": [
         "Mat_Muscle_Shoulders"
       ],
@@ -2476,7 +2476,7 @@
       "name_en": "Dumbbell Rear Delt Fly",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_rear_delt_fly.glb",
-      "asset_checksum": "2f506fcfb4bcd059a5a0a0c68f9c8b5cfe98c120ad66fd45e2bfab9fee4f9b56",
+      "asset_checksum": "d49cd984d8808e05a64e1698e707bcaeb71c01ce779fc09d53aa71815dfc363d",
       "primary_muscles": [
         "Mat_Muscle_Shoulders",
         "Mat_Muscle_Traps"
@@ -2539,7 +2539,7 @@
       "name_en": "Dumbbell Front Raise",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_front_raise.glb",
-      "asset_checksum": "8105f30be488f9c5a151028231830a96f644bba0b58a7064b53b38125c889179",
+      "asset_checksum": "95f2f936195657a824e1e87ef64f625cb25dc24b7a950039f01e9d16d9bfaf50",
       "primary_muscles": [
         "Mat_Muscle_Shoulders"
       ],
@@ -2601,7 +2601,7 @@
       "name_en": "Barbell Upright Row",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/barbell_upright_row.glb",
-      "asset_checksum": "ffa462cac29d607b60c41dd846dbc43171aed25df5668615c15e79ed0b2b7205",
+      "asset_checksum": "fd07669c4b67f88e00e1300452b738c69c4daa8dfb3afa89d50187b2e265c26a",
       "primary_muscles": [
         "Mat_Muscle_Shoulders",
         "Mat_Muscle_Traps"
@@ -2663,7 +2663,7 @@
       "name_en": "Preacher Curl",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/preacher_curl.glb",
-      "asset_checksum": "4bc1fc2d9cf02632d4f1d6bec018863b13c6f74a3401d36c3c05c94b929a7e47",
+      "asset_checksum": "35304227a40780024090ab4eccc11af22f7f072d67eadb6814a8b4968eed8d5a",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -2722,7 +2722,7 @@
       "name_en": "Dumbbell Concentration Curl",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/concentration_curl.glb",
-      "asset_checksum": "813a791690c4729b8ff02588d23e6acb18405cd37584ca04059fb2750d0ac60f",
+      "asset_checksum": "6e2a198eb9218b277660696b9bef864b2570607de7ab61503db9d6f6db4976b1",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -2782,7 +2782,7 @@
       "name_en": "EZ-Bar Reverse Curl",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/ez_bar_reverse_curl.glb",
-      "asset_checksum": "4e53cf8c8a8def02bc4329f096c1d4b5071dd97be8b2ee157c683dda1fa4f911",
+      "asset_checksum": "001a71df53a71471d25421e36aa94be4d8b17056db3965bf8dee9e4e345bcc40",
       "primary_muscles": [
         "Mat_Muscle_Biceps"
       ],
@@ -2842,7 +2842,7 @@
       "name_en": "Dumbbell Tricep Kickback",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_tricep_kickback.glb",
-      "asset_checksum": "8171d8bac5cbd40208c7601457a880de5ee12c2e44b95e9d5e19323c40a69317",
+      "asset_checksum": "efc04ed369c867b03a8322c44d277ffb366d2996c35f46ddbbd895a7b56ce1d9",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -2904,7 +2904,7 @@
       "name_en": "Cable Overhead Tricep Extension",
       "equipment_type": "CABLE",
       "model_3d_glb_url": "assets/3d_bundled/clips/cable_overhead_tricep_ext.glb",
-      "asset_checksum": "11fce68192c3984752e66eafcd7d09cfac374780b49c1ff8ad1dcd35f10e8fe3",
+      "asset_checksum": "537b2eb366fd34eb88f499a0b5b8c62a4d39489b89eec7005683489757169089",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -2964,7 +2964,7 @@
       "name_en": "Barbell Front Squat",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/front_squat.glb",
-      "asset_checksum": "059470c87fafe97360a556c65b0db3b4e74e8bd59349e41a57b02fdf7f9d59dd",
+      "asset_checksum": "93c8040b86448160b6ed2bb1b79b888d711a70e356811a5be530d926ed36db45",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -3027,7 +3027,7 @@
       "name_en": "Sumo Deadlift",
       "equipment_type": "BARBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/sumo_deadlift.glb",
-      "asset_checksum": "c6c97a78e3ae290843369319ecc52b7b8c089a31db0a562768c7f9ca01da635e",
+      "asset_checksum": "9e6fce63ab9fb97fdc32a5ba1ccf497ab1cf342eb6b34c841a3669da137f6901",
       "primary_muscles": [
         "Mat_Muscle_Glutes",
         "Mat_Muscle_Hamstrings",
@@ -3091,7 +3091,7 @@
       "name_en": "Dumbbell Bulgarian Split Squat",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/bulgarian_split_squat.glb",
-      "asset_checksum": "335c8af8c3a42a3851f2a8c87c48eea5f6cb7f09411301b361383cf351773fae",
+      "asset_checksum": "c98978d3bf7245b9a17dee49917a0fe643b4b69d752ff71dd7fbf893d866bdaf",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -3154,7 +3154,7 @@
       "name_en": "Hack Squat Machine",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/hack_squat_machine.glb",
-      "asset_checksum": "38c6c5d79c026ef50327bacc9ac08f9aa69e8da45a6b381e391c65873700e411",
+      "asset_checksum": "9bdca3f27fd1df3dda7a33514d7c2d2170a5769ccd9c612d8eeda6f87ee14f11",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -3217,7 +3217,7 @@
       "name_en": "Dumbbell Step-Up",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/dumbbell_step_up.glb",
-      "asset_checksum": "22820ec21f8b1dc485ef728d3a18be5f999f07aec1de4ddf0757b09eed69a951",
+      "asset_checksum": "fc93c020aeb2df5f887fede169984f8346f35644697fdac25201d96138baf4ca",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -3280,7 +3280,7 @@
       "name_en": "Seated Calf Raise",
       "equipment_type": "MACHINE",
       "model_3d_glb_url": "assets/3d_bundled/clips/seated_calf_raise.glb",
-      "asset_checksum": "2cb03cd25d13681a995f7d5462503a2dcbf34d4c2d3882e319b8e6c0d0532fd3",
+      "asset_checksum": "1afceb4b908be124dcac2760d65b97e71bf9ee95379938a57149d840ba8636be",
       "primary_muscles": [
         "Mat_Muscle_Calves"
       ],
@@ -3337,7 +3337,7 @@
       "name_en": "Farmer's Walk",
       "equipment_type": "DUMBBELL",
       "model_3d_glb_url": "assets/3d_bundled/clips/farmers_walk.glb",
-      "asset_checksum": "f0b49f4e8feed48fb0074264127cabaacdfc9b8b113865527c3ad179cfc053ec",
+      "asset_checksum": "44a1083c0f687a4c8dc1de056f8fb7ee547664d22466de55de282abd3dfef34f",
       "primary_muscles": [
         "Mat_Muscle_Traps",
         "Mat_Muscle_Abs_Core"
@@ -3401,7 +3401,7 @@
       "name_en": "Chest Dip",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/chest_dip.glb",
-      "asset_checksum": "fb7ef0ef66aa3fe236846abd9898a03ce00f67a1f6a5a019e63fdbf5ffe30bd8",
+      "asset_checksum": "68be4e6896c7cb4179f19da1882b8464f219ddb3760c265ac41491cd256d7b69",
       "primary_muscles": [
         "Mat_Muscle_Chest",
         "Mat_Muscle_Triceps"
@@ -3463,7 +3463,7 @@
       "name_en": "Tricep Bench Dip",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/tricep_bench_dip.glb",
-      "asset_checksum": "7fa3a5cd08552ec94d7cdf45ae67b0a1c6cedf95063c436d7ab9e597fb2bbaff",
+      "asset_checksum": "f3beb9488c0074234c109aa7658897bb45c0d916784cccfa6ae8cfb05649734b",
       "primary_muscles": [
         "Mat_Muscle_Triceps"
       ],
@@ -3525,7 +3525,7 @@
       "name_en": "Diamond Push-Up",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/diamond_push_up.glb",
-      "asset_checksum": "7c410d9d8b888d4335791e970c2ef5925bd3b51a7bc091b07884d2bfc68f6b43",
+      "asset_checksum": "5f74295944fafc21725cba3f273dac418b8277dde3eb4190d6003f251387627e",
       "primary_muscles": [
         "Mat_Muscle_Triceps",
         "Mat_Muscle_Chest"
@@ -3587,7 +3587,7 @@
       "name_en": "Decline Push-Up",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/decline_push_up.glb",
-      "asset_checksum": "626d146777e03ed5467dad62235757cd057ad462a24fdc470871db0cdc1dbd32",
+      "asset_checksum": "a1ec11911a11f1578acd6e85d0a58a787eb865d1aa5ebca19c47d025b26baf0f",
       "primary_muscles": [
         "Mat_Muscle_Chest",
         "Mat_Muscle_Shoulders"
@@ -3649,7 +3649,7 @@
       "name_en": "Pike Push-Up",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/pike_push_up.glb",
-      "asset_checksum": "098881e54447f76e4df7b6e9b4bd239574a46663aaa14b45716f4f994e763b60",
+      "asset_checksum": "9c9ad81eae6c594dc03284d1595973f489052d884c29950388f8d52416592656",
       "primary_muscles": [
         "Mat_Muscle_Shoulders",
         "Mat_Muscle_Triceps"
@@ -3712,7 +3712,7 @@
       "name_en": "Archer Push-Up",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/archer_push_up.glb",
-      "asset_checksum": "b1a93b1bb72a6f76085631b7d305da6a7544d05f3e645870d74c9ec6c9b50ba3",
+      "asset_checksum": "9e8781e1d162a883ad3fe35727f7181202d1d91f2a78839de41599bebbbb1f9e",
       "primary_muscles": [
         "Mat_Muscle_Chest",
         "Mat_Muscle_Triceps"
@@ -3775,7 +3775,7 @@
       "name_en": "Chin-Up",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/chin_up.glb",
-      "asset_checksum": "9fb31259c9be43fd3acb56f48768a06ceb9177f5330f59cddb5d518c4a6ffa21",
+      "asset_checksum": "d99eec27106a2d6153ab34b074851d955ca0ff018e2fba7779d9ee9c09b9d287",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Biceps"
@@ -3838,7 +3838,7 @@
       "name_en": "Inverted Row",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/inverted_row.glb",
-      "asset_checksum": "3ace9d9c7d669766dcaccf5024d42999964818d4ed7b4e1f13947497ea54f056",
+      "asset_checksum": "6907df77e81370270e34565c3211d2898e44a00c75cc9820f031a3bcd3a70644",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Traps"
@@ -3902,7 +3902,7 @@
       "name_en": "Bar Muscle-Up",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/muscle_up.glb",
-      "asset_checksum": "657cbe652eaf8db0e16de0b9689291f6628c2338f0dc18fd0a59dd600a4cfb34",
+      "asset_checksum": "9f0dd47be834bb63b45145156197fbfdc264c6c6f4115762a635b9353b0d1cf5",
       "primary_muscles": [
         "Mat_Muscle_Back_Lats",
         "Mat_Muscle_Chest",
@@ -3967,7 +3967,7 @@
       "name_en": "Bodyweight Squat",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/bodyweight_squat.glb",
-      "asset_checksum": "211e95943c7e1ae3c1287478368aaae105a13506863b3aa486fd07609ed01c98",
+      "asset_checksum": "388ed0f15a3bec7a42587f1e67d0f6b74886c83290ce6d7a627833c0e49fb763",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -4029,7 +4029,7 @@
       "name_en": "Pistol Squat",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/pistol_squat.glb",
-      "asset_checksum": "8f5a34312f9988e95aa11ca385ffac0819626240da2292fa16e059827562c5bd",
+      "asset_checksum": "8f402bc5c2eeb66727143d7cfb0f873b0f83cb08f48a598d898c2ab559c8468d",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes"
@@ -4092,7 +4092,7 @@
       "name_en": "Glute Bridge",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/glute_bridge.glb",
-      "asset_checksum": "2716e004ff2c0ce06a83ac7ed23d6400d874fbe1ca6bfe4758fe0a023d71acb7",
+      "asset_checksum": "6293cbcd9443ab3120e5d0d9bf2d0e926db74b4367dce2e931cd207bb5e65a73",
       "primary_muscles": [
         "Mat_Muscle_Glutes"
       ],
@@ -4154,7 +4154,7 @@
       "name_en": "Nordic Hamstring Curl",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/nordic_hamstring_curl.glb",
-      "asset_checksum": "9f5f69647bd7c71d63e0881669f867e2cdd6c12ebd61e86353d7c4f0562e7084",
+      "asset_checksum": "07b2432e6737e95105cc06e48d00c53064fdec41a977bfdc6ef77abff61a01f3",
       "primary_muscles": [
         "Mat_Muscle_Hamstrings"
       ],
@@ -4216,7 +4216,7 @@
       "name_en": "Wall Sit",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/wall_sit.glb",
-      "asset_checksum": "cad9462c3ba937c2825886db8381d95c8cf080dbc2493c93f81d7ab0cc4612ff",
+      "asset_checksum": "49b29cf0e706f67372119f67c5839bbbcbf79579cc289b921547ea913d6aa184",
       "primary_muscles": [
         "Mat_Muscle_Quads"
       ],
@@ -4278,7 +4278,7 @@
       "name_en": "Forearm Side Plank",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/side_plank.glb",
-      "asset_checksum": "88fe3ae5b7069b4ef62e9c18224b2ca7d63b6486af0a375a5eba98537305c23f",
+      "asset_checksum": "d35eae3a7a33e7b3f5b4470346cd30b6af7e442f365664d82d3540b4866069c7",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -4340,7 +4340,7 @@
       "name_en": "Hollow Body Hold",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/hollow_body_hold.glb",
-      "asset_checksum": "4f5b7f50e6abb12219ce3bb9b7a0cb9eae630a4023fd560be220ea4890d4dd7c",
+      "asset_checksum": "4b809aea79111dab1f84a6e78094d4bcbaeb5413a6a78090b6d8abcb3c274801",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -4401,7 +4401,7 @@
       "name_en": "L-Sit Hold",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/l_sit_hold.glb",
-      "asset_checksum": "12ae9fab4e43b3a32ccbb4b08ba4e9dcc1ae7f39755c6b31ec663be6b8d71638",
+      "asset_checksum": "57c03f8acff4702e219d919d05c0302e5e68676bb06127e80199d7e5b60de526",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core",
         "Mat_Muscle_Quads"
@@ -4464,7 +4464,7 @@
       "name_en": "Superman Back Extension",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/superman_back_extension.glb",
-      "asset_checksum": "0130e435d385e2723ee7c1e09433b68282b46205de3f321e28c250d190d4d4e2",
+      "asset_checksum": "ce1c7b3e7c15deb3657cf69496697b87192eba911b8272745be198b6f9544c5c",
       "primary_muscles": [
         "Mat_Muscle_Glutes",
         "Mat_Muscle_Hamstrings",
@@ -4528,7 +4528,7 @@
       "name_en": "Ab Wheel Rollout",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/ab_wheel_rollout.glb",
-      "asset_checksum": "7b60e18b3eb7c87177e47cc61c970c2699b1bbbc15349ea2c2649ef80c55f7d3",
+      "asset_checksum": "9780f95b3f246056cbd5dce302895e7dc2c59d47459479dd8501769dd8f770d8",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -4591,7 +4591,7 @@
       "name_en": "Dead Bug",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/dead_bug.glb",
-      "asset_checksum": "29299a85c47a84e3ada0ac7e18d929cb26503d6c830eac86d2076fb86c3e0f36",
+      "asset_checksum": "e446a4e614045a61c6d0b8ecafc7a34ad2a594fe7a9294210873324e6d17fbaa",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -4651,7 +4651,7 @@
       "name_en": "Bird Dog",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/bird_dog.glb",
-      "asset_checksum": "3d3b385b2c538c5ddcf4190a63802a3ffadaa6cf36aa0bb908492d18573c475d",
+      "asset_checksum": "592fea671f28aaf56fc32a0c0a61414d7394797de54d2b0c3349df42f683edf7",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core",
         "Mat_Muscle_Glutes"
@@ -4714,7 +4714,7 @@
       "name_en": "Russian Twist",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/russian_twist.glb",
-      "asset_checksum": "a42ca416d2d02abb01049032dc2a4eb25f022a09dbaa681ca2fcf010c2bd0cac",
+      "asset_checksum": "433e8d0cda818c6d369ce7df8f948b5bdc4ad5b568a46c4d3cebdbb38f69dda3",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -4774,7 +4774,7 @@
       "name_en": "Bicycle Crunch",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/bicycle_crunch.glb",
-      "asset_checksum": "823f78995e67b25acd72f621cbbd7ce6f10931289eb09745720e4f8317a8272f",
+      "asset_checksum": "47400f1abf21dabc0801d9a91129f8c71b1c5628ee4f73e5607044ae3ce853d9",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -4833,7 +4833,7 @@
       "name_en": "Dragon Flag",
       "equipment_type": "BODYWEIGHT",
       "model_3d_glb_url": "assets/3d_bundled/clips/dragon_flag.glb",
-      "asset_checksum": "9c2133fa57b4fc2ea842941983e1acc10b4beea87e3e91872d83dae96d0c0904",
+      "asset_checksum": "485fbb256296c65ccd389d4690e8ed2365cf0503c5c7cf51f13f07303acc4caa",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -4896,7 +4896,7 @@
       "name_en": "Resistance Band Pull-Apart",
       "equipment_type": "BAND",
       "model_3d_glb_url": "assets/3d_bundled/clips/band_pull_apart.glb",
-      "asset_checksum": "e9d28c7abde00010b63052ce8986b6362915dbe6e3db2510a8344f4ddae29b60",
+      "asset_checksum": "d1ae58a7b3c685998ba01e314b2dd17f0d84c036acfa9425c33c79e217f9e26e",
       "primary_muscles": [
         "Mat_Muscle_Shoulders",
         "Mat_Muscle_Traps"
@@ -4958,7 +4958,7 @@
       "name_en": "Band Pallof Press",
       "equipment_type": "BAND",
       "model_3d_glb_url": "assets/3d_bundled/clips/band_pallof_press.glb",
-      "asset_checksum": "53d4458a996a0d726c1a560d4a205072ea2752d07edce0ff342edae0530faa31",
+      "asset_checksum": "effeee68a9af9167890024eedf95834cdf9da9cbd214eeea05fd842ef9d905d2",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core"
       ],
@@ -5020,7 +5020,7 @@
       "name_en": "Burpee",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/burpee.glb",
-      "asset_checksum": "a8776508872ed7bca7ad7ea2664866bb7c8401c1ccdec0e04c6323f7d16e0deb",
+      "asset_checksum": "3d56e52023d6c3b82561a88b400598092c67aeaa6aef0f81c933954f8d946c53",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Chest",
@@ -5085,7 +5085,7 @@
       "name_en": "Mountain Climber",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/mountain_climber.glb",
-      "asset_checksum": "2c51c476bd333d8645ad4cee9e7c9a1c511297da0e12a68463d2b1f6c34b2161",
+      "asset_checksum": "9e47ce0f87b77db1123175298e3ddf3e763284b50f45a352bfcee2284ef71383",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core",
         "Mat_Muscle_Quads"
@@ -5149,7 +5149,7 @@
       "name_en": "Jumping Jack",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/jumping_jack.glb",
-      "asset_checksum": "f8321cab9dca3e26d142331c60206ed85d5da8e0494d69d49db6dc5194da7c82",
+      "asset_checksum": "4548a179f50a8222423e6feeb91c09ba9e49c9d9852aa054ecfa0dea2c8b9b1d",
       "primary_muscles": [
         "Mat_Muscle_Calves",
         "Mat_Muscle_Shoulders"
@@ -5212,7 +5212,7 @@
       "name_en": "High Knees",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/high_knees.glb",
-      "asset_checksum": "c9a11d09fe8e29f8d7f28d738547abd8becceb9e00b2b78db7d9ec9ff5d7a776",
+      "asset_checksum": "7c84aeb92faed2fd8e7534d5c636603e650f23b22aa86a826d2c988515bda298",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Abs_Core",
@@ -5276,7 +5276,7 @@
       "name_en": "Jump Squat",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/jump_squat.glb",
-      "asset_checksum": "439c1881ae3623e65ea75f697b33595b7afa99919a18703dbe6fb58de1b19d0c",
+      "asset_checksum": "3d608c5446d152125ef7f19b98c26b7153bbd2b73f40a709c12d5b30c4827e13",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes",
@@ -5339,7 +5339,7 @@
       "name_en": "Box Jump",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/box_jump.glb",
-      "asset_checksum": "eeb78e7d03249243f072a5750fb769b1ae5b4d5788af1345ba061cf18329f7d1",
+      "asset_checksum": "da543010588a174e7c898af573757315dd2d5bbd7181d371dad37385a8a12b01",
       "primary_muscles": [
         "Mat_Muscle_Quads",
         "Mat_Muscle_Glutes",
@@ -5402,7 +5402,7 @@
       "name_en": "Skater Jump",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/skater_jump.glb",
-      "asset_checksum": "cce7f7baa9feba975a7667fd14f1042f3e6d89829849ffc32f23273b635c4d9d",
+      "asset_checksum": "24cd3a387c7ed2ec4afaf72a07d362c67b1979f997a12643fc6c3523596e0387",
       "primary_muscles": [
         "Mat_Muscle_Glutes",
         "Mat_Muscle_Quads",
@@ -5466,7 +5466,7 @@
       "name_en": "Jump Rope",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/jump_rope.glb",
-      "asset_checksum": "e66fea9967ec2334a7f7c74f59b2c6d8fe5d51d9920729d833774a2ecd8aba26",
+      "asset_checksum": "f135ac780e61e6514983d6c834be4b6a0eaa67143de003d6242a0a0779a6dd83",
       "primary_muscles": [
         "Mat_Muscle_Calves"
       ],
@@ -5528,7 +5528,7 @@
       "name_en": "Battle Rope Alternating Wave",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/battle_rope_wave.glb",
-      "asset_checksum": "ffe47b5bf71ef09a4f321d802ba47191a477994615cf5f9f10c740fb505afb5e",
+      "asset_checksum": "2764bd239d42d0a03f096b7015e653208ddaa2f6eaa0b9be6ff93f2aed27d319",
       "primary_muscles": [
         "Mat_Muscle_Shoulders",
         "Mat_Muscle_Abs_Core"
@@ -5592,7 +5592,7 @@
       "name_en": "Bear Crawl",
       "equipment_type": "CARDIO",
       "model_3d_glb_url": "assets/3d_bundled/clips/bear_crawl.glb",
-      "asset_checksum": "cd43c2fcf83659b9d52a945fe61261793d45e5725da6aee60f2305ed748fd058",
+      "asset_checksum": "f5a786ed7c35b5f5967bb8c4567b43b2ae7b5545e25446fd1fe06897172b216b",
       "primary_muscles": [
         "Mat_Muscle_Abs_Core",
         "Mat_Muscle_Shoulders",

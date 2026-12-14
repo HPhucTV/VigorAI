@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../network/dio_client.dart';
+import 'app_tokens.dart';
+
+export 'app_tokens.dart';
 
 class AppColors {
   AppColors._();
@@ -30,6 +33,40 @@ class AppColors {
   static const Color darkElevated = Color(0xFF19202C);
   static const Color darkCardBorder = Color(0x14FFFFFF);
   static const Color darkNavBar = Color(0xFF141923);
+
+  // San khau 3D, Login Hero & Telemetry Canvas (gom toan bo hex cung vao Design Tokens)
+  static const Color stageCanvas = Color(0xFF12161F);
+  static const Color stageGradientTop = Color(0xFF192336);
+  static const Color stageGradientBottom = darkScaffold;
+  static const Color loginGradientTop = Color(0xFF1A2436);
+  static const Color loginGradientBottom = Color(0xFF07090D);
+  static const Color heroDarkStart = Color(0xFF151C28);
+  static const Color heroDarkEnd = Color(0xFF0C1017);
+  static const Color darkTrack = Color(0xFF232C3D);
+  static const Color darkMutedText = Color(0xFF8B95A5);
+  static const Color mutedSlate = Color(0xFF94A3B8);
+  static const Color slateLight = Color(0xFFCBD5E1);
+  static const Color slateMedium = Color(0xFF64748B);
+  static const Color slateDark = Color(0xFF475569);
+  static const Color voltLight = Color(0xFFE6FF5C);
+  static const Color voltDeep = Color(0xFF9BE000);
+  static const Color innerPlateCyan = Color(0xE038BDF8);
+
+  // Mau banh ta Olympic (Plate Calculator) & Bounding Box AI Food YOLO
+  static const Color plateBlue = Color(0xFF1E88E5);
+  static const Color plateYellow = Color(0xFFFDD835);
+  static const Color plateGreen = Color(0xFF43A047);
+  static const Color plateSilver = Color(0xFFB0BEC5);
+  static const Color plateRed = Color(0xFFE53935);
+  static const Color plateOrange = Color(0xFFFB8C00);
+  static const Color barbellSteel = Color(0xFF90A4AE);
+  static const Color barbellSleeve = Color(0xFFCFD8DC);
+  static const List<Color> bboxPalette = <Color>[
+    Color(0xFFE53935),
+    Color(0xFF00BFA5),
+    Color(0xFFFB8C00),
+    Color(0xFF1565C0),
+  ];
 
   // Mau chuc nang Suc khoe
   static const Color hydrationBlue = Color(0xFF0EA5E9);
@@ -161,11 +198,13 @@ class AppTheme {
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
+        toolbarHeight: AppSizes.toolbarHeight,
+        titleSpacing: AppSpacing.md,
         backgroundColor: AppColors.lightScaffold,
         foregroundColor: colorScheme.onSurface,
         titleTextStyle: TextStyle(
           color: colorScheme.onSurface,
-          fontSize: 18,
+          fontSize: AppTypography.title,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.4,
         ),
@@ -175,14 +214,14 @@ class AppTheme {
         color: AppColors.lightCard,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: AppRadius.lgAll,
           side: const BorderSide(color: AppColors.lightCardBorder),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.lightCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: AppRadius.lgAll,
           side: const BorderSide(color: AppColors.lightCardBorder),
         ),
       ),
@@ -190,7 +229,7 @@ class AppTheme {
         backgroundColor: AppColors.lightCard,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: AppRadius.sheetTop,
         ),
       ),
       chipTheme: ChipThemeData(
@@ -199,7 +238,7 @@ class AppTheme {
         backgroundColor: AppColors.lightCard,
         selectedColor: AppColors.lightPrimary.withValues(alpha: 0.12),
         labelStyle: TextStyle(
-          fontSize: 12.5,
+          fontSize: AppTypography.label,
           fontWeight: FontWeight.w600,
           color: colorScheme.onSurface,
         ),
@@ -211,7 +250,7 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 11,
+            fontSize: AppTypography.micro,
             fontWeight: selected ? FontWeight.bold : FontWeight.w500,
             color: selected
                 ? AppColors.lightPrimary
@@ -229,38 +268,40 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFF8FAFC),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        fillColor: AppColors.lightElevated,
+        contentPadding: AppInsets.card,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.mdAll,
           borderSide: const BorderSide(color: AppColors.lightCardBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.mdAll,
           borderSide: const BorderSide(color: AppColors.lightCardBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.lightPrimary, width: 1.5),
+          borderRadius: AppRadius.mdAll,
+          borderSide: const BorderSide(
+            color: AppColors.lightPrimary,
+            width: AppSizes.strokeFocus,
+          ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
+          minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.pillAll,
           ),
           textStyle: const TextStyle(
-            fontSize: 14,
+            fontSize: AppTypography.body,
             fontWeight: FontWeight.w700,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.pillAll,
           ),
           side: const BorderSide(color: AppColors.lightCardBorder),
         ),
@@ -305,11 +346,13 @@ class AppTheme {
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
+        toolbarHeight: AppSizes.toolbarHeight,
+        titleSpacing: AppSpacing.md,
         backgroundColor: AppColors.darkScaffold,
         foregroundColor: colorScheme.onSurface,
         titleTextStyle: TextStyle(
           color: colorScheme.onSurface,
-          fontSize: 18,
+          fontSize: AppTypography.title,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.4,
         ),
@@ -319,14 +362,14 @@ class AppTheme {
         color: AppColors.darkCard,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: AppRadius.lgAll,
           side: const BorderSide(color: AppColors.darkCardBorder),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.darkCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: AppRadius.lgAll,
           side: const BorderSide(color: AppColors.darkCardBorder),
         ),
       ),
@@ -334,7 +377,7 @@ class AppTheme {
         backgroundColor: AppColors.darkCard,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: AppRadius.sheetTop,
         ),
       ),
       chipTheme: ChipThemeData(
@@ -343,7 +386,7 @@ class AppTheme {
         backgroundColor: AppColors.darkElevated,
         selectedColor: AppColors.darkPrimary.withValues(alpha: 0.18),
         labelStyle: TextStyle(
-          fontSize: 12.5,
+          fontSize: AppTypography.label,
           fontWeight: FontWeight.w600,
           color: colorScheme.onSurface,
         ),
@@ -355,7 +398,7 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 11,
+            fontSize: AppTypography.micro,
             fontWeight: selected ? FontWeight.bold : FontWeight.w500,
             color: selected
                 ? AppColors.darkPrimary
@@ -374,37 +417,39 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.darkElevated,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: AppInsets.card,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.mdAll,
           borderSide: const BorderSide(color: AppColors.darkCardBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.mdAll,
           borderSide: const BorderSide(color: AppColors.darkCardBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.darkPrimary, width: 1.4),
+          borderRadius: AppRadius.mdAll,
+          borderSide: const BorderSide(
+            color: AppColors.darkPrimary,
+            width: AppSizes.strokeFocus,
+          ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
+          minimumSize: const Size.fromHeight(AppSizes.minTouchTarget),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.pillAll,
           ),
           textStyle: const TextStyle(
-            fontSize: 14,
+            fontSize: AppTypography.body,
             fontWeight: FontWeight.w700,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.pillAll,
           ),
           side: const BorderSide(color: AppColors.darkCardBorder),
         ),

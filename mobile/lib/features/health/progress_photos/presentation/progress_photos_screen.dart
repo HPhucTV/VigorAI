@@ -75,7 +75,7 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
               (filtered.length >= 2 ? filtered.first : null);
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
             children: [
               // Huy hieu bao mat rieng tu CH Play
               Card(
@@ -97,12 +97,12 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               // Them anh moi
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -110,11 +110,11 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                         'Chụp / Chọn ảnh mới',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Row(
                         children: [
                           for (var i = 0; i < 3; i++) ...[
-                            if (i > 0) const SizedBox(width: 8),
+                            if (i > 0) const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: ChoiceChip(
                                 showCheckmark: false,
@@ -141,7 +141,7 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                           ],
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.sm),
                       Row(
                         children: [
                           Expanded(
@@ -151,7 +151,7 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                               label: const Text('Chụp ảnh'),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: FilledButton.tonalIcon(
                               onPressed: () => _addPhoto(fromCamera: false),
@@ -165,12 +165,12 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               // Slider So sanh Before / After
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -178,10 +178,10 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                         'So sánh Before / After (Kéo thanh trượt)',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                          fontSize: AppTypography.subtitle,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.sm),
                       if (before == null || after == null)
                         SizedBox(
                           height: 120,
@@ -215,11 +215,11 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                           children: [
                             Text(
                               'Trước: ${before.dateLabel}',
-                              style: const TextStyle(fontSize: 12),
+                              style: const TextStyle(fontSize: AppTypography.label),
                             ),
                             Text(
                               'Sau: ${after.dateLabel}',
-                              style: const TextStyle(fontSize: 12),
+                              style: const TextStyle(fontSize: AppTypography.label),
                             ),
                           ],
                         ),
@@ -228,7 +228,7 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               // Bo loc & Danh sach anh
               Wrap(
@@ -242,22 +242,22 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
 
               if (filtered.isEmpty)
                 const Card(
                   child: Padding(
-                    padding: EdgeInsets.all(20),
+                    padding: EdgeInsets.all(AppSpacing.md),
                     child: Center(child: Text('Chưa có ảnh tiến độ nào.')),
                   ),
                 )
               else
                 ...filtered.map(
                   (item) => Card(
-                    margin: const EdgeInsets.only(bottom: 8),
+                    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: ListTile(
                       leading: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: File(item.localFilePath).existsSync()
                             ? Image.file(
                                 File(item.localFilePath),
@@ -266,8 +266,8 @@ class _ProgressPhotosScreenState extends ConsumerState<ProgressPhotosScreen> {
                                 fit: BoxFit.cover,
                               )
                             : const SizedBox(
-                                width: 54,
-                                height: 54,
+                                width: AppSpacing.xxl2,
+                                height: AppSpacing.xxl2,
                                 child: Icon(Icons.broken_image_outlined),
                               ),
                       ),
@@ -340,7 +340,7 @@ class _BeforeAfterCompareBox extends StatelessWidget {
             onFractionChanged(next);
           },
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: SizedBox(
               height: 280,
               width: width,
@@ -359,14 +359,14 @@ class _BeforeAfterCompareBox extends StatelessWidget {
                     left: splitX - 1.5,
                     top: 0,
                     bottom: 0,
-                    child: Container(width: 3, color: Colors.white),
+                    child: Container(width: AppSpacing.xs, color: Colors.white),
                   ),
                   Positioned(
                     left: splitX - 16,
                     top: 124,
                     child: Container(
-                      width: 32,
-                      height: 32,
+                      width: AppSpacing.xl,
+                      height: AppSpacing.xl,
                       decoration: const BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,

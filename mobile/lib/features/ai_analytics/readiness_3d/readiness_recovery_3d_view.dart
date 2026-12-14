@@ -89,12 +89,12 @@ class _ReadinessRecovery3DViewState
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Không thể tải dữ liệu AI Readiness: $err'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               FilledButton(
                 onPressed: () => ref.invalidate(aiReadinessProvider),
                 child: const Text('Thử lại'),
@@ -123,17 +123,17 @@ class _ReadinessRecovery3DViewState
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(aiReadinessProvider),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
         children: [
           // 1. Readiness Score Gauge Card (F20)
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
                 children: [
                   SizedBox(
-                    width: 82,
-                    height: 82,
+                    width: AppSpacing.navClearance,
+                    height: AppSpacing.navClearance,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -150,19 +150,19 @@ class _ReadinessRecovery3DViewState
                               Text(
                                 snapshot.readinessScore.round().toString(),
                                 style: TextStyle(
-                                  fontSize: 22,
+                                  fontSize: AppTypography.headline,
                                   fontWeight: FontWeight.bold,
                                   color: scoreColor,
                                 ),
                               ),
-                              const Text('điểm', style: TextStyle(fontSize: 10)),
+                              const Text('điểm', style: TextStyle(fontSize: AppTypography.micro)),
                             ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,20 +170,20 @@ class _ReadinessRecovery3DViewState
                         Text(
                           'Điểm Sẵn sàng Tập luyện',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppTypography.body,
                             color: AppColors.secondaryText(context),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           _readinessHeadline(snapshot.readinessScore),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                            fontSize: AppTypography.subtitle,
                             color: scoreColor,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           'Ngày ${snapshot.targetDateIso}',
                           style: Theme.of(context).textTheme.bodySmall,
@@ -195,25 +195,25 @@ class _ReadinessRecovery3DViewState
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           // 2. AI Insights
           if (snapshot.insights.isNotEmpty)
             Card(
               color: AppColors.subtleSurface(context),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
                         Icon(
-                          Icons.auto_awesome,
+                          Icons.monitor_heart_rounded,
                           color: AppColors.telemetryCyan(context),
                           size: 18,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.sm),
                         const Expanded(
                           child: Text(
                             'Phân tích từ AI Sinh lý & Tập luyện',
@@ -222,35 +222,35 @@ class _ReadinessRecovery3DViewState
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     ...snapshot.insights.map(
                       (line) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text('• $line', style: const TextStyle(fontSize: 13)),
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                        child: Text('• $line', style: const TextStyle(fontSize: AppTypography.body)),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // 3. 3D Muscle Recovery Map (F23) with Floating Camera HUD
           const Text(
             'Bản đồ Phục hồi Cơ bắp 3D (Chạm vào từng bó cơ)',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppTypography.subtitle),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: BodyAvatarPreset.values.map((preset) {
                 return Padding(
-                  padding: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: ChoiceChip(
                     label: Text(
                       preset.shortLabelVi,
-                      style: const TextStyle(fontSize: 12),
+                      style: const TextStyle(fontSize: AppTypography.label),
                     ),
                     selected: avatarPreset == preset,
                     visualDensity: VisualDensity.compact,
@@ -263,9 +263,9 @@ class _ReadinessRecovery3DViewState
               }).toList(),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
           ClipRRect(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             child: Stack(
               children: [
                 if (_mountWebView)
@@ -285,7 +285,10 @@ class _ReadinessRecovery3DViewState
                     height: 330,
                     decoration: const BoxDecoration(
                       gradient: RadialGradient(
-                        colors: [Color(0xFF192336), Color(0xFF090B0F)],
+                        colors: [
+                          AppColors.stageGradientTop,
+                          AppColors.stageGradientBottom,
+                        ],
                         radius: 0.9,
                       ),
                     ),
@@ -298,14 +301,14 @@ class _ReadinessRecovery3DViewState
                             size: 52,
                             color: AppColors.volt.withValues(alpha: 0.85),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: AppSpacing.sm),
                           Text(
                             _isFlutterTest
                                 ? 'Mô hình Phục hồi Cơ bắp 3D'
                                 : 'Đang chuẩn bị mô hình 3D...',
                             style: const TextStyle(
                               color: Colors.white70,
-                              fontSize: 13,
+                              fontSize: AppTypography.body,
                             ),
                           ),
                         ],
@@ -324,21 +327,21 @@ class _ReadinessRecovery3DViewState
                         onTap: () =>
                             setState(() => _cameraPreset = CameraPreset3D.front),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.sm),
                       _CamBtn(
                         label: 'Ngang',
                         selected: _cameraPreset == CameraPreset3D.side,
                         onTap: () =>
                             setState(() => _cameraPreset = CameraPreset3D.side),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.sm),
                       _CamBtn(
                         label: 'Sau',
                         selected: _cameraPreset == CameraPreset3D.back,
                         onTap: () =>
                             setState(() => _cameraPreset = CameraPreset3D.back),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.sm),
                       _CamBtn(
                         label: 'Trên',
                         selected: _cameraPreset == CameraPreset3D.top,
@@ -351,7 +354,7 @@ class _ReadinessRecovery3DViewState
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
           const Wrap(
             spacing: 10,
             runSpacing: 4,
@@ -371,24 +374,24 @@ class _ReadinessRecovery3DViewState
             ],
           ),
           if (_selectedMuscleId != null && tappedFatigue != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             _buildMuscleTapPopup(
               _selectedMuscleId!,
               tappedFatigue,
             ),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
 
           // 4. Smart Overload & Deload Recommendations (F21)
           const Text(
             'Đề xuất Mức tạ & Cảnh báo Quá tải',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           if (snapshot.weightRecommendations.isEmpty)
             const Card(
               child: Padding(
-                padding: EdgeInsets.all(14),
+                padding: EdgeInsets.all(AppSpacing.md),
                 child: Text(
                   'Hãy hoàn thành 1–2 buổi tập để AI đề xuất tăng tiến tải trọng cho từng bài.',
                 ),
@@ -407,7 +410,7 @@ class _ReadinessRecovery3DViewState
                             AppColors.muscleRecoveredGreen,
                           )
                         : null,
-                margin: const EdgeInsets.only(bottom: 8),
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: (isDeload
@@ -431,7 +434,7 @@ class _ReadinessRecovery3DViewState
                   ),
                   title: Text(
                     '${rec.exerciseCode} · ${rec.action}',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.body),
                   ),
                   subtitle: Text(
                     'Đề xuất: ${rec.recommendedWeightKg} kg × ${rec.recommendedReps} reps\n${rec.reason}',
@@ -444,11 +447,11 @@ class _ReadinessRecovery3DViewState
                 ),
               );
             }),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Card(
             color: AppColors.tintedSurface(context, AppColors.calorieOrange),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -457,11 +460,11 @@ class _ReadinessRecovery3DViewState
                     color: AppColors.calorieOrange,
                     size: 20,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       snapshot.disclaimer,
-                      style: const TextStyle(fontSize: 12),
+                      style: const TextStyle(fontSize: AppTypography.label),
                     ),
                   ),
                 ],
@@ -482,7 +485,7 @@ class _ReadinessRecovery3DViewState
     return Card(
       color: color.withValues(alpha: 0.12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         side: BorderSide(color: color),
       ),
       child: ListTile(
@@ -492,7 +495,7 @@ class _ReadinessRecovery3DViewState
             '$recoveryPct%',
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 12,
+              fontSize: AppTypography.label,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -529,15 +532,15 @@ class _CamBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.volt
                 : Colors.black.withValues(alpha: 0.65),
-            borderRadius: BorderRadius.circular(100),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
             border: Border.all(
               color: selected
                   ? AppColors.volt
@@ -548,9 +551,9 @@ class _CamBtn extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppTypography.label,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              color: selected ? const Color(0xFF090B0F) : Colors.white,
+              color: selected ? AppColors.darkScaffold : Colors.white,
             ),
           ),
         ),
@@ -575,8 +578,8 @@ class _RecoveryLegend extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 11)),
+        const SizedBox(width: AppSpacing.xs),
+        Text(label, style: const TextStyle(fontSize: AppTypography.micro)),
       ],
     );
   }

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../data/local_3d_asset_server.dart';
 
 /// 11 dinh danh Material co bap bat buoc khop 1-1 voi Blender MCP & AI Model C
@@ -284,7 +285,7 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
   void initState() {
     super.initState();
     _webController = WebViewController()
-      ..setBackgroundColor(const Color(0xFF12161F))
+      ..setBackgroundColor(AppColors.stageCanvas)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -527,8 +528,8 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
       height: widget.height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFF12161F),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.stageCanvas,
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Stack(
         children: [
@@ -536,11 +537,11 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
           if (!_isModelLoaded)
             Positioned.fill(
               child: ColoredBox(
-                color: const Color(0xFF12161F),
+                color: AppColors.stageCanvas,
                 child: Center(
                   child: _errorMessage != null
                       ? Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -549,16 +550,16 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
                                 color: Colors.amber,
                                 size: 32,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.sm),
                               Text(
                                 _errorMessage!,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white70,
-                                  fontSize: 13,
+                                  fontSize: AppTypography.body,
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: AppSpacing.md),
                               OutlinedButton.icon(
                                 onPressed: _retryLoad,
                                 icon: const Icon(
@@ -581,12 +582,12 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             CircularProgressIndicator(strokeWidth: 2.5),
-                            SizedBox(height: 10),
+                            SizedBox(height: AppSpacing.sm),
                             Text(
                               'Đang dựng mô hình 3D...',
                               style: TextStyle(
                                 color: Colors.white70,
-                                fontSize: 12,
+                                fontSize: AppTypography.label,
                               ),
                             ),
                           ],
