@@ -418,9 +418,12 @@ def _add_anatomical_shape_keys(
     height_scale: float = 1.0,
     is_female: bool = False,
     preset_bake_weights: tuple[float, float, float] | None = None,
+    orig_hand_kd=None,
+    orig_grip_deltas: list | None = None,
 ) -> None:
-    """Tao 3 kenh bien dang giai phau (Morph_Slim, Morph_BodyFat, Morph_MuscleMass).
-    Khoa tuyet doi Dau, Co tren, Ban tay, Co tay, Ban chan, Co chan.
+    """Tao 4 kenh bien dang giai phau (Morph_Slim, Morph_BodyFat, Morph_MuscleMass, Morph_HandGrip).
+    Khoa tuyet doi Dau, Co tren, Ban tay, Co tay, Ban chan, Co chan cho 3 kenh hinh the,
+    va chi cuon 5 ngon tay o kenh Morph_HandGrip.
     """
     from mathutils import Vector  # type: ignore
 
@@ -608,6 +611,17 @@ def _add_anatomical_shape_keys(
                 nxt[vi] = field[vi] * 0.60 + avg * 0.40
             field[:] = nxt
 
+    # Build Morph_HandGrip displacement field directly on preserved finger geometry
+    grip_deltas = [Vector((0.0, 0.0, 0.0)) for _ in range(n_verts)]
+    if orig_hand_kd is not None and orig_grip_deltas is not None:
+        for vi, v in enumerate(me.vertices):
+            _, orig_idx, _ = orig_kd.find(v.co)
+            sid = orig_sids[orig_idx]
+            if sid >= 64 or sid in {9, 10}:
+                _, h_orig_idx, dist = orig_hand_kd.find(v.co)
+                if dist < 0.015:
+                    grip_deltas[vi] = orig_grip_deltas[h_orig_idx]
+
     if preset_bake_weights is not None:
         w_slim, w_fat, w_mus = preset_bake_weights
         for vi, v in enumerate(me.vertices):
@@ -615,12 +629,13 @@ def _add_anatomical_shape_keys(
         me.update()
         return
 
-    # Create Basis + 3 Shape Keys for glTF Morph Targets
+    # Create Basis + 4 Shape Keys for glTF Morph Targets
     mesh_obj.shape_key_add(name="Basis", from_mix=False)
     for sk_name, field in (
         ("Morph_Slim", slim_deltas),
         ("Morph_BodyFat", fat_deltas),
         ("Morph_MuscleMass", mus_deltas),
+        ("Morph_HandGrip", grip_deltas),
     ):
         sk = mesh_obj.shape_key_add(name=sk_name, from_mix=False)
         for vi, v in enumerate(me.vertices):
@@ -831,16 +846,157 @@ def _smooth_and_lock_skin_weights(
                     wmap[bname] = g.weight
         weights.append(wmap)
 
-    # 1. Lock curled fingers/palm strictly to Hand_L / Hand_R
+    # 1. Helper to purge A-pose ARMATURE_AUTO cross-limb bleed (chest<->biceps, abs<->thigh)
+    def _sanitize_vertex_weights(vi: int, wmap: dict[str, float]) -> dict[str, float]:
+        v = me.vertices[vi]
+        sid = vert_sids[vi]
+        nz = v.co.z * inv_scale
+        ax = abs(v.co.x) * inv_scale
+        cy = v.co.y * inv_scale
+        side = "L" if v.co.x >= 0.0 else "R"
+        opp = "R" if side == "L" else "L"
+        out = dict(wmap)
+
+        # Hands & Fingers strictly Hand_{side}
+        if sid >= 64 or (sid in {9, 10} and nz < 0.908):
+            if f"Hand_{side}" in vg_names:
+                return {f"Hand_{side}": 1.0}
+
+        # Forearms strictly Forearm/UpperArm/Hand of same side
+        if sid in {11, 12}:
+            allowed = {f"Forearm_{side}", f"UpperArm_{side}", f"Hand_{side}"}
+            out = {b: w for b, w in out.items() if b in allowed and w > 1e-5}
+            if not out and f"Forearm_{side}" in vg_names:
+                return {f"Forearm_{side}": 1.0}
+            return out
+
+        # Upper Arms (Biceps, Triceps, Lateral Deltoid, Elbow): smooth blend across shoulder cap, NO Spine_02 below armpit
+        if sid in {20, 21}:
+            if nz < 1.25:
+                allowed = {f"UpperArm_{side}", f"Forearm_{side}"}
+            else:
+                allowed = {f"UpperArm_{side}", f"Clavicle_{side}", f"Forearm_{side}", "Spine_02", "Spine_03"}
+            out = {b: w for b, w in out.items() if b in allowed and w > 1e-5}
+            if nz >= 1.25:
+                tor_cap = 0.20 * (1.0 - _smoothstep(0.155, 0.205, ax)) * _smoothstep(1.25, 1.36, nz)
+                for sk in ("Spine_02", "Spine_03"):
+                    if sk in out and out[sk] > tor_cap:
+                        ex = out[sk] - tor_cap
+                        if tor_cap > 1e-4:
+                            out[sk] = tor_cap
+                        else:
+                            del out[sk]
+                        out[f"Clavicle_{side}"] = out.get(f"Clavicle_{side}", 0.0) + ex
+            if not out and f"UpperArm_{side}" in vg_names:
+                return {f"UpperArm_{side}": 1.0}
+            return out
+
+        # Upper Torso (sid == 1: Chest, Upper Lats, Traps, Inner Armpit)
+        if sid == 1:
+            banned = {
+                "Forearm_L", "Forearm_R", "Hand_L", "Hand_R",
+                "Thigh_L", "Thigh_R", "Calf_L", "Calf_R", "Foot_L", "Foot_R",
+            }
+            if ax > 0.03:
+                banned |= {f"UpperArm_{opp}", f"Clavicle_{opp}"}
+            out = {b: w for b, w in out.items() if b not in banned and w > 1e-5}
+            ua_key = f"UpperArm_{side}"
+            ua_cap = 0.45 * _smoothstep(1.24, 1.38, nz) * _smoothstep(0.135, 0.198, ax)
+            w_ua = out.get(ua_key, 0.0)
+            if w_ua > ua_cap:
+                excess = w_ua - ua_cap
+                if ua_cap > 1e-4:
+                    out[ua_key] = ua_cap
+                else:
+                    out.pop(ua_key, None)
+                out["Spine_02"] = out.get("Spine_02", 0.0) + 0.75 * excess
+                out["Spine_03"] = out.get("Spine_03", 0.0) + 0.25 * excess
+            cl_key = f"Clavicle_{side}"
+            if ax < 0.175 and cl_key in out:
+                cl_cap = 0.12 + 0.88 * _smoothstep(1.30, 1.44, nz)
+                if out[cl_key] > cl_cap:
+                    ex_c = out[cl_key] - cl_cap
+                    out[cl_key] = cl_cap
+                    out["Spine_02"] = out.get("Spine_02", 0.0) + 0.60 * ex_c
+                    out["Spine_03"] = out.get("Spine_03", 0.0) + 0.40 * ex_c
+            if not out and "Spine_02" in vg_names:
+                return {"Spine_02": 1.0}
+            return out
+
+        # Waist / Mid-Core / Lower Lats (sid == 19)
+        if sid == 19:
+            banned = {
+                "UpperArm_L", "UpperArm_R", "Forearm_L", "Forearm_R",
+                "Hand_L", "Hand_R", "Clavicle_L", "Clavicle_R", "Head", "Neck",
+            }
+            if nz >= 0.96:
+                thigh_ex = out.get("Thigh_L", 0.0) + out.get("Thigh_R", 0.0)
+                banned |= {"Thigh_L", "Thigh_R", "Calf_L", "Calf_R", "Foot_L", "Foot_R"}
+                out = {b: w for b, w in out.items() if b not in banned and w > 1e-5}
+                if thigh_ex > 1e-5:
+                    out["Pelvis"] = out.get("Pelvis", 0.0) + 0.5 * thigh_ex
+                    out["Spine_01"] = out.get("Spine_01", 0.0) + 0.5 * thigh_ex
+            else:
+                out = {b: w for b, w in out.items() if b not in banned and w > 1e-5}
+            if not out and "Spine_01" in vg_names:
+                return {"Spine_01": 1.0}
+            return out
+
+        # Pelvis / Hips (sid == 18)
+        if sid == 18:
+            banned = {
+                "UpperArm_L", "UpperArm_R", "Forearm_L", "Forearm_R",
+                "Hand_L", "Hand_R", "Clavicle_L", "Clavicle_R", "Head", "Neck",
+                "Calf_L", "Calf_R", "Foot_L", "Foot_R",
+            }
+            out = {b: w for b, w in out.items() if b not in banned and w > 1e-5}
+            if nz >= 0.91 and cy < 0.0:
+                th_cap = 0.0 if nz >= 0.96 else 0.10 * (1.0 - _smoothstep(0.91, 0.96, nz))
+                for tk in ("Thigh_L", "Thigh_R"):
+                    wt = out.get(tk, 0.0)
+                    if wt > th_cap:
+                        out["Pelvis"] = out.get("Pelvis", 0.0) + (wt - th_cap)
+                        if th_cap > 1e-4:
+                            out[tk] = th_cap
+                        else:
+                            del out[tk]
+            if not out and "Pelvis" in vg_names:
+                return {"Pelvis": 1.0}
+            return out
+
+        # Legs & Feet
+        if sid in {23, 24, 15, 16, 13, 14} or (25 <= sid <= 63):
+            banned = {
+                "UpperArm_L", "UpperArm_R", "Forearm_L", "Forearm_R",
+                "Hand_L", "Hand_R", "Clavicle_L", "Clavicle_R",
+                "Spine_02", "Spine_03", "Neck", "Head",
+            }
+            if ax > 0.03:
+                banned |= {f"Thigh_{opp}", f"Calf_{opp}", f"Foot_{opp}"}
+            out = {b: w for b, w in out.items() if b not in banned and w > 1e-5}
+            return out
+
+        return out
+
+    def _coarse_zone(vi: int) -> int:
+        sid = vert_sids[vi]
+        nz = me.vertices[vi].co.z * inv_scale
+        if sid in {20, 21, 11, 12, 9, 10} or sid >= 64:
+            return 0 if nz < 1.28 else 2
+        if sid in {1, 19, 17}:
+            return 1 if nz < 1.28 else 2
+        return 3
+
     locked_verts: set[int] = set()
     for vi, v in enumerate(me.vertices):
         sid = vert_sids[vi]
         nz = v.co.z * inv_scale
+        w_clean = _sanitize_vertex_weights(vi, weights[vi])
+        tot_c = sum(w_clean.values())
+        if tot_c > 1e-6:
+            weights[vi] = {b: w / tot_c for b, w in w_clean.items()}
         if sid >= 64 or (sid in {9, 10} and nz < 0.908):
-            hand_bone = "Hand_L" if v.co.x >= 0.0 else "Hand_R"
-            if hand_bone in vg_names:
-                weights[vi] = {hand_bone: 1.0}
-                locked_verts.add(vi)
+            locked_verts.add(vi)
 
     # 2. Build adjacency list and identify shoulder/clavicle/wrist smooth regions
     adj: list[list[int]] = [[] for _ in range(len(me.vertices))]
@@ -854,14 +1010,14 @@ def _smooth_and_lock_skin_weights(
         if vi in locked_verts:
             continue
         nz = v.co.z * inv_scale
-        if (1.16 <= nz <= 1.54) or (0.89 <= nz <= 0.96):
+        if (1.10 <= nz <= 1.54) or (0.86 <= nz <= 0.98):
             smooth_verts.append(vi)
 
-    # 3. 4 iterations of Laplacian weight smoothing (factor=0.50)
-    for _ in range(4):
+    # 3. 8 iterations of unconstrained Laplacian smoothing across shoulder & hip/waist seams (eliminates z-cliffs)
+    for _ in range(8):
         next_weights = {}
         for vi in smooth_verts:
-            nbrs = adj[vi]
+            nbrs = [nb for nb in adj[vi] if nb not in locked_verts]
             if not nbrs:
                 continue
             accum: dict[str, float] = {}
@@ -876,6 +1032,24 @@ def _smooth_and_lock_skin_weights(
                 next_weights[vi] = {b: w / tot for b, w in accum.items() if w / tot > 1e-4}
         for vi, nw in next_weights.items():
             weights[vi] = nw
+
+    # 3b. Only strip impossible far-limb leaks & tiny noise after smoothing (preserve smooth gradient, NO cliff!)
+    for vi in range(len(me.vertices)):
+        if vi in locked_verts:
+            continue
+        sid = vert_sids[vi]
+        nz = me.vertices[vi].co.z * inv_scale
+        wmap = dict(weights[vi])
+        if sid in {1, 19, 17}:
+            for b_bad in ("Forearm_L", "Forearm_R", "Hand_L", "Hand_R", "Calf_L", "Calf_R", "Foot_L", "Foot_R"):
+                wmap.pop(b_bad, None)
+        elif sid in {20, 21} and nz < 1.25:
+            for b_bad in ("Spine_01", "Spine_02", "Spine_03", "Pelvis", "Thigh_L", "Thigh_R"):
+                wmap.pop(b_bad, None)
+        wmap = {b: w for b, w in wmap.items() if w > 0.005}
+        tot_c = sum(wmap.values())
+        if tot_c > 1e-6:
+            weights[vi] = {b: w / tot_c for b, w in wmap.items()}
 
     # 4. Write cleaned normalized weights back to vertex groups
     for vg in mesh_obj.vertex_groups:
@@ -951,22 +1125,51 @@ def build_mannequin(
     orig_fs = orig_me.attributes.get(".sculpt_face_set")
     kd = KDTree(len(orig_me.polygons))
     orig_sids = []
+    orig_vert_sids: list[set[int]] = [set() for _ in range(len(orig_me.vertices))]
     for i, poly in enumerate(orig_me.polygons):
         kd.insert(poly.center, i)
-        orig_sids.append(orig_fs.data[i].value if orig_fs else 1)
+        sid_val = orig_fs.data[i].value if orig_fs else 1
+        orig_sids.append(sid_val)
+        for vi in poly.vertices:
+            orig_vert_sids[vi].add(sid_val)
     kd.balance()
 
-    # 2. Decimate symmetrically (~13.5k triangles)
+    # Precompute finger curl deltas for Morph_HandGrip while keeping Basis open-handed
+    orig_hand_kd = None
+    orig_grip_deltas = None
+    if export_morph_targets and not grip_hands:
+        from mathutils import Vector as _Vec
+        before_cos = [v.co.copy() for v in orig_me.vertices]
+        _curl_fingers_into_grip_pose(orig_me, height_scale=height_scale)
+        orig_grip_deltas = [v.co.copy() - before_cos[i] for i, v in enumerate(orig_me.vertices)]
+        for i, v in enumerate(orig_me.vertices):
+            v.co = before_cos[i]
+        orig_me.update()
+        orig_hand_kd = KDTree(len(orig_me.vertices))
+        for i, co in enumerate(before_cos):
+            orig_hand_kd.insert(co, i)
+        orig_hand_kd.balance()
+
+    # 2. Decimate symmetrically (~14.2k triangles), protecting curled-finger detail (sid >= 64)
     bpy.ops.object.select_all(action="DESELECT")
     unified.select_set(True)
     bpy.context.view_layer.objects.active = unified
 
+    dec_vg = unified.vertex_groups.new(name="Decimate_Body")
+    for vi, sids in enumerate(orig_vert_sids):
+        if not any(s >= 64 for s in sids):
+            dec_vg.add([vi], 1.0, "REPLACE")
+
     dec = unified.modifiers.new(name="Decimate_LowPoly", type="DECIMATE")
     dec.decimate_type = "COLLAPSE"
     dec.ratio = decimate_ratio
+    dec.vertex_group = "Decimate_Body"
     dec.use_symmetry = True
     dec.symmetry_axis = "X"
     bpy.ops.object.modifier_apply(modifier=dec.name)
+    vg_rem = unified.vertex_groups.get("Decimate_Body")
+    if vg_rem is not None:
+        unified.vertex_groups.remove(vg_rem)
 
     # Clean tiny seam duplicates & recalculate outward normals before skinning
     bm = bmesh.new()
@@ -1038,6 +1241,8 @@ def build_mannequin(
         height_scale=height_scale,
         is_female=is_female,
         preset_bake_weights=preset_bake_weights,
+        orig_hand_kd=orig_hand_kd,
+        orig_grip_deltas=orig_grip_deltas,
     )
 
     # 5. Separate unified skinned mesh by material into 13 seamless objects

@@ -143,7 +143,7 @@ def _build_chest_press_machine(
     a_pad = set()
     a_accent = set()
     for sx in (1.0, -1.0):
-        arm_x = sx * 0.35
+        arm_x = sx * 0.44
         grip_x = sx * 0.27
         a_accent |= s2._create_equip_cylinder(
             bm_a, Vector((arm_x - sx * 0.025, 0.0, 0.0)), Vector((arm_x + sx * 0.025, 0.0, 0.0)), 0.042, 12

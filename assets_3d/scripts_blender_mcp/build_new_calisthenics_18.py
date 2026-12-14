@@ -29,25 +29,32 @@ import hybrid_rig_core as hrc
 # ---------------------------------------------------------------------------
 def _pose_chest_dip(arm_obj, frame: int, depth: float, bad_form: bool) -> None:
     s2._reset_pose(arm_obj)
-    # Tay cam tren xa kep Z=1.20, X=+-0.28. Co goi ra sau de ban chan luon cao hon san Z>0.25m.
-    dip_drop = (0.28 if bad_form else 0.22) * depth
-    pelvis_z = 0.94 - dip_drop
-    lean_deg = 6.0 if bad_form else (22.0 + 6.0 * depth)
+    # Tay cam xa kep Z=1.20, X=+-0.28. Nang pelvis_z=1.24..1.00 de khuyu luon o TREN xa (Z>=1.44), cang tay dung, vai khong bao gio cham thanh xa.
+    dip_drop = (0.28 if bad_form else 0.24) * depth
+    pelvis_z = 1.24 - dip_drop
+    lean_deg = 6.0 if bad_form else (20.0 + 6.0 * depth)
     s2._set_bone_world_head(arm_obj, "Pelvis", Vector((0.0, 0.12, pelvis_z)))
     t_dir = Vector((0.0, -math.sin(math.radians(lean_deg)), math.cos(math.radians(lean_deg)))).normalized()
     for bname in ("Pelvis", "Spine_01", "Spine_02", "Spine_03"):
         s2._aim_bone_world(arm_obj, bname, t_dir, Vector((1.0, 0.0, 0.0)))
-    s2._aim_bone_world(arm_obj, "Neck", Vector((0.0, -0.25, 0.97)).normalized(), Vector((1.0, 0.0, 0.0)))
-    s2._aim_bone_world(arm_obj, "Head", Vector((0.0, -0.15, 0.99)).normalized(), Vector((1.0, 0.0, 0.0)))
+    s2._aim_bone_world(arm_obj, "Neck", Vector((0.0, -0.22, 0.975)).normalized(), Vector((1.0, 0.0, 0.0)))
+    s2._aim_bone_world(arm_obj, "Head", Vector((0.0, -0.14, 0.99)).normalized(), Vector((1.0, 0.0, 0.0)))
 
     for side, sx in (("L", 1.0), ("R", -1.0)):
-        s2._aim_bone_world(arm_obj, f"Thigh_{side}", Vector((sx * 0.06, -0.30, -0.95)).normalized(), Vector((1.0, 0.0, 0.0)))
-        s2._aim_bone_world(arm_obj, f"Calf_{side}", Vector((-sx * 0.04, 0.96, -0.26)).normalized(), Vector((1.0, 0.0, 0.0)))
+        s2._aim_bone_world(arm_obj, f"Thigh_{side}", Vector((sx * 0.06, -0.28, -0.96)).normalized(), Vector((1.0, 0.0, 0.0)))
+        s2._aim_bone_world(arm_obj, f"Calf_{side}", Vector((-sx * 0.04, 0.96, -0.28)).normalized(), Vector((1.0, 0.0, 0.0)))
         s2._aim_bone_world(arm_obj, f"Foot_{side}", Vector((0.0, 0.85, -0.52)).normalized(), Vector((1.0, 0.0, 0.0)))
-        elbow_pole = Vector((sx * (0.94 if bad_form else 0.38), 0.78, -0.22)).normalized()
+        elbow_pole = Vector((sx * (0.82 if bad_form else 0.28), 0.88, 0.32)).normalized()
         s2._solve_arm_grip_ik(
-            arm_obj, side, Vector((sx * 0.28, -0.02, 1.20)), Vector((0.0, -0.4, -0.9)).normalized(),
-            Vector((0.0, -1.0, 0.0)), elbow_pole, Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)),
+            arm_obj,
+            side,
+            Vector((sx * 0.28, -0.02, 1.21)),
+            Vector((0.0, -0.88, -0.47)).normalized(),
+            Vector((-sx * 0.85, -0.52, 0.0)).normalized(),
+            elbow_pole,
+            Vector((0.0, -1.0, 0.0)),
+            Vector((0.0, -1.0, 0.0)),
+            max_wrist_bend_deg=70.0,
         )
 
 
@@ -61,11 +68,11 @@ def build_chest_dip(export_paths: list[Path]) -> dict:
 
 def _pose_tricep_bench_dip(arm_obj, frame: int, depth: float, bad_form: bool) -> None:
     s2._reset_pose(arm_obj)
-    # Tay chong mep PlyoBox Z=0.50, Y=-0.35; Bad: troi hong ra xa ghe (-0.30) + xoe khuyu & sup vai -> anterior shoulder impingement
-    pelvis_y = (-0.56 - 0.14 * depth) if bad_form else -0.48
-    pelvis_z = 0.44 - (0.28 if bad_form else 0.21) * depth
+    # Tay chong mep tren PlyoBox Z=0.51, Y=-0.35; Bad: troi hong ra xa ghe + xoe khuyu & sup vai
+    pelvis_y = (-0.58 - 0.12 * depth) if bad_form else -0.50
+    pelvis_z = 0.56 - (0.24 if bad_form else 0.19) * depth
     s2._set_bone_world_head(arm_obj, "Pelvis", Vector((0.0, pelvis_y, pelvis_z)))
-    t_dir = Vector((0.0, 0.18 if bad_form else 0.06, 0.98)).normalized()
+    t_dir = Vector((0.0, 0.14 if bad_form else 0.04, 0.99)).normalized()
     for bname in ("Pelvis", "Spine_01", "Spine_02", "Spine_03"):
         s2._aim_bone_world(arm_obj, bname, t_dir, Vector((1.0, 0.0, 0.0)))
     s2._aim_bone_world(arm_obj, "Neck", Vector((0.0, -0.08, 0.996)).normalized(), Vector((1.0, 0.0, 0.0)))
@@ -73,11 +80,12 @@ def _pose_tricep_bench_dip(arm_obj, frame: int, depth: float, bad_form: bool) ->
 
     for side, sx in (("L", 1.0), ("R", -1.0)):
         hrc.pose_standing_leg_ik(arm_obj, side, (sx * 0.14, -1.16), Vector((sx * 0.14, -0.50, 0.85)), floor_z=0.0, toe_out_x=0.0)
-        elbow_pole = Vector((sx * (0.90 if bad_form else 0.25), 0.82, -0.20)).normalized()
+        elbow_pole = Vector((sx * (0.85 if bad_form else 0.25), 0.85, 0.35)).normalized()
         s2._solve_arm_grip_ik(
-            arm_obj, side, Vector((sx * (0.34 if bad_form else 0.24), -0.35, 0.50)),
-            Vector((0.0, -0.8, -0.6)).normalized(), Vector((-sx * 1.0, 0.0, 0.0)), elbow_pole,
+            arm_obj, side, Vector((sx * (0.30 if bad_form else 0.24), -0.35, 0.51)),
+            Vector((0.0, -0.95, -0.31)).normalized(), Vector((-sx * 1.0, 0.0, 0.0)), elbow_pole,
             Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)),
+            max_wrist_bend_deg=82.0,
         )
 
 
@@ -95,21 +103,21 @@ def build_tricep_bench_dip(export_paths: list[Path]) -> dict:
 def _pose_pushup_variant(arm_obj, frame: int, depth: float, bad_form: bool, variant: str) -> None:
     s2._reset_pose(arm_obj)
     if variant == "pike":
-        # Chu V nguoc day vai: mong o Z=0.92..0.82, tay duoi san Y=-0.52, chan Y=+0.44
-        pelvis_y = -0.02 - 0.10 * depth
-        pelvis_z = 0.86 - 0.14 * depth
+        # Chu V nguoc day vai: mong cao Z=1.06..0.94, tay chong thap phang tai Z=0.048, dau cach san >= 0.22m
+        pelvis_y = 0.08 - 0.08 * depth
+        pelvis_z = 1.06 - 0.12 * depth
         s2._set_bone_world_head(arm_obj, "Pelvis", Vector((0.0, pelvis_y, pelvis_z)))
-        t_dir = Vector((0.0, -0.62, -0.78)).normalized()
+        t_dir = Vector((0.0, -0.56, -0.83)).normalized()
         for bname in ("Pelvis", "Spine_01", "Spine_02", "Spine_03"):
             s2._aim_bone_world(arm_obj, bname, t_dir, Vector((1.0, 0.0, 0.0)))
-        s2._aim_bone_world(arm_obj, "Neck", Vector((0.0, -0.5, -0.86)).normalized(), Vector((1.0, 0.0, 0.0)))
-        s2._aim_bone_world(arm_obj, "Head", Vector((0.0, -0.35, -0.93)).normalized(), Vector((1.0, 0.0, 0.0)))
+        s2._aim_bone_world(arm_obj, "Neck", Vector((0.0, -0.52, -0.85)).normalized(), Vector((1.0, 0.0, 0.0)))
+        s2._aim_bone_world(arm_obj, "Head", Vector((0.0, -0.45, -0.89)).normalized(), Vector((1.0, 0.0, 0.0)))
         for side, sx in (("L", 1.0), ("R", -1.0)):
-            hrc.pose_standing_leg_ik(arm_obj, side, (sx * 0.16, 0.46), Vector((sx * 0.16, -0.92, 0.22)), heel_lift_m=0.02, toe_out_x=0.0)
-            wrist = Vector((sx * (0.34 if bad_form else 0.24), -0.52, 0.05))
-            pole = Vector((sx * (0.95 if bad_form else 0.45), 0.72, 0.40)).normalized()
+            hrc.pose_standing_leg_ik(arm_obj, side, (sx * 0.16, 0.48), Vector((sx * 0.16, -0.92, 0.22)), heel_lift_m=0.02, toe_out_x=0.0)
+            wrist = Vector((sx * (0.32 if bad_form else 0.24), -0.56, 0.048))
+            pole = Vector((sx * (0.90 if bad_form else 0.34), 0.62, 0.70)).normalized()
             s2._solve_two_bone_ik_world(arm_obj, f"UpperArm_{side}", f"Forearm_{side}", wrist, pole, Vector((0.0, 0.0, 1.0)), Vector((0.0, 0.0, 1.0)))
-            s2._aim_bone_world(arm_obj, f"Hand_{side}", Vector((0.0, -1.0, 0.0)), Vector((-sx * 1.0, 0.0, 0.0)))
+            s2._aim_bone_world(arm_obj, f"Hand_{side}", Vector((0.0, -1.0, 0.0)), Vector((-sx * 1.0, 0.0, 0.0)), max_wrist_bend_deg=85.0)
         return
 
     plank_deg = 2.0 - 11.0 * depth if variant == "decline" else 16.0 - 11.0 * depth
@@ -129,15 +137,16 @@ def _pose_pushup_variant(arm_obj, frame: int, depth: float, bad_form: bool, vari
     s2._aim_bone_world(arm_obj, "Neck", Vector((0.0, -0.94, 0.34)).normalized(), Vector((1.0, 0.0, 0.0)))
     s2._aim_bone_world(arm_obj, "Head", Vector((0.0, -0.88, 0.48)).normalized(), Vector((1.0, 0.0, 0.0)))
 
-    foot_z = 0.48 if variant == "decline" else 0.175
+    foot_z = 0.50 if variant == "decline" else 0.175
+    foot_y = 0.86 if variant == "decline" else 0.72
     for side, sx in (("L", 1.0), ("R", -1.0)):
-        s2._solve_two_bone_ik_world(arm_obj, f"Thigh_{side}", f"Calf_{side}", Vector((sx * 0.13, 0.72, foot_z)), Vector((sx * 0.06, 0.0, -1.0)).normalized(), Vector((1.0, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)))
+        s2._solve_two_bone_ik_world(arm_obj, f"Thigh_{side}", f"Calf_{side}", Vector((sx * 0.13, foot_y, foot_z)), Vector((sx * 0.06, 0.0, -1.0)).normalized(), Vector((1.0, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)))
         s2._aim_bone_world(arm_obj, f"Foot_{side}", Vector((0.0, -0.60, -0.80)).normalized(), Vector((1.0, 0.0, 0.0)))
 
         if variant == "diamond":
             hx = 0.16 if bad_form else 0.095
         elif variant == "archer":
-            # Tay L tru chiu tai (-X? sx=1 -> +X, nghieng nguoi ve L khi ha), tay R duoi rong tro giup
+            # Tay L tru chiu tai, tay R duoi rong tro giup
             hx = 0.24 if side == "L" else (0.50 if not bad_form else 0.32)
         else:
             hx = 0.31 if bad_form else 0.24
@@ -145,7 +154,7 @@ def _pose_pushup_variant(arm_obj, frame: int, depth: float, bad_form: bool, vari
         wrist = Vector((sx * hx + shift_x, -0.52, 0.048))
         pole = Vector((sx * 0.94, 0.15, 0.25)) if bad_form else Vector((sx * 0.45, 0.85, 0.28))
         s2._solve_two_bone_ik_world(arm_obj, f"UpperArm_{side}", f"Forearm_{side}", wrist, pole.normalized(), Vector((0.0, 0.0, 1.0)), Vector((0.0, 0.0, 1.0)))
-        s2._aim_bone_world(arm_obj, f"Hand_{side}", Vector((0.0, -1.0, 0.0)), Vector((-sx * 1.0, 0.0, 0.0)))
+        s2._aim_bone_world(arm_obj, f"Hand_{side}", Vector((0.0, -1.0, 0.0)), Vector((-sx * 1.0, 0.0, 0.0)), max_wrist_bend_deg=85.0)
 
 
 def build_diamond_push_up(export_paths: list[Path]) -> dict:
@@ -158,7 +167,7 @@ def build_diamond_push_up(export_paths: list[Path]) -> dict:
 
 def build_decline_push_up(export_paths: list[Path]) -> dict:
     col, arm_obj = hrc.init_hybrid_rig_scene()
-    hrc._build_plyo_box_object(col, "Equip_PlyoBox", center=(0.0, 0.72, 0.22), size=(0.56, 0.44, 0.44))
+    hrc._build_plyo_box_object(col, "Equip_PlyoBox", center=(0.0, 0.88, 0.21), size=(0.56, 0.44, 0.42))
     mvp._build_mat_object(col, "Equip_Mat")
     hrc.bake_dual_clip_frames(arm_obj, lambda a, f, d, bad: _pose_pushup_variant(a, f, d, bad, "decline"))
     hrc.export_hybrid_clip_glb(arm_obj, export_paths)
@@ -190,9 +199,18 @@ def build_chin_up(export_paths: list[Path]) -> dict:
     def _pose_chin(arm, frame, depth, bad):
         from build_fixed_39_exercises import _pose_wide_grip_pullup_fixed
         _pose_wide_grip_pullup_fixed(arm, frame, depth, bad, -0.04, 2.24)
-        # Chin-up: nam ngua supinated hep bang vai (X=+-0.22)
+        # Chin-up: nam ngua supinated hep bang vai (X=+-0.20), khuyu tay keo VE TRUOC (-Y) & xuong (-Z) khong day ra sau lung!
         for side, sx in (("L", 1.0), ("R", -1.0)):
-            s2._solve_arm_grip_ik(arm, side, Vector((sx * 0.22, -0.04, 2.24)), Vector((0.0, 0.35, 0.94)).normalized(), Vector((sx * 1.0, 0.0, 0.0)), Vector((sx * 0.35, 0.65, -0.65)).normalized(), Vector((0.0, -0.65, 0.76)).normalized(), Vector((0.0, -0.82, 0.57)).normalized())
+            s2._solve_arm_grip_ik(
+                arm,
+                side,
+                Vector((sx * 0.20, -0.04, 2.24)),
+                Vector((0.0, 0.22, 0.975)).normalized(),
+                Vector((sx * 1.0, 0.0, 0.0)),
+                Vector((sx * 0.24, -0.82, -0.52)).normalized(),
+                Vector((0.0, -1.0, 0.0)),
+                Vector((0.0, -1.0, 0.0)),
+            )
     hrc.bake_dual_clip_frames(arm_obj, _pose_chin, frames=[1, 12, 25, 38, 45, 50, 55, 68, 82, 92, 100])
     hrc.export_hybrid_clip_glb(arm_obj, export_paths)
     return {"frames": 100}
@@ -326,9 +344,9 @@ def build_pistol_squat(export_paths: list[Path]) -> dict:
 
 def _pose_glute_bridge(arm_obj, frame: int, depth: float, bad_form: bool) -> None:
     s2._reset_pose(arm_obj)
-    # depth=0 -> dinh day hong len cao; depth=1 -> ha hong xuong tham Z=0.14
+    # depth=0 -> dinh day hong len cao; depth=1 -> ha hong xuong tham Z=0.16
     up = 1.0 - depth
-    pelvis_z = 0.14 + (0.34 if bad_form else 0.25) * up
+    pelvis_z = 0.16 + (0.34 if bad_form else 0.25) * up
     s2._set_bone_world_head(arm_obj, "Pelvis", Vector((0.0, -0.10, pelvis_z)))
     # Bad: vong that lung qua muc (hyperlordosis) o dinh thay vi duoi hong thang
     if bad_form:
@@ -338,18 +356,18 @@ def _pose_glute_bridge(arm_obj, frame: int, depth: float, bad_form: bool) -> Non
         s2._aim_bone_world(arm_obj, "Pelvis", Vector((0.0, math.cos(a1), math.sin(a1))).normalized(), Vector((1.0, 0.0, 0.0)))
         s2._aim_bone_world(arm_obj, "Spine_01", Vector((0.0, math.cos(a2), math.sin(a2))).normalized(), Vector((1.0, 0.0, 0.0)))
         s2._aim_bone_world(arm_obj, "Spine_02", Vector((0.0, math.cos(a3), math.sin(a3))).normalized(), Vector((1.0, 0.0, 0.0)))
-        s2._aim_bone_world(arm_obj, "Spine_03", Vector((0.0, 0.99, -0.10)).normalized(), Vector((1.0, 0.0, 0.0)))
+        s2._aim_bone_world(arm_obj, "Spine_03", Vector((0.0, 0.99, -0.06)).normalized(), Vector((1.0, 0.0, 0.0)))
     else:
         ang = math.radians(24.0 * up)
         t_dir = Vector((0.0, math.cos(ang), -math.sin(ang))).normalized()
         for bname in ("Pelvis", "Spine_01", "Spine_02", "Spine_03"):
             s2._aim_bone_world(arm_obj, bname, t_dir, Vector((1.0, 0.0, 0.0)))
-    s2._aim_bone_world(arm_obj, "Neck", Vector((0.0, 0.98, 0.18)).normalized(), Vector((1.0, 0.0, 0.0)))
-    s2._aim_bone_world(arm_obj, "Head", Vector((0.0, 0.95, 0.30)).normalized(), Vector((1.0, 0.0, 0.0)))
+    s2._aim_bone_world(arm_obj, "Neck", Vector((0.0, 0.96, 0.28)).normalized(), Vector((1.0, 0.0, 0.0)))
+    s2._aim_bone_world(arm_obj, "Head", Vector((0.0, 0.88, 0.48)).normalized(), Vector((1.0, 0.0, 0.0)))
 
     for side, sx in (("L", 1.0), ("R", -1.0)):
         hrc.pose_standing_leg_ik(arm_obj, side, (sx * 0.16, -0.52), Vector((sx * 0.18, -0.35, 0.92)), floor_z=0.02, toe_out_x=0.0)
-        s2._solve_arm_grip_ik(arm_obj, side, Vector((sx * 0.24, -0.05, 0.06)), Vector((0.0, -1.0, 0.0)), Vector((0.0, 0.0, 1.0)), Vector((sx * 0.4, 0.5, 0.7)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
+        s2._solve_arm_grip_ik(arm_obj, side, Vector((sx * 0.28, -0.02, 0.055)), Vector((0.0, -1.0, 0.0)), Vector((-sx * 1.0, 0.0, 0.0)), Vector((sx * 0.90, 0.35, -0.18)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)), max_wrist_bend_deg=80.0)
 
 
 def build_glute_bridge(export_paths: list[Path]) -> dict:
@@ -381,7 +399,7 @@ def _pose_nordic_hamstring_curl(arm_obj, frame: int, depth: float, bad_form: boo
     for side, sx in (("L", 1.0), ("R", -1.0)):
         s2._solve_two_bone_ik_world(arm_obj, f"Thigh_{side}", f"Calf_{side}", Vector((sx * 0.14, 0.56, 0.11)), Vector((sx * 0.14, -0.96, -0.25)).normalized(), Vector((1.0, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)))
         s2._aim_bone_world(arm_obj, f"Foot_{side}", Vector((0.0, 0.0, 1.0)), Vector((1.0, 0.0, 0.0)))
-        s2._solve_arm_grip_ik(arm_obj, side, Vector((sx * 0.22, pelvis_y - 0.35, max(0.10, pelvis_z - 0.05))), Vector((0.0, -0.6, -0.8)).normalized(), Vector((-sx * 1.0, 0.0, 0.0)), Vector((sx * 0.4, 0.7, 0.5)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
+        s2._solve_arm_grip_ik(arm_obj, side, Vector((sx * 0.22, pelvis_y - 0.35, max(0.10, pelvis_z - 0.05))), Vector((0.0, -0.6, -0.8)).normalized(), Vector((-sx * 1.0, 0.0, 0.0)), Vector((sx * 0.4, 0.7, 0.5)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)), max_wrist_bend_deg=80.0)
 
 
 def build_nordic_hamstring_curl(export_paths: list[Path]) -> dict:
@@ -402,7 +420,7 @@ def _pose_wall_sit(arm_obj, frame: int, depth: float, bad_form: bool) -> None:
         kp = Vector((-sx * 0.42, -0.85, 0.45)) if bad_form else Vector((sx * 0.16, -0.95, 0.42))
         hrc.pose_standing_leg_ik(arm_obj, side, (sx * 0.16, -0.34), kp, toe_out_x=0.0)
         hand_tgt = Vector((sx * 0.16, -0.22, pelvis_z + 0.08)) if bad_form else Vector((sx * 0.24, 0.12, pelvis_z - 0.08))
-        s2._solve_arm_grip_ik(arm_obj, side, hand_tgt, Vector((0.0, -0.5 if bad_form else 0.0, -0.86 if bad_form else -1.0)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((sx * 0.55, 0.80, -0.20)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
+        s2._solve_arm_grip_ik(arm_obj, side, hand_tgt, Vector((0.0, -0.5 if bad_form else 0.0, -0.86 if bad_form else -1.0)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((sx * 0.55, 0.80, -0.20)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)), max_wrist_bend_deg=80.0)
 
 
 def build_wall_sit(export_paths: list[Path]) -> dict:
@@ -418,8 +436,8 @@ def build_wall_sit(export_paths: list[Path]) -> dict:
 # ---------------------------------------------------------------------------
 def _pose_side_plank(arm_obj, frame: int, depth: float, bad_form: bool) -> None:
     s2._reset_pose(arm_obj)
-    # Nghieng phai (-X duoi san, khuyu R chong tai X=-0.50). Bad: sup hong xuong sat san + xoay do vai ve truoc
-    pelvis_z = (0.18 - 0.03 * depth) if bad_form else (0.34 + 0.015 * depth)
+    # Nghieng phai (-X duoi san, cang tay R chong tren tham khuyu tai Z>=0.07m). Bad: sup hong & xoay do vai ve truoc
+    pelvis_z = (0.24 - 0.03 * depth) if bad_form else (0.38 + 0.015 * depth)
     s2._set_bone_world_head(arm_obj, "Pelvis", Vector((0.05, 0.0, pelvis_z)))
     slope_z = -0.12 if bad_form else 0.12
     for bname in ("Pelvis", "Spine_01", "Spine_02", "Spine_03"):
@@ -431,8 +449,8 @@ def _pose_side_plank(arm_obj, frame: int, depth: float, bad_form: bool) -> None:
         s2._solve_two_bone_ik_world(arm_obj, f"Thigh_{side}", f"Calf_{side}", Vector((0.86, 0.0, sz)), Vector((0.0, -1.0, 0.0)), Vector((0.0, 0.0, 1.0)), Vector((0.0, 0.0, 1.0)))
         s2._aim_bone_world(arm_obj, f"Foot_{side}", Vector((0.0, -0.9, -0.4)).normalized(), Vector((0.0, 0.0, 1.0)))
 
-    s2._solve_arm_grip_ik(arm_obj, "R", Vector((-0.48, -0.30, 0.06)), Vector((0.0, -1.0, 0.0)), Vector((0.0, 0.0, 1.0)), Vector((-0.48, 0.85, -0.20)).normalized(), Vector((0.0, 0.0, 1.0)), Vector((0.0, 0.0, 1.0)))
-    s2._solve_arm_grip_ik(arm_obj, "L", Vector((0.05, 0.0, pelvis_z + 0.14)) if bad_form else Vector((-0.42, 0.0, 0.92)), Vector((0.0, 0.0, 1.0)), Vector((1.0, 0.0, 0.0)), Vector((0.5, 0.5, 0.6)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
+    s2._solve_arm_grip_ik(arm_obj, "R", Vector((-0.46, -0.32, 0.075)), Vector((0.0, -1.0, 0.0)), Vector((0.0, 0.0, 1.0)), Vector((-0.45, 0.72, 0.40)).normalized(), Vector((0.0, 0.0, 1.0)), Vector((0.0, 0.0, 1.0)), max_wrist_bend_deg=70.0)
+    s2._solve_arm_grip_ik(arm_obj, "L", Vector((0.05, 0.0, pelvis_z + 0.14)) if bad_form else Vector((-0.42, 0.0, 0.94)), Vector((0.0, 0.0, 1.0)), Vector((1.0, 0.0, 0.0)), Vector((0.5, 0.5, 0.6)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
 
 
 def build_side_plank(export_paths: list[Path]) -> dict:
@@ -464,7 +482,7 @@ def _pose_hollow_body_hold(arm_obj, frame: int, depth: float, bad_form: bool) ->
         lz = 0.20 if bad_form else (0.34 + 0.04 * depth)
         s2._solve_two_bone_ik_world(arm_obj, f"Thigh_{side}", f"Calf_{side}", Vector((sx * 0.12, -0.78, lz)), Vector((sx * 0.12, 0.0, 1.0)).normalized(), Vector((1.0, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)))
         s2._aim_bone_world(arm_obj, f"Foot_{side}", Vector((0.0, -0.96, 0.25)).normalized(), Vector((1.0, 0.0, 0.0)))
-        s2._solve_arm_grip_ik(arm_obj, side, Vector((sx * 0.18, 0.96, 0.42 if not bad_form else 0.18)), Vector((0.0, 1.0, 0.15)).normalized(), Vector((-sx * 1.0, 0.0, 0.0)), Vector((sx * 0.35, -0.35, -0.86)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
+        s2._solve_arm_grip_ik(arm_obj, side, Vector((sx * 0.18, 0.96, 0.44 if not bad_form else 0.24)), Vector((0.0, 1.0, 0.15)).normalized(), Vector((-sx * 1.0, 0.0, 0.0)), Vector((sx * 0.35, -0.35, 0.86)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
 
 
 def build_hollow_body_hold(export_paths: list[Path]) -> dict:
@@ -477,8 +495,8 @@ def build_hollow_body_hold(export_paths: list[Path]) -> dict:
 
 def _pose_l_sit_hold(arm_obj, frame: int, depth: float, bad_form: bool) -> None:
     s2._reset_pose(arm_obj)
-    # Chong 2 tay len xa kep Z=1.20. Bad: sup vai rut co + chung goi chan roi xuong (-45 deg)
-    pelvis_z = (1.16 if bad_form else 1.24) + 0.015 * depth
+    # Chong 2 tay len xa kep Z=1.20. Bad: sup vai rut co + chung goi chan roi xuong
+    pelvis_z = (1.20 if bad_form else 1.26) + 0.015 * depth
     s2._set_bone_world_head(arm_obj, "Pelvis", Vector((0.0, 0.05, pelvis_z)))
     t_dir = Vector((0.0, 0.14 if bad_form else 0.02, 0.99)).normalized()
     for bname in ("Pelvis", "Spine_01", "Spine_02", "Spine_03"):
@@ -491,7 +509,7 @@ def _pose_l_sit_hold(arm_obj, frame: int, depth: float, bad_form: bool) -> None:
         ay = -0.58 if bad_form else -0.76
         s2._solve_two_bone_ik_world(arm_obj, f"Thigh_{side}", f"Calf_{side}", Vector((sx * 0.12, ay, az)), Vector((sx * 0.12, 0.0, 1.0)).normalized(), Vector((1.0, 0.0, 0.0)), Vector((1.0, 0.0, 0.0)))
         s2._aim_bone_world(arm_obj, f"Foot_{side}", Vector((0.0, -0.95, 0.28)).normalized(), Vector((1.0, 0.0, 0.0)))
-        s2._solve_arm_grip_ik(arm_obj, side, Vector((sx * 0.28, 0.05, 1.20)), Vector((0.0, -0.6, -0.8)).normalized(), Vector((-sx * 1.0, 0.0, 0.0)), Vector((sx * 0.65, 0.70, -0.25)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
+        s2._solve_arm_grip_ik(arm_obj, side, Vector((sx * 0.28, 0.05, 1.21)), Vector((0.0, -0.85, -0.52)).normalized(), Vector((-sx * 1.0, 0.0, 0.0)), Vector((sx * 0.65, 0.70, 0.25)).normalized(), Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)), max_wrist_bend_deg=70.0)
 
 
 def build_l_sit_hold(export_paths: list[Path]) -> dict:

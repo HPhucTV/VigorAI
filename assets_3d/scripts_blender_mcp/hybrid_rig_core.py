@@ -88,13 +88,66 @@ def bake_dual_clip_frames(
         s2._push_action_to_nla(arm_obj, clip_name, f_list[0], f_list[-1])
 
 
-def export_hybrid_clip_glb(arm_obj, export_paths: list[Path]) -> None:
-    """Xuat thang file .glb Hybrid (Armature + NLA Clips + Equip_* meshes, khong Draco)."""
+FLAT_HAND_EXERCISES = {
+    "PUSH_UP",
+    "DIAMOND_PUSH_UP",
+    "DECLINE_PUSH_UP",
+    "PIKE_PUSH_UP",
+    "ARCHER_PUSH_UP",
+    "PLANK",
+    "SIDE_PLANK",
+    "BURPEE",
+    "MOUNTAIN_CLIMBER",
+    "BEAR_CRAWL",
+    "BIRD_DOG",
+    "DEAD_BUG",
+    "HOLLOW_BODY_HOLD",
+    "SUPERMAN_BACK_EXTENSION",
+    "GLUTE_BRIDGE",
+    "BICYCLE_CRUNCH",
+    "NORDIC_HAMSTRING_CURL",
+    "WALL_SIT",
+}
+
+PARTIAL_EDGE_GRIP_EXERCISES = {
+    "TRICEP_BENCH_DIP": 0.35,
+}
+
+SOFT_FIST_BODYWEIGHT_EXERCISES = {
+    "BODYWEIGHT_SQUAT",
+    "PISTOL_SQUAT",
+    "JUMPING_JACK",
+    "HIGH_KNEES",
+    "JUMP_SQUAT",
+    "BOX_JUMP",
+    "SKATER_JUMP",
+    "RUSSIAN_TWIST",
+}
+
+
+def get_hand_grip_weight(code: str) -> float:
+    """Muc cuon ngon tay (0.0=mo phang chong san, 0.45=nam ho, 1.0=nam chat dung cu/xa)."""
+    norm = code.strip().upper()
+    if norm in FLAT_HAND_EXERCISES:
+        return 0.0
+    if norm in PARTIAL_EDGE_GRIP_EXERCISES:
+        return PARTIAL_EDGE_GRIP_EXERCISES[norm]
+    if norm in SOFT_FIST_BODYWEIGHT_EXERCISES:
+        return 0.45
+    return 1.0
+
+
+def export_hybrid_clip_glb(arm_obj, export_paths: list[Path], hand_grip: float | None = None) -> None:
+    """Xuat thang file .glb Hybrid (Armature + NLA Clips + Equip_* meshes + scene.userData.hand_grip)."""
     import bpy  # type: ignore
 
     s2._reset_pose(arm_obj)
     if not export_paths:
         return
+    if hand_grip is None:
+        hand_grip = get_hand_grip_weight(export_paths[0].stem)
+    bpy.context.scene["hand_grip"] = float(hand_grip)
+
     first_out = export_paths[0]
     first_out.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -111,6 +164,7 @@ def export_hybrid_clip_glb(arm_obj, export_paths: list[Path]) -> None:
         export_skins=True,
         export_def_bones=False,
         export_apply=False,
+        export_extras=True,
     )
     for extra in export_paths[1:]:
         extra.parent.mkdir(parents=True, exist_ok=True)
@@ -200,8 +254,8 @@ def _build_decline_bench_object(collection, name: str = "Equip_Bench_Decline"):
     mid_pad = hip_pt + up_dir * 0.36 - pad_n * 0.035
 
     pad_faces = s2._create_equip_box(bm, tuple(mid_pad), (0.30, 1.06, 0.07), Matrix.Rotation(ang, 4, "X"))
-    # Con lan khoa co chan o dau ghe (-Y)
-    pad_faces |= s2._create_equip_cylinder(bm, Vector((-0.22, -0.74, 0.56)), Vector((0.22, -0.74, 0.56)), 0.055, 10)
+    # Con lan khoa co chan phia tren mui chan (-Y) cao hon mat ghe
+    pad_faces |= s2._create_equip_cylinder(bm, Vector((-0.22, -0.68, 0.62)), Vector((0.22, -0.68, 0.62)), 0.052, 10)
     frame_faces = set()
     frame_faces |= s2._create_equip_box(bm, (0.0, -0.52, 0.25), (0.07, 0.07, 0.46))
     frame_faces |= s2._create_equip_box(bm, (0.0, 0.34, 0.16), (0.07, 0.07, 0.28))
@@ -259,7 +313,7 @@ def _build_preacher_bench_object(collection, name: str = "Equip_PreacherBench"):
     # Tru & dem tua tay doc 45 deg tai Y = -0.22, dinh Z = 1.04
     frame_faces |= s2._create_equip_box(bm, (0.0, -0.26, 0.46), (0.07, 0.07, 0.84))
     pad_faces |= s2._create_equip_box(
-        bm, (0.0, -0.22, 0.93), (0.52, 0.34, 0.065), Matrix.Rotation(math.radians(48.0), 4, "X")
+        bm, (0.0, -0.22, 0.89), (0.52, 0.34, 0.065), Matrix.Rotation(math.radians(48.0), 4, "X")
     )
     frame_faces |= s2._create_equip_cylinder(bm, Vector((-0.24, -0.34, 0.68)), Vector((0.24, -0.34, 0.68)), 0.018, 8)
 
@@ -340,12 +394,12 @@ def _build_tbar_row_object(collection, arm_obj):
     anchor.parent = bpy.data.objects.get("Floor_Origin")
 
     pivot = Vector((0.0, -0.96, 0.09))
-    _add_ctrl_bone_ht(arm_obj, "Bone_TBar", pivot, pivot + Vector((0.0, 0.90, 0.20)))
+    s2._add_ctrl_bone(arm_obj, "Bone_TBar")
     bm_bar = bmesh.new()
-    sf = s2._create_equip_cylinder(bm_bar, Vector((0.0, 0.0, 0.0)), Vector((0.0, 1.25, 0.0)), 0.016, 10)
-    sf |= s2._create_equip_cylinder(bm_bar, Vector((-0.14, 1.10, 0.06)), Vector((0.14, 1.10, 0.06)), 0.015, 8)
-    sf |= s2._create_equip_cylinder(bm_bar, Vector((0.0, 1.10, 0.0)), Vector((0.0, 1.10, 0.06)), 0.014, 8)
-    pf = s2._create_equip_cylinder(bm_bar, Vector((0.0, 1.16, 0.0)), Vector((0.0, 1.21, 0.0)), 0.175, 14)
+    sf = s2._create_equip_cylinder(bm_bar, Vector((0.0, 0.0, 0.0)), Vector((0.0, 1.12, 0.0)), 0.016, 10)
+    sf |= s2._create_equip_cylinder(bm_bar, Vector((-0.14, 1.06, 0.08)), Vector((0.14, 1.06, 0.08)), 0.015, 8)
+    sf |= s2._create_equip_cylinder(bm_bar, Vector((0.0, 1.06, 0.0)), Vector((0.0, 1.06, 0.08)), 0.014, 8)
+    pf = s2._create_equip_cylinder(bm_bar, Vector((0.0, 0.82, 0.0)), Vector((0.0, 0.88, 0.0)), 0.155, 14)
     s2._assign_bmesh_materials(bm_bar, [(sf, 0), (pf, 1)])
     tbar = s2._bmesh_to_object(bm_bar, collection, "Equip_TBar", [mat_steel, mat_iron])
     s2._parent_equip_to_bone(tbar, arm_obj, "Bone_TBar")
@@ -381,16 +435,16 @@ def _build_hack_squat_machine(collection, arm_obj):
     base = s2._bmesh_to_object(bm, collection, "Equip_HackSquatMachine", [mat_frame, mat_pad, mat_steel])
     base.parent = bpy.data.objects.get("Floor_Origin")
 
-    sled_origin = Vector((0.0, 0.28, 0.85))
-    _add_ctrl_bone_ht(arm_obj, "Bone_HackSled", sled_origin, sled_origin + rail_dir * 0.4)
+    s2._add_ctrl_bone(arm_obj, "Bone_HackSled")
     bm_s = bmesh.new()
-    s_pf = s2._create_equip_box(
-        bm_s, (0.0, 0.06, 0.0), (0.42, 0.07, 0.68), Matrix.Rotation(math.radians(-42.0), 4, "X")
-    )
-    s_pf |= s2._create_equip_box(bm_s, (-0.17, -0.06, 0.26), (0.11, 0.22, 0.10))
-    s_pf |= s2._create_equip_box(bm_s, (0.17, -0.06, 0.26), (0.11, 0.22, 0.10))
-    s2._assign_bmesh_materials(bm_s, [(s_pf, 0)])
-    sled = s2._bmesh_to_object(bm_s, collection, "Equip_HackSled", [mat_pad])
+    # Trong local cua Bone_HackSled: +Y la doc ray len tren, +Z la phap tuyen huong ra phia lung nguoi tap
+    s_pf = s2._create_equip_box(bm_s, (0.0, 0.24, -0.05), (0.42, 0.68, 0.07))
+    s_pf |= s2._create_equip_box(bm_s, (-0.17, 0.54, 0.11), (0.10, 0.10, 0.22))
+    s_pf |= s2._create_equip_box(bm_s, (0.17, 0.54, 0.11), (0.10, 0.10, 0.22))
+    s_sf = s2._create_equip_cylinder(bm_s, Vector((-0.29, 0.54, 0.20)), Vector((-0.22, 0.54, 0.20)), 0.016, 8)
+    s_sf |= s2._create_equip_cylinder(bm_s, Vector((0.22, 0.54, 0.20)), Vector((0.29, 0.54, 0.20)), 0.016, 8)
+    s2._assign_bmesh_materials(bm_s, [(s_pf, 0), (s_sf, 1)])
+    sled = s2._bmesh_to_object(bm_s, collection, "Equip_HackSled", [mat_pad, mat_steel])
     s2._parent_equip_to_bone(sled, arm_obj, "Bone_HackSled")
 
 
@@ -447,7 +501,7 @@ def _build_ab_wheel_object(collection, arm_obj):
     mat_iron = base_mod._create_pbr_material("Mat_Equip_Iron", s2.PLATE_IRON_COLOR, roughness=0.45, metallic=0.80)
     mat_steel = base_mod._create_pbr_material("Mat_Equip_Steel", s2.STEEL_COLOR, roughness=0.25, metallic=0.85)
 
-    _add_ctrl_bone_ht(arm_obj, "Bone_AbWheel", Vector((0.0, -0.35, 0.11)), Vector((0.0, -0.35, 0.22)))
+    s2._add_ctrl_bone(arm_obj, "Bone_AbWheel")
     bm = bmesh.new()
     wf = s2._create_equip_cylinder(bm, Vector((-0.028, 0.0, 0.0)), Vector((0.028, 0.0, 0.0)), 0.105, 16)
     sf = s2._create_equip_cylinder(bm, Vector((-0.18, 0.0, 0.0)), Vector((0.18, 0.0, 0.0)), 0.016, 10)
@@ -462,24 +516,29 @@ def _build_jump_rope_object(collection, arm_obj):
     mat_steel = base_mod._create_pbr_material("Mat_Equip_Steel", s2.STEEL_COLOR, roughness=0.25, metallic=0.85)
     mat_cable = base_mod._create_pbr_material("Mat_Equip_Cable", s2.CABLE_COLOR, roughness=0.50, metallic=0.20)
 
-    _add_ctrl_bone_ht(arm_obj, "Bone_JumpRope", Vector((0.0, 0.0, 0.94)), Vector((0.0, 0.0, 1.05)))
+    # 2 tay cam doc theo truc grip + day nhay parabol X=-0.34..+0.34 gan truc tiep vao 2 tay
+    for side in ("L", "R"):
+        s2._add_ctrl_bone(arm_obj, f"Bone_JumpHandle_{side}")
+        bm_h = bmesh.new()
+        hf = s2._create_equip_cylinder(bm_h, Vector((0.0, -0.065, 0.0)), Vector((0.0, 0.065, 0.0)), 0.016, 10)
+        s2._assign_bmesh_materials(bm_h, [(hf, 0)])
+        h_obj = s2._bmesh_to_object(bm_h, collection, f"Equip_JumpHandle_{side}", [mat_steel])
+        s2._parent_equip_to_bone(h_obj, arm_obj, f"Bone_JumpHandle_{side}")
+
+    s2._add_ctrl_bone(arm_obj, "Bone_JumpRope")
     bm = bmesh.new()
-    hf = set()
     rf = set()
-    # Vong day parabol quanh truc X=+-0.38, vong xuong Z=-0.92
     pts = []
     segs = 14
     for i in range(segs + 1):
         u = (i / segs) * 2.0 - 1.0  # -1 .. +1
-        x = u * 0.42
+        x = u * 0.34
         z = -0.92 * (1.0 - u * u)
-        pts.append(Vector((x, -0.05, z)))
+        pts.append(Vector((x, 0.0, z)))
     for i in range(segs):
         rf |= s2._create_equip_cylinder(bm, pts[i], pts[i + 1], 0.008, 6)
-    hf |= s2._create_equip_cylinder(bm, Vector((-0.44, -0.05, -0.04)), Vector((-0.38, -0.05, 0.02)), 0.016, 8)
-    hf |= s2._create_equip_cylinder(bm, Vector((0.44, -0.05, -0.04)), Vector((0.38, -0.05, 0.02)), 0.016, 8)
-    s2._assign_bmesh_materials(bm, [(hf, 0), (rf, 1)])
-    rope = s2._bmesh_to_object(bm, collection, "Equip_JumpRope", [mat_steel, mat_cable])
+    s2._assign_bmesh_materials(bm, [(rf, 0)])
+    rope = s2._bmesh_to_object(bm, collection, "Equip_JumpRope", [mat_cable])
     s2._parent_equip_to_bone(rope, arm_obj, "Bone_JumpRope")
 
 
@@ -497,20 +556,18 @@ def _build_battle_ropes_object(collection, arm_obj):
     anchor = s2._bmesh_to_object(bm_a, collection, "Equip_RopeAnchor", [mat_frame])
     anchor.parent = bpy.data.objects.get("Floor_Origin")
 
-    for side, sx in (("L", 1.0), ("R", -1.0)):
-        pivot = Vector((sx * 0.10, -1.62, 0.10))
-        _add_ctrl_bone_ht(arm_obj, f"Bone_Rope_{side}", pivot, pivot + Vector((0.0, 0.60, 0.25)))
+    # Moi soi day dung doc +Y (0 -> 1) voi do chùng nhe o giua; 2 dau y=0 & y=1 nam tai X=0, Z=0 de bam dung tay
+    for side in ("L", "R"):
+        s2._add_ctrl_bone(arm_obj, f"Bone_Rope_{side}")
         bm_r = bmesh.new()
         rf = set()
+        segs = 8
         pts = [
-            Vector((0.0, 0.0, 0.0)),
-            Vector((sx * 0.03, 0.36, 0.14)),
-            Vector((sx * 0.06, 0.72, 0.28)),
-            Vector((sx * 0.09, 1.04, 0.48)),
-            Vector((sx * 0.12, 1.24, 0.72)),
+            Vector((0.0, i / segs, -0.08 * math.sin(math.pi * (i / segs))))
+            for i in range(segs + 1)
         ]
-        for i in range(len(pts) - 1):
-            rf |= s2._create_equip_cylinder(bm_r, pts[i], pts[i + 1], 0.022, 8)
+        for i in range(segs):
+            rf |= s2._create_equip_cylinder(bm_r, pts[i], pts[i + 1], 0.021, 8)
         s2._assign_bmesh_materials(bm_r, [(rf, 0)])
         rp = s2._bmesh_to_object(bm_r, collection, f"Equip_BattleRope_{side}", [mat_rope])
         s2._parent_equip_to_bone(rp, arm_obj, f"Bone_Rope_{side}")

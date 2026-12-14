@@ -94,8 +94,8 @@ def _pose_close_grip_bench_fixed(arm_obj, frame: int, depth: float, bad_form: bo
         )
 
     bar_y = 0.05 + (0.075 * depth if bad_form else -0.07 * depth)
-    bar_z = 1.03 - (0.31 * depth if bad_form else 0.35 * depth)
-    grip_x = 0.115 if bad_form else 0.195
+    bar_z = 1.04 - (0.31 * depth if bad_form else 0.33 * depth)
+    grip_x = 0.155 if bad_form else 0.205
     fists: list[Vector] = []
     for side, sx in (("L", 1.0), ("R", -1.0)):
         palm_pos = Vector((sx * grip_x, bar_y, bar_z))
@@ -471,7 +471,7 @@ def _pose_romanian_deadlift_fixed(arm_obj, frame: int, depth: float, bad_form: b
         dz = math.sqrt(max(0.04, 0.585 * 0.585 - (bar_y - sh_mid.y) ** 2))
         bar_z = max(0.30, sh_mid.z - dz)
     else:
-        bar_y = sh_mid.y - 0.03 - 0.02 * depth
+        bar_y = sh_mid.y - 0.065 - 0.02 * depth
         dz = math.sqrt(max(0.04, 0.585 * 0.585 - (bar_y - sh_mid.y) ** 2))
         bar_z = max(0.30, sh_mid.z - dz)
 
@@ -1129,9 +1129,9 @@ def _pose_dumbbell_lateral_raise_fixed(arm_obj, frame: int, depth: float, bad_fo
         if bad_form:
             # Nhun cau vai qua cao >105 deg voi khuyu gap 80 deg va thumb-down internal rotation
             ang = math.radians(-12.0 + 114.0 * elev)
-            reach = 0.44 - 0.06 * elev
+            reach = 0.47 - 0.04 * elev
             db_pos = sh_pos + Vector((sx * reach * math.cos(ang), -0.05 * elev, reach * math.sin(ang)))
-            elbow_pole = Vector((sx * 0.45, 0.45, 0.77)).normalized()
+            elbow_pole = Vector((sx * 0.55, 0.22, 0.80)).normalized()
             f_dir = Vector((0.0, 0.0, -1.0)) if elev < 0.2 else Vector((sx * 0.40, -0.35, -0.84)).normalized()
         else:
             # Dang ngang mat phang ba vai (Scaption +30 deg ve truoc), tam vai ~82 deg (khong vuot 90 deg)
@@ -1142,8 +1142,8 @@ def _pose_dumbbell_lateral_raise_fixed(arm_obj, frame: int, depth: float, bad_fo
             f_dir = Vector((0.0, -0.30, -0.95)).normalized()
 
         s2._solve_arm_grip_ik(arm_obj, side, db_pos, f_dir, Vector((-sx * 1.0, 0.0, 0.0)), elbow_pole, Vector((0.0, -1.0, 0.0)), Vector((0.0, -1.0, 0.0)))
-        fist_pos, _, _ = s2._get_posed_fist_center(arm_obj, side)
-        s2._set_bone_world_axes(arm_obj, f"Bone_Dumbbell_{side}", fist_pos, Vector((0.0, 1.0, 0.0)), Vector((-sx * 1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0)))
+        fist_pos, n_palm, h_z = s2._get_posed_fist_center(arm_obj, side)
+        s2._set_bone_world_axes(arm_obj, f"Bone_Dumbbell_{side}", fist_pos, h_z, -n_palm, h_z.cross(-n_palm).normalized())
 
 
 # ---------------------------------------------------------------------------
