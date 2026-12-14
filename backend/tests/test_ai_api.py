@@ -1052,3 +1052,57 @@ def test_v22_brand_aliases_and_single_piece_candy_portion():
     bag_det = Detection("GUMMY_HARD_CANDY", 0.85, (0.15, 0.20, 0.85, 0.75))
     bag_item = build_items([bag_det], cat)[0]
     assert 26.3 <= bag_item["estimated_grams"] <= 45.5
+
+
+def test_v23_snack_mungbean_and_mango_aliases_and_labels():
+    sys.path.insert(0, str(REPO_ROOT / "ai_research" / "model_b_food_yolo"))
+    from food_classes import resolve_class  # noqa: E402
+
+    assert resolve_class("chikki") == "CHIPS_POPCORN_SNACK"
+    assert resolve_class("banh dau xanh") == "BANH_PIA_TRUNG_THU"
+    assert resolve_class("xoai xanh") == "MANGO"
+
+    cat = {e["class_code"]: dict(e) for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG}
+    assert "Chikki" in cat["CHIPS_POPCORN_SNACK"]["name_vi"]
+    assert "Bánh đậu xanh" in cat["BANH_PIA_TRUNG_THU"]["name_vi"]
+    assert "Xoài xanh" in cat["MANGO"]["name_vi"]
+
+
+def test_disambiguate_sideways_snack_foil_flips_horizontal_pouch_only():
+    from PIL import Image
+
+    svc = FoodYoloService()
+    svc._onnx_session = object()
+    img = Image.new("RGB", (320, 220), (205, 205, 205))
+    d0 = Detection("CHOCOLATE_CANDY", 0.58, (0.15, 0.15, 0.85, 0.80))
+
+    # Case 1: 90/270 rotation reveals clear CHIPS_POPCORN_SNACK without CHOCOLATE_CANDY -> flips
+    svc._zoomout_single_pass = lambda im, pad_scale=1.35: (
+        [Detection("CHIPS_POPCORN_SNACK", 0.80, (0.15, 0.15, 0.85, 0.85))]
+        if im.size == (220, 320)
+        else []
+    )
+    out_flipped = svc._disambiguate_sideways_snack_foil(img, [d0])
+    assert len(out_flipped) == 1
+    assert out_flipped[0].class_code == "CHIPS_POPCORN_SNACK"
+    assert out_flipped[0].confidence == pytest.approx(0.80, abs=1e-4)
+    assert out_flipped[0].bbox_norm == d0.bbox_norm
+
+
+def test_disambiguate_sideways_snack_foil_keeps_true_chocolate():
+    from PIL import Image
+
+    svc = FoodYoloService()
+    svc._onnx_session = object()
+    img = Image.new("RGB", (320, 220), (205, 205, 205))
+    d0 = Detection("CHOCOLATE_CANDY", 0.58, (0.15, 0.15, 0.85, 0.80))
+
+    # Case 2: True chocolate bar stays CHOCOLATE_CANDY across 90/270 rotations -> keeps CHOCOLATE_CANDY
+    svc._zoomout_single_pass = lambda im, pad_scale=1.35: [
+        Detection("CHOCOLATE_CANDY", 0.65, (0.15, 0.15, 0.85, 0.85)),
+        Detection("CHIPS_POPCORN_SNACK", 0.42, (0.15, 0.15, 0.85, 0.85)),
+    ]
+    out_kept = svc._disambiguate_sideways_snack_foil(img, [d0])
+    assert out_kept == [d0]
+
+

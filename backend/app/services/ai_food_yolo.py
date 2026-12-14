@@ -137,7 +137,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "CHIPS_POPCORN_SNACK",
-        "name_vi": "Bánh snack / Bim bim (Poca / Oishi / Toonies / Lay's / Swing)",
+        "name_vi": "Bánh snack / Bim bim (Poca / Oishi / Chikki / Toonies / Lay's)",
         "kcal_per_100g": 510.0,
         "protein_per_100g": 6.5,
         "carbs_per_100g": 53.0,
@@ -572,7 +572,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "BANH_PIA_TRUNG_THU",
-        "name_vi": "Bánh pía / Bánh trung thu",
+        "name_vi": "Bánh pía / Bánh đậu xanh / Bánh trung thu",
         "kcal_per_100g": 365.0,
         "protein_per_100g": 6.5,
         "carbs_per_100g": 54.0,
@@ -632,7 +632,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "MANGO",
-        "name_vi": "Xoài chín",
+        "name_vi": "Xoài (Xoài xanh / Xoài chín)",
         "kcal_per_100g": 60.0,
         "protein_per_100g": 0.8,
         "carbs_per_100g": 15.0,
@@ -1848,6 +1848,26 @@ class FoodYoloService:
             )
         return [Detection("CHIPS_POPCORN_SNACK", top_c.confidence, gbox)]
 
+    def _disambiguate_sideways_snack_foil(self, image, detections: list[Detection]) -> list[Detection]:
+        """Xac minh goi snack nam ngang bi nham sang CHOCOLATE_CANDY bang cach thu xoay 90/270 do."""
+        if self._onnx_session is None or np is None or len(detections) != 1 or min(image.size) < 96:
+            return detections
+        d0 = detections[0]
+        if d0.class_code != "CHOCOLATE_CANDY" or d0.confidence >= 0.72 or bbox_area_ratio(d0.bbox_norm) < 0.22:
+            return detections
+        best_conf = 0.0
+        for deg in (90, 270):
+            rot_im = image.rotate(deg, expand=True)
+            rot_dets = self._zoomout_single_pass(rot_im, pad_scale=1.35)
+            chips_c = max((d.confidence for d in rot_dets if d.class_code == "CHIPS_POPCORN_SNACK"), default=0.0)
+            choc_c = max((d.confidence for d in rot_dets if d.class_code == "CHOCOLATE_CANDY"), default=0.0)
+            if chips_c >= max(0.55, d0.confidence + 0.08) and (chips_c - choc_c) >= 0.25:
+                if chips_c > best_conf:
+                    best_conf = chips_c
+        if best_conf > 0.0:
+            return [Detection("CHIPS_POPCORN_SNACK", best_conf, d0.bbox_norm)]
+        return detections
+
     def _detect_dominant_lowconf_fallback(self, image) -> list[Detection]:
         """Cuu vat the don doc ap dao lop thu 2 khi ca luot chinh va zoomout deu rong."""
         if self._onnx_session is None or np is None:
@@ -2049,6 +2069,7 @@ class FoodYoloService:
         if not detections:
             detections = self._detect_dominant_lowconf_fallback(image)
         detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)
+        detections = self._disambiguate_sideways_snack_foil(image, detections)
         detections = self._detect_peripheral_strips(image, detections)
         detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)
         detections = self._refine_uncertain_items(image, detections)
