@@ -17,6 +17,20 @@
 
 ---
 
+## Phiên 57 — 2026-12-14 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+- **Mục tiêu:** Giải quyết dứt điểm toàn bộ 7 ảnh lỗi thực địa mới của người dùng (`Chikki Snack Đùi Gà` mặt trước & mặt sau xoay ngang, `Kopiko` nguyên túi lớn, `Kopiko` viên kẹo lẻ mép răng cưa trên nền tối, `Bánh Đậu Xanh Quê Hương`, và `Xoài xanh` đa góc bị sót / nhầm sang táo) thành **`yolov8s-gymfood-v2.3`** (`112/112` lớp hoạt động), nâng cấp `ai_food_yolo.py`, pass đủ cổng kiểm chứng ONNX nội bộ & tập `test` 2.910 ảnh, triển khai nóng lên Railway Production và commit sạch trên nhánh `vu`.
+- **Phân tích nguyên nhân gốc & Sửa lỗi:**
+  1. **Shortcut nén JPEG `4:2:0` & tổng hợp đa góc (`prepare_dataset.py`):** Khắc phục shortcut màu/nén khi tạo ảnh tổng hợp từ cutout PNG, bổ sung nguồn `v23-real` (`75` box), `v23-synth` (`2.355` box) & `multi-item-v23` (`2.400` box) gồm viên kẹo lẻ mép răng cưa `serr_kopiko`, gói snack mặt sau đặt ngang tự nhiên `3dback_horiz`, túi lớn `Kopiko`, hộp bánh đậu xanh (`BANH_PIA_TRUNG_THU`), `Xoài xanh` (`MANGO`), ổi, lê, bơ, chuối & tiền ưu tiên `CHOCOLATE_CANDY`; dựng **`model_b_v19`** tổng **`32.456` ảnh** (`23.717 train / 5.829 val / 2.910 test`, `112/112` lớp).
+  2. **Tổng hợp trọng số `sb_epoch1_a100` (`food_yolo_v1.onnx`):** Kết hợp `ema_k4_ik15_55` + 1-epoch bảo toàn bit 5 lớp masked-`cv3`, xuất `food_yolo_v1.onnx` (`44.920.681` bytes, `sha256: c211f5a3749d45c050ed17ea10c98fdf68ad42c999ed84acb020d95f3cee0640`).
+  3. **Hậu kiểm dịch vụ `backend/app/services/ai_food_yolo.py`:** Thêm `_disambiguate_sideways_snack_foil()` (+21 dòng) chuyển box gói snack bóng đặt ngang bị nhầm sang `CHOCOLATE_CANDY` về `CHIPS_POPCORN_SNACK`, kèm 2 unit test mới nâng `backend/tests/test_ai_api.py` lên **`48` tests**.
+- **Kết quả & KPI (`yolov8s-gymfood-v2.3`):**
+  - **7/7 cổng kiểm thử cục bộ đạt:** `22/22` ảnh người dùng (`7/7` v2.3 JPEG85 & PNG, `4/4` v2.2, `5/5` snack v2.1, `6/6` đồ uống v1.5), `209/240 (87.1%)` trái cây/bánh kẹo v2.0, **`48 passed`** `pytest backend/tests/test_ai_api.py`.
+  - **KPI chính thức trên tập `test` 2.910 ảnh (ONNX CPU):** **`mAP@0.5 = 0.9393`** (`>= 0.80`), **`Precision = 0.9100`** (`>= 0.82`), **`Recall = 0.8798`** (`>= 0.78`), **`F1 = 0.8946`** (`>= 0.80`; Best F1 `0.8947` @ `0.35`), **`Infer = 131.4 ms`** (`< 150 ms`; `p50 = 108.0 ms`, `p95 = 294.0 ms`, `e2e = 136.16 ms`), **6/6 KPI PASS**. AP50 nổi bật: `MANGO = 0.9895`, `GUMMY_HARD_CANDY = 0.9778`, `CHIPS_POPCORN_SNACK = 0.9670`, `BANH_PIA_TRUNG_THU = 0.9329`, `DRINK_ENERGY = 0.9916`.
+  - **Production Hot-Deploy (`f8dfd068-ac22-42d0-8f87-9f18771e3079`):** Đẩy `food_yolo_v1.onnx` lên `s3://gym3d-assets-5d0aytya2fro/ai_models/food_yolo_v1.onnx`, cập nhật biến môi trường Railway (`VIGOR_FOOD_MODEL_VERSION=yolov8s-gymfood-v2.3`), verify live `/api/v1/ai/food-analyze` đạt **`11/11` PASS** (`7/7` ảnh v2.3 + `k1`, `k2`, `b3`, `a4`). *(Lưu ý: container Python trên Railway giữ mã nguồn từ lần push trước cho tới khi người dùng chạy `git push origin vu` để kích hoạt build image mới với `_disambiguate_sideways_snack_foil` và quy đổi gram `< 0.09`.)*
+- **File cập nhật:** `ai_research/model_b_food_yolo/{food_classes.py,prepare_dataset.py,train_yolo.py}`, `backend/app/services/ai_food_yolo.py`, `backend/tests/test_ai_api.py`, `backend/ai_models/model_b_manifest.json`, `ai_research/evaluation_reports/model_b_v19_dataset_report.json`, `ai_research/evaluation_reports/model_b_v2_3_112classes/`, `ai_research/SOURCES.md`, `docs/taskboard.md`, `session_log.md`.
+
+---
+
 ## Phiên 56 — 2026-12-07 20:30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
 
 ### Mục tiêu & Ngữ cảnh
