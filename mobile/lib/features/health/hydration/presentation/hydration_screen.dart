@@ -27,11 +27,11 @@ class HydrationScreen extends ConsumerWidget {
         title: const Text('Lượng nước Thông minh'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 children: [
                   SizedBox(
@@ -54,14 +54,14 @@ class HydrationScreen extends ConsumerWidget {
                               Text(
                                 '$pct%',
                                 style: const TextStyle(
-                                  fontSize: 28,
+                                  fontSize: AppTypography.display,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.hydrationBlue,
                                 ),
                               ),
                               Text(
                                 '$currentWater / $targetWater ml',
-                                style: const TextStyle(fontSize: 13),
+                                style: const TextStyle(fontSize: AppTypography.body),
                               ),
                             ],
                           ),
@@ -69,21 +69,21 @@ class HydrationScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     'Nước nền: 35 ml × ${weightKg.toStringAsFixed(1)} kg = $baseWater ml',
                     style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                   if (state.workoutBonusWaterMl > 0) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.hydrationBlue.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Row(
                         children: [
@@ -92,13 +92,13 @@ class HydrationScreen extends ConsumerWidget {
                             size: 18,
                             color: AppColors.hydrationBlue,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               state.workoutBonusReason ??
                                   'Đã cộng bù +${state.workoutBonusWaterMl} ml theo buổi tập hôm nay.',
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: AppTypography.body,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.hydrationBlue,
                               ),
@@ -112,20 +112,20 @@ class HydrationScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Nut bam nhanh
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Ghi nhận nhanh lượng nước',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -157,28 +157,28 @@ class HydrationScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Cap nhat bu nuoc theo cuong do tap trong ngay
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Bù nước theo Buổi tập Gym hôm nay',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Tự động cộng thêm khi bạn hoàn thành buổi tập, hoặc chọn nhanh mức vận động hôm nay:',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppTypography.body,
                       color: AppColors.secondaryText(context),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
@@ -190,7 +190,7 @@ class HydrationScreen extends ConsumerWidget {
                           child: const Text('Tập vừa (+500ml)'),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => controller.applyWorkoutHydrationBonus(
@@ -206,7 +206,7 @@ class HydrationScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Nhac nho bang WorkManager (chuan CH Play, khong dung SCHEDULE_EXACT_ALARM)
           Card(
@@ -221,7 +221,7 @@ class HydrationScreen extends ConsumerWidget {
                   onChanged: controller.toggleHydrationReminder,
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.zero, AppSpacing.md, AppSpacing.md),
                   child: SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(

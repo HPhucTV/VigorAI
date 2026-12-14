@@ -178,7 +178,7 @@ class _Exercise3DDetailScreenState
         appBar: AppBar(title: const Text('Lỗi tải dữ liệu')),
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -187,12 +187,12 @@ class _Exercise3DDetailScreenState
                   size: 42,
                   color: AppColors.warningRed,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 const Text(
                   'Không thể tải chi tiết bài tập 3D lúc này. Vui lòng thử lại.',
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 FilledButton(
                   onPressed: () =>
                       ref.invalidate(exerciseByCodeProvider(widget.exerciseCode)),
@@ -238,7 +238,7 @@ class _Exercise3DDetailScreenState
             title: Text(exercise.nameVi),
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
             children: [
               // 1. Immersive 3D Interactive Stage + Floating Smoked-Glass HUD (F07-F13)
               FutureBuilder<String>(
@@ -249,17 +249,20 @@ class _Exercise3DDetailScreenState
                       height: 370,
                       decoration: BoxDecoration(
                         gradient: const RadialGradient(
-                          colors: [Color(0xFF192336), Color(0xFF090B0F)],
+                          colors: [
+                            AppColors.stageGradientTop,
+                            AppColors.stageGradientBottom,
+                          ],
                           radius: 0.9,
                         ),
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                       ),
                       child: const Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             CircularProgressIndicator(color: AppColors.volt),
-                            SizedBox(height: 10),
+                            SizedBox(height: AppSpacing.sm),
                             Text(
                               'Đang nạp mô hình 3D...',
                               style: TextStyle(color: Colors.white70),
@@ -272,13 +275,13 @@ class _Exercise3DDetailScreenState
                   if (snapshot.hasError) {
                     return Container(
                       height: 370,
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
                         color: AppColors.tintedSurface(
                           context,
                           AppColors.warningRed,
                         ),
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                       ),
                       child: Center(
                         child: Column(
@@ -289,13 +292,13 @@ class _Exercise3DDetailScreenState
                               size: 40,
                               color: AppColors.warningRed,
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: AppSpacing.sm),
                             const Text(
                               'Chưa tải được mô hình 3D từ máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.',
                               textAlign: TextAlign.center,
                               style: TextStyle(height: 1.4),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: AppSpacing.md),
                             FilledButton.icon(
                               onPressed: () {
                                 setState(() {
@@ -319,7 +322,7 @@ class _Exercise3DDetailScreenState
                   }
                   final src = snapshot.data ?? exercise.model3dGlbUrl;
                   return ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                     child: Stack(
                       children: [
                         Muscle3DViewerWidget(
@@ -349,12 +352,12 @@ class _Exercise3DDetailScreenState
                           left: 12,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xs,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.72),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                               border: Border.all(
                                 color: phaseInfo.color.withValues(alpha: 0.85),
                               ),
@@ -363,12 +366,12 @@ class _Exercise3DDetailScreenState
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(Icons.air, size: 14, color: phaseInfo.color),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: AppSpacing.sm),
                                 Text(
                                   '${phaseInfo.label} · ${phaseInfo.breath}',
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 11,
+                                    fontSize: AppTypography.micro,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -382,12 +385,12 @@ class _Exercise3DDetailScreenState
                             right: 12,
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xs,
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.warningRed.withValues(alpha: 0.92),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(AppRadius.md),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -397,12 +400,12 @@ class _Exercise3DDetailScreenState
                                     size: 14,
                                     color: Colors.white,
                                   ),
-                                  SizedBox(width: 4),
+                                  SizedBox(width: AppSpacing.xs),
                                   Text(
                                     'LỖI SAI CHẤN THƯƠNG',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 11,
+                                      fontSize: AppTypography.micro,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -424,7 +427,7 @@ class _Exercise3DDetailScreenState
                                   () => _cameraPreset = CameraPreset3D.front,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppSpacing.sm),
                               _CameraChip(
                                 label: 'Ngang',
                                 selected: _cameraPreset == CameraPreset3D.side,
@@ -432,7 +435,7 @@ class _Exercise3DDetailScreenState
                                   () => _cameraPreset = CameraPreset3D.side,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppSpacing.sm),
                               _CameraChip(
                                 label: 'Sau',
                                 selected: _cameraPreset == CameraPreset3D.back,
@@ -440,7 +443,7 @@ class _Exercise3DDetailScreenState
                                   () => _cameraPreset = CameraPreset3D.back,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppSpacing.sm),
                               _CameraChip(
                                 label: 'Trên',
                                 selected: _cameraPreset == CameraPreset3D.top,
@@ -456,7 +459,7 @@ class _Exercise3DDetailScreenState
                   );
                 },
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.md),
 
               // 3. Good Form vs Bad Form Switch + Speed / Play Controls (F10, F11)
               Row(
@@ -489,7 +492,7 @@ class _Exercise3DDetailScreenState
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   IconButton.filledTonal(
                     tooltip: _isPlaying ? 'Tạm dừng' : 'Phát',
                     onPressed: () {
@@ -502,7 +505,7 @@ class _Exercise3DDetailScreenState
                     },
                     icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xs),
                   ActionChip(
                     label: Text('${_playbackSpeed}x'),
                     onPressed: () {
@@ -519,12 +522,12 @@ class _Exercise3DDetailScreenState
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
 
               // 3b. Timeline Scrubber & 3-Phase Jump Buttons (F11)
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -534,11 +537,11 @@ class _Exercise3DDetailScreenState
                           Text(
                             'Tua từng pha (${(_phaseProgress * 100).round()}%)',
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: AppTypography.label,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Flexible(
                             child: Text(
                               '${phaseInfo.label} · ${phaseInfo.breath}',
@@ -546,7 +549,7 @@ class _Exercise3DDetailScreenState
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.end,
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: AppTypography.label,
                                 fontWeight: FontWeight.w600,
                                 color: phaseInfo.color,
                               ),
@@ -568,7 +571,7 @@ class _Exercise3DDetailScreenState
                                     0.5,
                               ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 6),
+                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                                 side: BorderSide(
                                   color: phaseInfo.index == 0
                                       ? AppColors.hydrationBlue
@@ -576,10 +579,10 @@ class _Exercise3DDetailScreenState
                                 ),
                               ),
                               child: const Text('1. Hạ tạ',
-                                  style: TextStyle(fontSize: 12)),
+                                  style: TextStyle(fontSize: AppTypography.label)),
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: OutlinedButton(
                               onPressed: () => _jumpToPhase(
@@ -588,7 +591,7 @@ class _Exercise3DDetailScreenState
                                     0.5,
                               ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 6),
+                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                                 side: BorderSide(
                                   color: phaseInfo.index == 1
                                       ? AppColors.calorieOrange
@@ -596,10 +599,10 @@ class _Exercise3DDetailScreenState
                                 ),
                               ),
                               child: const Text('2. Giữ đáy',
-                                  style: TextStyle(fontSize: 12)),
+                                  style: TextStyle(fontSize: AppTypography.label)),
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: OutlinedButton(
                               onPressed: () => _jumpToPhase(
@@ -608,7 +611,7 @@ class _Exercise3DDetailScreenState
                                     0.5,
                               ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 6),
+                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                                 side: BorderSide(
                                   color: phaseInfo.index == 2
                                       ? AppColors.muscleRecoveredGreen
@@ -616,7 +619,7 @@ class _Exercise3DDetailScreenState
                                 ),
                               ),
                               child: const Text('3. Phát lực',
-                                  style: TextStyle(fontSize: 12)),
+                                  style: TextStyle(fontSize: AppTypography.label)),
                             ),
                           ),
                         ],
@@ -625,23 +628,23 @@ class _Exercise3DDetailScreenState
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
 
               // 3c. Body Avatar Selector (F13)
               Row(
                 children: [
                   const Text(
                     'Avatar:',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: AppTypography.body),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: BodyAvatarPreset.values.map((preset) {
                           return Padding(
-                            padding: const EdgeInsets.only(right: 6),
+                            padding: const EdgeInsets.only(right: AppSpacing.sm),
                             child: ChoiceChip(
                               label: Text(preset.shortLabelVi),
                               selected: avatarPreset == preset,
@@ -659,7 +662,7 @@ class _Exercise3DDetailScreenState
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
 
               // 4. Muscle Tap Feedback + Interactive Muscle Chips (F09)
               if (_tappedMuscleId != null)
@@ -691,7 +694,7 @@ class _Exercise3DDetailScreenState
                       ),
                       label: Text(
                         'Chính: ${MuscleMaterialIds.labelVi(m).split(' (').first}',
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(fontSize: AppTypography.label),
                       ),
                       onPressed: () => setState(() => _tappedMuscleId = m),
                     ),
@@ -704,7 +707,7 @@ class _Exercise3DDetailScreenState
                       ),
                       label: Text(
                         'Phụ: ${MuscleMaterialIds.labelVi(m).split(' (').first}',
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(fontSize: AppTypography.label),
                       ),
                       onPressed: () => setState(() => _tappedMuscleId = m),
                     ),
@@ -717,20 +720,20 @@ class _Exercise3DDetailScreenState
                       ),
                       label: Text(
                         'Giữ: ${MuscleMaterialIds.labelVi(m).split(' (').first}',
-                        style: const TextStyle(fontSize: 12),
+                        style: const TextStyle(fontSize: AppTypography.label),
                       ),
                       onPressed: () => setState(() => _tappedMuscleId = m),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.md),
 
               // 5. Cam nang Ky thuat 4 Phan Truc quan (Ket noi 3D & Timeline)
               // Phan 1: Chuan bi Tu the & Diem tua
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -741,7 +744,7 @@ class _Exercise3DDetailScreenState
                             color: primaryColor,
                             size: 20,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           const Expanded(
                             child: Text(
                               '1. Chuẩn bị Tư thế & Điểm tựa',
@@ -750,10 +753,10 @@ class _Exercise3DDetailScreenState
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       ...coaching.setupSteps.asMap().entries.map(
                             (entry) => Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -766,13 +769,13 @@ class _Exercise3DDetailScreenState
                                     child: Text(
                                       '${entry.key + 1}',
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: AppTypography.micro,
                                         fontWeight: FontWeight.bold,
                                         color: primaryColor,
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: AppSpacing.sm),
                                   Expanded(
                                     child: Text(
                                       entry.value,
@@ -784,7 +787,7 @@ class _Exercise3DDetailScreenState
                             ),
                           ),
                       if (exercise.setupGuide.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Wrap(
                           spacing: 6,
                           runSpacing: 6,
@@ -794,7 +797,7 @@ class _Exercise3DDetailScreenState
                                   visualDensity: VisualDensity.compact,
                                   label: Text(
                                     '${_formatSetupKey(e.key)}: ${e.value}',
-                                    style: const TextStyle(fontSize: 11.5),
+                                    style: const TextStyle(fontSize: AppTypography.micro),
                                   ),
                                 ),
                               )
@@ -805,19 +808,19 @@ class _Exercise3DDetailScreenState
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
 
               // Phan 2: Chuyen dong 3 Pha & Nhip tho (cham de tua 3D)
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
                           Icon(Icons.air, color: primaryColor, size: 20),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           const Expanded(
                             child: Text(
                               '2. Chuyển động 3 Pha & Nhịp thở',
@@ -826,15 +829,15 @@ class _Exercise3DDetailScreenState
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         'Chạm vào từng pha để tua trực tiếp mô hình 3D đến điểm kỹ thuật tương ứng.',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppTypography.label,
                           color: AppColors.secondaryText(context),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.sm),
                       _PhaseDetailTile(
                         title: 'Pha 1 — Hạ tạ / Giãn cơ (${exercise.phaseKeyframes.eccentric.breath})',
                         detail: coaching.eccentricDetail,
@@ -846,7 +849,7 @@ class _Exercise3DDetailScreenState
                               0.5,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       _PhaseDetailTile(
                         title: 'Pha 2 — Giữ đáy / Điểm căng (${exercise.phaseKeyframes.isometric.breath})',
                         detail: coaching.isometricDetail,
@@ -858,7 +861,7 @@ class _Exercise3DDetailScreenState
                               0.5,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       _PhaseDetailTile(
                         title: 'Pha 3 — Phát lực / Đẩy lên (${exercise.phaseKeyframes.concentric.breath})',
                         detail: coaching.concentricDetail,
@@ -874,7 +877,7 @@ class _Exercise3DDetailScreenState
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
 
               // Phan 3: Cam nhan Co bap Dung (Mind-Muscle Connection)
               Card(
@@ -885,18 +888,18 @@ class _Exercise3DDetailScreenState
                   darkAlpha: 0.14,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Row(
                         children: [
                           Icon(
-                            Icons.psychology_outlined,
+                            Icons.track_changes_rounded,
                             color: AppColors.muscleRecoveredGreen,
                             size: 20,
                           ),
-                          SizedBox(width: 8),
+                          SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               '3. Cảm nhận Cơ bắp Đúng',
@@ -905,16 +908,16 @@ class _Exercise3DDetailScreenState
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         coaching.mindMuscleCue,
                         style: const TextStyle(height: 1.4),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Chú thích màu trên 3D: Đỏ (Cơ chính) · Cam (Cơ phụ) · Vàng (Cơ giữ thăng bằng).',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppTypography.label,
                           color: AppColors.secondaryText(context),
                         ),
                       ),
@@ -922,7 +925,7 @@ class _Exercise3DDetailScreenState
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
 
               // Phan 4: Phan tich Loi sai & Cach sua (lien ket nut Loi sai 3D)
               Card(
@@ -933,7 +936,7 @@ class _Exercise3DDetailScreenState
                   darkAlpha: _showBadForm ? 0.22 : 0.14,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   side: BorderSide(
                     color: (_showBadForm
                             ? AppColors.warningRed
@@ -943,7 +946,7 @@ class _Exercise3DDetailScreenState
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -955,7 +958,7 @@ class _Exercise3DDetailScreenState
                                 ? AppColors.warningRed
                                 : AppColors.calorieOrange,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               _showBadForm
@@ -966,10 +969,10 @@ class _Exercise3DDetailScreenState
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       ...coaching.badFormDetails.map(
                         (item) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -980,20 +983,20 @@ class _Exercise3DDetailScreenState
                                   height: 1.35,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpacing.xs),
                               Text(
                                 '⚠️ Tác hại: ${item.risk}',
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: AppTypography.label,
                                   height: 1.35,
                                   color: AppColors.secondaryText(context),
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpacing.xs),
                               Text(
                                 '✅ Cách sửa: ${item.fix}',
                                 style: const TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: AppTypography.label,
                                   height: 1.35,
                                   color: AppColors.muscleRecoveredGreen,
                                   fontWeight: FontWeight.w600,
@@ -1009,7 +1012,7 @@ class _Exercise3DDetailScreenState
               ),
 
               if (!FeatureFlags.isMvpClosedTesting) ...[
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.md),
                 FilledButton.icon(
                   onPressed: () =>
                       context.push('/workout/live?exerciseCode=${exercise.code}'),
@@ -1040,15 +1043,15 @@ class _CameraChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.volt
                 : Colors.black.withValues(alpha: 0.65),
-            borderRadius: BorderRadius.circular(100),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
             border: Border.all(
               color: selected
                   ? AppColors.volt
@@ -1059,9 +1062,9 @@ class _CameraChip extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppTypography.label,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              color: selected ? const Color(0xFF090B0F) : Colors.white,
+              color: selected ? AppColors.darkScaffold : Colors.white,
             ),
           ),
         ),
@@ -1088,16 +1091,16 @@ class _PhaseDetailTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: active
               ? AppColors.tintedSurface(context, accent, lightAlpha: 0.12, darkAlpha: 0.22)
               : AppColors.subtleSurface(context),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: active
                 ? accent.withValues(alpha: 0.8)
@@ -1111,14 +1114,14 @@ class _PhaseDetailTile extends StatelessWidget {
               title,
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                fontSize: 13,
+                fontSize: AppTypography.body,
                 color: accent,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               detail,
-              style: const TextStyle(fontSize: 12.5, height: 1.35),
+              style: const TextStyle(fontSize: AppTypography.label, height: 1.35),
             ),
           ],
         ),

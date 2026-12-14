@@ -23,11 +23,11 @@ class SupplementsScreen extends ConsumerWidget {
         label: const Text('Thêm lịch'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 88),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.navClearance),
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
                 children: [
                   CircleAvatar(
@@ -41,7 +41,7 @@ class SupplementsScreen extends ConsumerWidget {
                       color: AppColors.muscleRecoveredGreen,
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,15 +49,15 @@ class SupplementsScreen extends ConsumerWidget {
                         Text(
                           'Tuân thủ 7 ngày qua: ${state.weeklySupplementAdherencePct.toStringAsFixed(1)}%',
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: AppTypography.subtitle,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           'Bấm "Đã uống" ngay trong ứng dụng hoặc trên thanh thông báo.',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppTypography.body,
                             color: AppColors.secondaryText(context),
                           ),
                         ),
@@ -68,7 +68,7 @@ class SupplementsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           Card(
             child: SwitchListTile(
@@ -80,12 +80,12 @@ class SupplementsScreen extends ConsumerWidget {
               onChanged: controller.toggleSupplementReminders,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           if (state.supplements.isEmpty)
             const Card(
               child: Padding(
-                padding: EdgeInsets.all(20),
+                padding: EdgeInsets.all(AppSpacing.md),
                 child: Center(
                   child: Text('Chưa có lịch thực phẩm bổ sung nào.'),
                 ),
@@ -94,11 +94,11 @@ class SupplementsScreen extends ConsumerWidget {
           else
             ...state.supplements.map(
               (item) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
                   ),
                   child: Column(
                     children: [
@@ -150,7 +150,7 @@ class SupplementsScreen extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: TextButton.icon(
                               onPressed: () async {
@@ -200,10 +200,10 @@ class SupplementsScreen extends ConsumerWidget {
       builder: (sheetCtx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
           padding: EdgeInsets.fromLTRB(
-            16,
-            16,
-            16,
-            MediaQuery.of(ctx).viewInsets.bottom + 16,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            MediaQuery.of(ctx).viewInsets.bottom + AppSpacing.md,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -211,9 +211,9 @@ class SupplementsScreen extends ConsumerWidget {
             children: [
               const Text(
                 'Thêm lịch Thực phẩm bổ sung',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: 6,
                 children: const [
@@ -231,17 +231,17 @@ class SupplementsScreen extends ConsumerWidget {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: nameCtrl,
                 decoration: const InputDecoration(labelText: 'Tên thực phẩm *'),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: dosageCtrl,
                 decoration: const InputDecoration(labelText: 'Liều lượng *'),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(
@@ -270,7 +270,7 @@ class SupplementsScreen extends ConsumerWidget {
                 onChanged: (v) =>
                     setModalState(() => workoutDaysOnly = v ?? false),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
                 child: const Text('Lưu lịch nhắc'),

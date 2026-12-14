@@ -66,7 +66,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.lg),
           child: Form(
             key: _formKey,
             child: Column(
@@ -90,7 +90,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
                 ],
                 Row(
                   children: [
@@ -101,9 +101,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         gradient: const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF1A2436), Color(0xFF07090D)],
+                          colors: [
+                            AppColors.loginGradientTop,
+                            AppColors.loginGradientBottom,
+                          ],
                         ),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(
                           color: AppColors.volt.withValues(alpha: 0.45),
                         ),
@@ -115,7 +118,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,13 +126,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           Text(
                             'VIGORAI · TÀI KHOẢN',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppTypography.micro,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.2,
                               color: AppColors.telemetryCyan(context),
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpacing.xs),
                           Text(
                             'Chào mừng trở lại',
                             style: Theme.of(context).textTheme.headlineSmall,
@@ -139,15 +142,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   'Đăng nhập để tiếp tục theo dõi sức khỏe, dinh dưỡng và lịch tập 3D của bạn.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.lg),
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -165,7 +168,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppSpacing.md),
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
@@ -191,22 +194,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           },
                         ),
                         if (authState.errorMessage != null) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.md),
                           Text(
                             authState.errorMessage!,
                             style: const TextStyle(
                               color: AppColors.warningRed,
-                              fontSize: 13,
+                              fontSize: AppTypography.body,
                             ),
                           ),
                         ],
-                        const SizedBox(height: 20),
+                        const SizedBox(height: AppSpacing.md),
                         FilledButton(
                           onPressed: authState.isLoading ? null : _submitLogin,
                           child: authState.isLoading
                               ? SizedBox(
-                                  width: 20,
-                                  height: 20,
+                                  width: AppSpacing.md,
+                                  height: AppSpacing.md,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
                                     color: isDark
@@ -220,7 +223,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.md),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
@@ -228,7 +231,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   onPressed: () => context.go('/register'),
                   child: const Text('Chưa có tài khoản? Đăng ký ngay'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 TextButton(
                   onPressed: () => context.go('/onboarding?mode=fresh'),
                   child: Text(
@@ -259,11 +262,11 @@ class _IronVoltVMarkPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFF94A3B8), Color(0xFF475569)],
+        colors: [AppColors.mutedSlate, AppColors.slateDark],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
-    final innerPlatePaint = Paint()..color = const Color(0xE038BDF8);
-    final collarPaint = Paint()..color = const Color(0xFF64748B);
+    final innerPlatePaint = Paint()..color = AppColors.innerPlateCyan;
+    final collarPaint = Paint()..color = AppColors.slateMedium;
 
     // Outer plates
     canvas.drawRRect(
@@ -320,7 +323,7 @@ class _IronVoltVMarkPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.white, Color(0xFFCBD5E1)],
+          colors: [Colors.white, AppColors.slateLight],
         ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
     );
 
@@ -338,7 +341,7 @@ class _IronVoltVMarkPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFE6FF5C), Color(0xFFCCFF00), Color(0xFF9BE000)],
+          colors: [AppColors.voltLight, AppColors.volt, AppColors.voltDeep],
         ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
     );
 
@@ -353,7 +356,7 @@ class _IronVoltVMarkPainter extends CustomPainter {
       ..lineTo(nx(47.5), ny(36.5))
       ..lineTo(nx(52.2), ny(34.7))
       ..close();
-    canvas.drawPath(star, Paint()..color = const Color(0xFF38BDF8));
+    canvas.drawPath(star, Paint()..color = AppColors.darkAccent);
     canvas.drawCircle(
       Offset(nx(54), ny(36.5)),
       (2.2 / 68.0) * size.width,

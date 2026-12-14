@@ -54,7 +54,7 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
           onRefresh: () async =>
               ref.invalidate(analyticsSummaryProvider(_selectedDays)),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
             children: [
               // 1. Period Filter (7d, 30d, 90d, 1y)
               SingleChildScrollView(
@@ -62,7 +62,7 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                 child: Row(
                   children: _periodOptions.entries.map((entry) {
                     return Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
                       child: ChoiceChip(
                         label: Text(entry.value),
                         selected: _selectedDays == entry.key,
@@ -73,7 +73,7 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                   }).toList(),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               // 2. KPI Summary Row + Streak Badge (F22, F25)
               Row(
@@ -81,36 +81,36 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                   Expanded(
                     child: Card(
                       child: Padding(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(AppSpacing.md),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Tổng Volume Load',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: AppTypography.label,
                                 color: AppColors.secondaryText(context),
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             Text(
                               '${summary.totalVolumeKg.toStringAsFixed(0)} kg',
                               style: TextStyle(
-                                fontSize: 20,
+                                fontSize: AppTypography.title,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.telemetryCyan(context),
                               ),
                             ),
                             Text(
                               '${summary.totalWorkingSets} hiệp hiệu dụng',
-                              style: const TextStyle(fontSize: 12),
+                              style: const TextStyle(fontSize: AppTypography.label),
                             ),
                           ],
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Card(
                       color: AppColors.tintedSurface(
@@ -118,7 +118,7 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                         AppColors.calorieOrange,
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(AppSpacing.md),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -129,28 +129,28 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                                   color: AppColors.calorieOrange,
                                   size: 18,
                                 ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: AppSpacing.xs),
                                 Text(
                                   'Chuỗi Tập luyện',
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: AppTypography.label,
                                     color: AppColors.secondaryText(context),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             Text(
                               '${summary.streakDays} buổi',
                               style: const TextStyle(
-                                fontSize: 20,
+                                fontSize: AppTypography.title,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.calorieOrange,
                               ),
                             ),
                             Text(
                               '${summary.personalRecords.length} bài có PR',
-                              style: const TextStyle(fontSize: 12),
+                              style: const TextStyle(fontSize: AppTypography.label),
                             ),
                           ],
                         ),
@@ -159,12 +159,12 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               // 3. Weekly Volume Bar Chart (F22)
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -172,10 +172,10 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                         'Biểu đồ Volume Load theo Tuần (kg)',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.md),
                       if (summary.weeklyVolume.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 28),
+                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                           child: Center(
                             child: Text(
                               'Chưa có buổi tập hoàn thành trong khoảng thời gian này.\nHãy hoàn thành 1 buổi tập để xem biểu đồ!',
@@ -209,12 +209,12 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                                     showTitles: true,
                                     reservedSize: 44,
                                     getTitlesWidget: (val, meta) => Padding(
-                                      padding: const EdgeInsets.only(right: 4),
+                                      padding: const EdgeInsets.only(right: AppSpacing.xs),
                                       child: Text(
                                         val >= 1000
                                             ? '${(val / 1000).toStringAsFixed(1)}k'
                                             : val.toInt().toString(),
-                                        style: const TextStyle(fontSize: 10),
+                                        style: const TextStyle(fontSize: AppTypography.micro),
                                       ),
                                     ),
                                   ),
@@ -230,10 +230,10 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                                         return const SizedBox.shrink();
                                       }
                                       return Padding(
-                                        padding: const EdgeInsets.only(top: 6),
+                                        padding: const EdgeInsets.only(top: AppSpacing.sm),
                                         child: Text(
                                           summary.weeklyVolume[idx].weekLabel,
-                                          style: const TextStyle(fontSize: 10),
+                                          style: const TextStyle(fontSize: AppTypography.micro),
                                         ),
                                       );
                                     },
@@ -250,7 +250,7 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                                         BarChartRodData(
                                           toY: entry.value.totalVolumeKg,
                                           color: AppColors.primary,
-                                          width: 18,
+                                          width: AppSpacing.md,
                                           borderRadius:
                                               const BorderRadius.vertical(
                                             top: Radius.circular(6),
@@ -267,12 +267,12 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               // 4. Volume by Muscle Group Bars
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -280,11 +280,11 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                         'Phân bổ Khối lượng theo Nhóm cơ',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.sm),
                       ..._axisLabelsVi.entries.map((e) {
                         final vol = summary.volumeByMuscleAxis[e.key] ?? 0.0;
                         return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -296,11 +296,11 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                                   Text('${vol.toStringAsFixed(0)} kg'),
                                 ],
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpacing.xs),
                               LinearProgressIndicator(
                                 value: (vol / maxMuscleVol).clamp(0.0, 1.0),
                                 minHeight: 7,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(AppRadius.sm),
                               ),
                             ],
                           ),
@@ -310,25 +310,25 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               // 5. Personal Records Wall (F25)
               const Text(
                 'Bảng Kỷ lục Cá nhân (PR Wall · 1RM Epley/Brzycki)',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               if (summary.personalRecords.isEmpty)
                 const Card(
                   child: Padding(
-                    padding: EdgeInsets.all(14),
+                    padding: EdgeInsets.all(AppSpacing.md),
                     child: Text('Chưa ghi nhận kỷ lục PR nào.'),
                   ),
                 )
               else
                 ...summary.personalRecords.map(
                   (pr) => Card(
-                    margin: const EdgeInsets.only(bottom: 8),
+                    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: ListTile(
                       leading: CircleAvatar(
                         backgroundColor: AppColors.tintedSurface(
@@ -356,10 +356,10 @@ class _VolumeAnalyticsViewState extends ConsumerState<VolumeAnalyticsView> {
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               color: AppColors.primary,
-                              fontSize: 15,
+                              fontSize: AppTypography.subtitle,
                             ),
                           ),
-                          const Text('1RM ước tính', style: TextStyle(fontSize: 10)),
+                          const Text('1RM ước tính', style: TextStyle(fontSize: AppTypography.micro)),
                         ],
                       ),
                     ),

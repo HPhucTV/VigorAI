@@ -270,13 +270,13 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
               children: [
                 const Text(
                   OnboardingDisclaimerScreen.medicalDisclaimerText,
-                  style: TextStyle(fontSize: 13, height: 1.4),
+                  style: TextStyle(fontSize: AppTypography.body, height: 1.4),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   OnboardingDisclaimerScreen.formulaCitationText,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppTypography.label,
                     fontStyle: FontStyle.italic,
                     color: AppColors.secondaryText(dialogCtx),
                   ),
@@ -373,13 +373,13 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                 children: [
                   const Text(
                     'Dữ liệu cá nhân của bạn đã được lưu tại:',
-                    style: TextStyle(fontSize: 13),
+                    style: TextStyle(fontSize: AppTypography.body),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   SelectableText(
                     file.path,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: AppTypography.label,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -480,12 +480,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Hồ sơ & Cài đặt')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           // Header Card: Avatar + Giao dien Sang/Toi
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -498,13 +498,13 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                         child: Text(
                           initials,
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: AppTypography.title,
                             fontWeight: FontWeight.bold,
                             color: primaryColor,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,13 +515,13 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                                   : _nameCtrl.text.trim(),
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                                fontSize: AppTypography.subtitle,
                               ),
                             ),
                             Text(
                               authState.user?.email ?? 'Tài khoản cá nhân',
                               style: TextStyle(
-                                fontSize: 12.5,
+                                fontSize: AppTypography.label,
                                 color: AppColors.secondaryText(context),
                               ),
                             ),
@@ -530,12 +530,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   const Text(
                     'Giao diện hiển thị',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: AppTypography.body),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   SegmentedButton<AppThemePreference>(
                     segments: AppThemePreference.values
                         .map(
@@ -543,7 +543,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                             value: pref,
                             label: Text(
                               pref.labelVi,
-                              style: const TextStyle(fontSize: 12),
+                              style: const TextStyle(fontSize: AppTypography.label),
                             ),
                           ),
                         )
@@ -559,20 +559,20 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           // Nhom 1: Chi so Co the & Voc dang
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Chỉ số Cơ thể & Vóc dáng',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   TextField(
                     controller: _nameCtrl,
                     decoration: const InputDecoration(
@@ -581,7 +581,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
@@ -610,7 +610,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                           },
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: TextField(
                           controller: _ageCtrl,
@@ -624,7 +624,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
@@ -638,7 +638,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                           onChanged: (_) => setState(() {}),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: TextField(
                           controller: _weightCtrl,
@@ -653,7 +653,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
@@ -668,7 +668,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                           onChanged: (_) => setState(() {}),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: TextField(
                           controller: _bodyFatCtrl,
@@ -683,7 +683,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<Somatotype>(
                     initialValue: _somatotype,
                     isExpanded: true,
@@ -707,7 +707,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       if (v != null) setState(() => _somatotype = v);
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<BodyAvatarPreset>(
                     initialValue: _avatarPreset,
                     isExpanded: true,
@@ -731,30 +731,30 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       if (v != null) setState(() => _avatarPreset = v);
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
                       color: AppColors.tintedSurface(context, primaryColor),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Text(
                       'Xem trước phác đồ (${preview.fitnessGoalLabelVi}): BMI ${preview.bmi} (${preview.bmiLabel}) · '
                       '${preview.targetCaloriesKcal.round()} kcal/ngày · '
                       'Đạm ${preview.macroTargets.proteinG.round()}g · Nước ${preview.baseWaterTargetMl} ml',
-                      style: const TextStyle(fontSize: 12),
+                      style: const TextStyle(fontSize: AppTypography.label),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           // Nhom 2: Cau hinh Tap luyen & Muc tieu
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -770,12 +770,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                           'Cấu hình Tập luyện',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                            fontSize: AppTypography.subtitle,
                           ),
                         ),
                         TextButton.icon(
                           style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                             visualDensity: VisualDensity.compact,
                           ),
                           onPressed: () =>
@@ -786,7 +786,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<ExperienceLevel>(
                     initialValue: _experience,
                     isExpanded: true,
@@ -810,7 +810,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       if (v != null) setState(() => _experience = v);
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<TrainingLocation>(
                     initialValue: _location,
                     isExpanded: true,
@@ -834,7 +834,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       if (v != null) setState(() => _location = v);
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<ProgramChoiceType>(
                     initialValue: _selectedProgram,
                     isExpanded: true,
@@ -857,12 +857,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       if (v != null) setState(() => _selectedProgram = v);
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   const Text(
                     'Thời lượng mỗi buổi',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: AppTypography.label, fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: 6,
                     children: const [
@@ -879,12 +879,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   const Text(
                     'Ngày tập trong tuần',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: AppTypography.label, fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: 6,
                     children: _weekdayLabels.entries.map((entry) {
@@ -906,12 +906,12 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   const Text(
                     'Nhóm cơ ưu tiên',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: AppTypography.label, fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
@@ -937,20 +937,20 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           FilledButton.icon(
             onPressed: _isSaving ? null : _saveAndRecalculate,
             icon: _isSaving
                 ? const SizedBox(
-                    width: 18,
-                    height: 18,
+                    width: AppSpacing.md,
+                    height: AppSpacing.md,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.save_outlined),
             label: const Text('Lưu thay đổi & Tính lại Phác đồ'),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
 
           // Nhom 3: Dong bo, Phap ly & Tai khoan
           Card(
@@ -991,8 +991,8 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                   ),
                   trailing: _isExporting
                       ? const SizedBox(
-                          width: 18,
-                          height: 18,
+                          width: AppSpacing.md,
+                          height: AppSpacing.md,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : null,
@@ -1007,8 +1007,8 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                   ),
                   trailing: _isClearingCache
                       ? const SizedBox(
-                          width: 18,
-                          height: 18,
+                          width: AppSpacing.md,
+                          height: AppSpacing.md,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : null,
@@ -1032,7 +1032,7 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           Card(
             color: AppColors.tintedSurface(context, AppColors.warningRed),

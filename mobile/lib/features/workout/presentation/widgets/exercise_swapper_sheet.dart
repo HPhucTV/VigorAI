@@ -33,7 +33,7 @@ class _ExerciseSwapperContent extends ConsumerWidget {
         .findAlternativeExercises(currentExercise);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +41,7 @@ class _ExerciseSwapperContent extends ConsumerWidget {
           Row(
             children: [
               const Icon(Icons.swap_horiz, color: AppColors.primary),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +49,7 @@ class _ExerciseSwapperContent extends ConsumerWidget {
                     const Text(
                       'Đổi bài tập tức thì',
                       style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                          TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
                     ),
                     Text(
                       'Thay cho: ${currentExercise.nameVi} (giữ nguyên các hiệp đã ghi)',
@@ -64,20 +64,20 @@ class _ExerciseSwapperContent extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           FutureBuilder<List<AlternativeExerciseCandidate>>(
             future: future,
             builder: (context, snap) {
               if (snap.connectionState == ConnectionState.waiting) {
                 return const Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: EdgeInsets.all(AppSpacing.lg),
                   child: Center(child: CircularProgressIndicator()),
                 );
               }
               final items = snap.data ?? const [];
               if (items.isEmpty) {
                 return const Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(AppSpacing.md),
                   child: Text('Không tìm thấy bài tập thay thế phù hợp.'),
                 );
               }
@@ -86,7 +86,7 @@ class _ExerciseSwapperContent extends ConsumerWidget {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (context, index) {
                     final cand = items[index];
                     final ex = cand.exercise;
@@ -120,7 +120,7 @@ class _ExerciseSwapperContent extends ConsumerWidget {
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size(64, 36),
                                 padding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
+                                    const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                               ),
                               child: const Text('Đổi'),
                             ),
