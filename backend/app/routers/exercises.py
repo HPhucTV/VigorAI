@@ -74,7 +74,7 @@ async def list_exercises(
     ] = None,
     equipment_type: Annotated[
         str | None,
-        Query(description="Loc theo dung cu: BARBELL, DUMBBELL, CABLE, MACHINE, BODYWEIGHT, KETTLEBELL"),
+        Query(description="Loc theo dung cu: BARBELL, DUMBBELL, CABLE, MACHINE, BODYWEIGHT, KETTLEBELL, BAND, CARDIO"),
     ] = None,
     q: Annotated[str | None, Query(description="Tu khoa tim kiem")] = None,
 ) -> dict[str, Any]:

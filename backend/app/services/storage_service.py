@@ -69,16 +69,34 @@ class StorageService:
         return str(sha) if sha else None
 
     def get_local_glb_path(self, exercise_code: str) -> Path | None:
-        """Tra ve duong dan file .glb cuc bo trong assets_3d/exported_glb/ hoac /app/assets_3d_glb/."""
+        """Tra ve duong dan file .glb cuc bo trong clips/ hoac thu muc goc exported_glb."""
         if self._local_glb_dir is None:
             return None
-        slug = exercise_code.strip().lower()
+        upper_code = exercise_code.strip().upper()
+        slug = upper_code.lower()
         if not slug or not _SAFE_CODE_RE.match(slug):
             return None
-        candidate = (self._local_glb_dir / f"{slug}.glb").resolve()
-        if candidate.parent != self._local_glb_dir.resolve() or not candidate.is_file():
-            return None
-        return candidate
+
+        root_dir = self._local_glb_dir.resolve()
+        clips_dir = (self._local_glb_dir / "clips").resolve()
+        manifest_item = self._manifest_by_code.get(upper_code) or {}
+        asset_path = str(manifest_item.get("asset_path") or "")
+
+        if "/clips/" in asset_path:
+            search_order = (
+                (clips_dir, (clips_dir / f"{slug}.glb").resolve()),
+                (root_dir, (root_dir / f"{slug}.glb").resolve()),
+            )
+        else:
+            search_order = (
+                (root_dir, (root_dir / f"{slug}.glb").resolve()),
+                (clips_dir, (clips_dir / f"{slug}.glb").resolve()),
+            )
+
+        for expected_parent, candidate in search_order:
+            if candidate.parent == expected_parent and candidate.is_file():
+                return candidate
+        return None
 
     def resolve_exercise_glb_metadata(
         self,
@@ -87,7 +105,7 @@ class StorageService:
         db_checksum: str,
         api_base_url: str | None = None,
     ) -> dict[str, Any]:
-        """Tra ve URL & SHA-256 that cho 3 bai MVP bundled, 28 bai CDN HTTPS va fallback mannequin."""
+        """Tra ve URL & SHA-256 that cho 100 bai tap trong assets_manifest.json va fallback mannequin."""
         upper_code = code.strip().upper()
         if upper_code in BUNDLED_MVP_EXERCISES:
             bundled_meta = BUNDLED_MVP_EXERCISES[upper_code]
@@ -158,11 +176,19 @@ class StorageService:
                 if item.get("Key"):
                     existing_keys.add(str(item["Key"]))
 
+        files_by_name: dict[str, Path] = {}
+        for glb_file in sorted(self._local_glb_dir.glob("*.glb")):
+            files_by_name[glb_file.name] = glb_file
+        clips_dir = self._local_glb_dir / "clips"
+        if clips_dir.is_dir():
+            for glb_file in sorted(clips_dir.glob("*.glb")):
+                files_by_name[glb_file.name] = glb_file
+
         uploaded = 0
         skipped = 0
         failed = 0
-        for glb_file in sorted(self._local_glb_dir.glob("*.glb")):
-            key = f"exercises/{glb_file.name}"
+        for file_name, glb_file in sorted(files_by_name.items()):
+            key = f"exercises/{file_name}"
             if key in existing_keys:
                 self._s3_verified_keys.add(key)
                 skipped += 1

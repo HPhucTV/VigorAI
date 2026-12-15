@@ -69,8 +69,22 @@ async def async_client() -> AsyncGenerator[AsyncClient, None]:
 
 def test_seed_catalog_and_30_exercises_contracts() -> None:
     assert len(FOOD_CATALOG_SEED) >= 35
-    assert len(EXERCISES_SEED) == 39
+    assert len(EXERCISES_SEED) == 100
+    assert len({ex["code"] for ex in EXERCISES_SEED}) == 100
     assert len(CANONICAL_MUSCLE_MATERIALS) == 11
+    eq_types = {ex["equipment_type"] for ex in EXERCISES_SEED}
+    assert eq_types == {
+        "BAND",
+        "BARBELL",
+        "BODYWEIGHT",
+        "CABLE",
+        "CARDIO",
+        "DUMBBELL",
+        "KETTLEBELL",
+        "MACHINE",
+    }
+    codes = {ex["code"] for ex in EXERCISES_SEED}
+    assert {"GLUTE_BRIDGE", "BURPEE", "BAND_PALLOF_PRESS", "CHEST_DIP", "FRONT_SQUAT"} <= codes
     for ex in EXERCISES_SEED:
         all_muscles = (
             ex["primary_muscles"] + ex["secondary_muscles"] + ex["stabilizer_muscles"]
@@ -281,11 +295,11 @@ async def test_sprint2_health_exercises_routines_workouts_sync_analytics(
     assert reg.status_code == 201
     headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
 
-    # 1. T-M3-09: Exercises & Alternatives (3 bundled MVP + 28 CDN .glb + 8 fallback = 39)
+    # 1. T-M3-09: Exercises & Alternatives (100/100 bai tap dong bo 1-1 voi Mobile)
     ex_res = await async_client.get("/api/v1/exercises")
     assert ex_res.status_code == 200
     exercises = ex_res.json()["items"]
-    assert len(exercises) == 39
+    assert len(exercises) == 100
     bench = next(e for e in exercises if e["code"] == "BARBELL_BENCH_PRESS")
     assert bench["bundled"] is True
     assert bench["model_3d_glb_url"] == "assets/3d_bundled/barbell_bench_press.glb"
@@ -300,6 +314,22 @@ async def test_sprint2_health_exercises_routines_workouts_sync_analytics(
     if glb_res.status_code == 200:
         assert len(glb_res.content) > 100_000
         assert glb_res.headers.get("x-asset-sha256") == lat["asset_checksum"]
+
+    glute = next(e for e in exercises if e["code"] == "GLUTE_BRIDGE")
+    assert glute["model_3d_glb_url"].endswith("/api/v1/exercises/GLUTE_BRIDGE/glb")
+    glute_glb_res = await async_client.get("/api/v1/exercises/GLUTE_BRIDGE/glb")
+    assert glute_glb_res.status_code in {200, 307}
+    if glute_glb_res.status_code == 200:
+        assert len(glute_glb_res.content) > 50_000
+        assert glute_glb_res.headers.get("x-asset-sha256") == glute["asset_checksum"]
+
+    band_res = await async_client.get("/api/v1/exercises?equipment_type=BAND")
+    assert band_res.status_code == 200
+    assert len(band_res.json()["items"]) >= 2
+
+    cardio_res = await async_client.get("/api/v1/exercises?equipment_type=CARDIO")
+    assert cardio_res.status_code == 200
+    assert len(cardio_res.json()["items"]) >= 10
 
     alt_res = await async_client.get("/api/v1/exercises/BARBELL_BENCH_PRESS/alternatives")
     assert alt_res.status_code == 200
@@ -419,6 +449,53 @@ async def test_sprint2_health_exercises_routines_workouts_sync_analytics(
     assert len(ana["weekly_volume"]) >= 1
     assert ana["muscle_radar"]["chest"] == 2
     assert len(ana["personal_records"]) >= 1
+
+    # Sync buoi tap dung cac bai moi mo rong (GLUTE_BRIDGE, BURPEE)
+    new_ex_sess_id = str(uuid.uuid4())
+    push_new_ex = await async_client.post(
+        "/api/v1/sync/push",
+        headers=headers,
+        json={
+            "workout_sessions": [
+                {
+                    "id": new_ex_sess_id,
+                    "session_title": "Glute & Cardio Test",
+                    "started_at": "2026-11-21T08:00:00Z",
+                    "completed_at": "2026-11-21T08:40:00Z",
+                    "duration_seconds": 2400,
+                    "status": "COMPLETED",
+                    "updated_at": "2026-11-21T08:40:00Z",
+                    "sets": [
+                        {
+                            "id": str(uuid.uuid4()),
+                            "exercise_code": "GLUTE_BRIDGE",
+                            "set_number": 1,
+                            "weight_kg": 40.0,
+                            "reps": 12,
+                            "rpe": 7.5,
+                            "completed_at": "2026-11-21T08:10:00Z",
+                            "updated_at": "2026-11-21T08:10:00Z",
+                        },
+                        {
+                            "id": str(uuid.uuid4()),
+                            "exercise_code": "BURPEE",
+                            "set_number": 1,
+                            "weight_kg": 65.0,
+                            "reps": 15,
+                            "rpe": 8.0,
+                            "completed_at": "2026-11-21T08:25:00Z",
+                            "updated_at": "2026-11-21T08:25:00Z",
+                        },
+                    ],
+                }
+            ],
+        },
+    )
+    assert push_new_ex.status_code == 200
+    push_body = push_new_ex.json()
+    assert push_body["synced_ids"]["workout_sessions"] == [new_ex_sess_id]
+    assert len(push_body["synced_ids"]["workout_sets"]) == 2
+    assert push_body["total_applied"] == 3
 
     # Cleanup user created during test
     del_res = await async_client.delete("/api/v1/users/me", headers=headers)
@@ -805,5 +882,19 @@ async def test_cascade_delete_removes_user_media_on_s3_minio(
 
     with pytest.raises(ClientError):
         storage._client.head_object(Bucket=storage._bucket, Key=object_key)
+
+
+def test_storage_service_resolves_all_100_hybrid_clips() -> None:
+    from app.services.storage_service import StorageService
+
+    storage = StorageService()
+    for ex in EXERCISES_SEED:
+        code = ex["code"]
+        glb_path = storage.get_local_glb_path(code)
+        assert glb_path is not None, f"Missing local glb for {code}"
+        expected_sha = storage.get_manifest_sha256(code)
+        assert expected_sha is not None, f"Missing manifest sha256 for {code}"
+        assert storage.compute_sha256(glb_path.read_bytes()) == expected_sha
+
 
 
