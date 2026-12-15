@@ -17,6 +17,22 @@
 
 ---
 
+## Phiên 65 — 2026-12-15 15:38 | Thành viên: M3 (Backend FastAPI, PostgreSQL & Cloud Deploy) | Task: Đồng bộ danh mục 100/100 bài tập 3D phía Backend & cập nhật tài liệu bàn giao AI (`T-M3-09`)
+- **Mục tiêu phiên:**
+  1. Đồng bộ bảng `exercises` trong PostgreSQL từ `39` lên đủ **`100/100` bài tập 3D** khớp 1-1 với Mobile (`mobile/assets/mock_json/mock_m2_exercises.json`) để phục vụ `sync_service.py` và AI Model C (`M4`).
+  2. Cập nhật `StorageService` phục vụ được cả `assets_3d/exported_glb/clips/<slug>.glb` (nơi chứa 61 clip mới) và kiểm tra `pytest` không chạm `[OWNER: M4]` hay `[LOCKED STUB]`.
+- **File đã chỉnh sửa (`[OWNER: M3]`):**
+  - `backend/app/db/seed_catalog_and_exercises.py`: bổ sung đủ `61` lệnh `_make_exercise(...)` mới (`39` → `100` bài tập; phủ đủ 8 `equipment_type` gồm `BAND` và `CARDIO`; 100% cơ thuộc 11 `CANONICAL_MUSCLE_MATERIALS`, parity `100/100` với Mobile).
+  - `backend/app/services/storage_service.py`: cập nhật `get_local_glb_path` ưu tiên tìm trong `clips/<slug>.glb` khi `asset_path` trong `assets_manifest.json` trỏ vào `/clips/` (đảm bảo byte & `X-Asset-Sha256` khớp 100% manifest), đồng thời cập nhật `_sync_local_glbs_sync` gom cả `clips/*.glb` khi đẩy S3/MinIO.
+  - `backend/app/routers/exercises.py`: bổ sung `BAND, CARDIO` vào mô tả query `equipment_type` trên Swagger `/docs`.
+  - `backend/tests/test_core_api.py`: cập nhật assertion `39` → `100` bài (`GLUTE_BRIDGE`, `BURPEE`, `BAND_PALLOF_PRESS`, `CHEST_DIP`, `FRONT_SQUAT`, filter `BAND`/`CARDIO`, `sync/push` session bài mới) và thêm `test_storage_service_resolves_all_100_hybrid_clips`.
+  - Ngoài repo: cập nhật đồng bộ tài liệu bàn giao `c:\Users\tranh\Downloads\dac_ta_ai_va_co_the_handover (1).md` (cả trạng thái `M3` đã xong 100/100 bài).
+- **Kết quả kiểm định (`pytest` via `uv`):**
+  - `tests/test_core_api.py` (Docker PostgreSQL 16 + MinIO đang chạy): **`16 / 16 PASSED`** (xác thực seed `100/100` bài tập, `StorageService` SHA-256 `100/100` clip, `GET /api/v1/exercises/GLUTE_BRIDGE/glb`, lọc `BAND`/`CARDIO`, và `POST /api/v1/sync/push` buổi tập `GLUTE_BRIDGE` + `BURPEE`).
+  - `tests/test_ai_api.py` (hồi quy `M4`): **`47 passed, 1 skipped`** (`test_real_onnx_inference_end_to_end` skip do thiếu file trọng số `.onnx` cục bộ).
+- **Việc cần làm ở phiên kế tiếp:**
+  - Merge nhánh `HPhucTV` vào `main` để Railway Production (`app.db.startup`) tự động seed bổ sung `61` bài vào PostgreSQL live.
+
 ## Phiên 64 — 2026-12-15 00:32 | Thành viên: M2 (3D Blender MCP & WebGL Viewer) | Task: Rà soát 100/100 bài 3D, sửa dị dạng ngực/nách/xương đòn & kiểm chứng live trên Realme 9 (`T-M2-14`)
 - **Mục tiêu phiên:**
   1. Xử lý triệt để lỗi dị dạng được phát hiện thêm trên máy thật (`GLUTE_BRIDGE` / `Nằm ngửa nâng hông siết mông`, avatar `Nam Gầy`, góc `Ngang`: gai nhọn vùng ngực/nách và khuỷu tay chĩa lên trần) và rà soát toàn bộ 100/100 bài tập 3D.
