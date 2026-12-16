@@ -897,4 +897,107 @@ def test_storage_service_resolves_all_100_hybrid_clips() -> None:
         assert storage.compute_sha256(glb_path.read_bytes()) == expected_sha
 
 
+@pytest.mark.asyncio
+async def test_auth_refresh_rate_limit_returns_429() -> None:
+    class _EmptyDb:
+        async def execute(self, _stmt):
+            return _FakeExecuteResult(scalar_value=None)
+
+    async def _override_empty_db() -> AsyncGenerator[_EmptyDb, None]:
+        yield _EmptyDb()
+
+    prev_overrides = dict(app.dependency_overrides)
+    reset_rate_limiter()
+    app.dependency_overrides[get_db] = _override_empty_db
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+            for _ in range(30):
+                r = await client.post(
+                    "/api/v1/auth/refresh",
+                    headers={"X-Forwarded-For": "198.51.100.77"},
+                    json={"refresh_token": "invalid.token.value"},
+                )
+                assert r.status_code == 401
+            r_blocked = await client.post(
+                "/api/v1/auth/refresh",
+                headers={"X-Forwarded-For": "198.51.100.77"},
+                json={"refresh_token": "invalid.token.value"},
+            )
+            assert r_blocked.status_code == 429
+            assert int(r_blocked.headers["Retry-After"]) >= 1
+    finally:
+        app.dependency_overrides = prev_overrides
+        reset_rate_limiter()
+
+
+@pytest.mark.asyncio
+async def test_security_headers_and_observability_metrics() -> None:
+    from app.core.observability import runtime_metrics
+
+    runtime_metrics.reset()
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        res = await client.get("/healthz")
+    assert res.status_code == 200
+    assert res.headers.get("x-content-type-options") == "nosniff"
+    assert res.headers.get("x-frame-options") == "DENY"
+    assert res.headers.get("referrer-policy") == "no-referrer"
+    assert float(res.headers["x-process-time-ms"]) >= 0.0
+
+    snap = runtime_metrics.snapshot()
+    assert snap["total_requests"] >= 1
+    assert snap["status_5xx"] == 0
+
+
+def test_sprint3_perf_indexes_declared_in_models_and_migration() -> None:
+    expected_indexes = {
+        "biometric_logs": "ix_biometric_user_updated",
+        "daily_health_logs": "ix_daily_health_user_updated",
+        "supplement_schedules": "ix_supplement_user_updated",
+        "meal_logs": "ix_meal_user_updated",
+        "workout_routines": "ix_routine_user_updated",
+        "workout_sessions": "ix_session_user_updated",
+        "workout_sets": "ix_set_exercise_pr",
+    }
+    for table_name, index_name in expected_indexes.items():
+        table = Base.metadata.tables[table_name]
+        declared = {idx.name for idx in table.indexes}
+        assert index_name in declared, f"Missing {index_name} on {table_name}"
+
+    migration_path = (
+        PROJECT_ROOT / "alembic" / "versions" / "0002_sprint3_perf_indexes.py"
+    )
+    assert migration_path.is_file()
+    migration_src = migration_path.read_text(encoding="utf-8")
+    for index_name in expected_indexes.values():
+        assert index_name in migration_src
+
+
+def test_backup_postgres_verify_valid_and_corrupt_archive(tmp_path: Path) -> None:
+    import gzip
+
+    from scripts.backup_postgres import verify_backup_file
+
+    valid_gz = tmp_path / "vigorai_pg_valid.sql.gz"
+    with gzip.open(valid_gz, "wb") as fh:
+        fh.write(b"-- PostgreSQL database dump\nCREATE TABLE users (id uuid);\n")
+
+    result = verify_backup_file(valid_gz)
+    assert result["verified"] is True
+    assert result["uncompressed_bytes"] > 0
+    assert result["line_count"] == 2
+
+    empty_gz = tmp_path / "vigorai_pg_empty.sql.gz"
+    with gzip.open(empty_gz, "wb") as fh:
+        fh.write(b"")
+    with pytest.raises(RuntimeError, match="empty"):
+        verify_backup_file(empty_gz)
+
+    corrupt_gz = tmp_path / "vigorai_pg_corrupt.sql.gz"
+    corrupt_gz.write_bytes(b"not-a-gzip-stream")
+    with pytest.raises(RuntimeError, match="Corrupt gzip"):
+        verify_backup_file(corrupt_gz)
+
+
 
