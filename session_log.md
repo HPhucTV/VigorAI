@@ -17,6 +17,29 @@
 
 ---
 
+## Phiên 66 — 2026-12-16 08:03 | Thành viên: M3 (Backend FastAPI, PostgreSQL & Cloud Deploy) | Task: Gia cố Production & Giám sát hiệu năng Sprint 3 (`T-M3-12` `[x]`, `T-M3-13` `[~]`)
+- **Mục tiêu phiên:**
+  1. Hoàn thiện các hạng mục còn thiếu của `T-M3-12`: bổ sung index tối ưu cho `sync/pull` và truy vấn PR, gắn rate limit cho `POST /api/v1/auth/refresh`, và thêm HTTP Security Headers.
+  2. Hoàn thiện hạ tầng code cho `T-M3-13`: tinh chỉnh Connection Pool PostgreSQL cho đợt tải cao, bổ sung module giám sát latency / slow-request (`vigorai.perf`) + `GET /healthz?deep=true`, nâng cấp kiểm tra toàn vẹn `.sql.gz` trong `backup_postgres.py` và cập nhật `docs/production_ops_runbook.md`.
+- **Những file đã tạo / chỉnh sửa (`[OWNER: M3]` + Micro-PR `backend/app/main.py` đã được người dùng duyệt):**
+  - `backend/app/models/entities.py` & `backend/alembic/versions/0002_sprint3_perf_indexes.py` *(mới)*: thêm 6 composite index `(user_id, updated_at)` trên `biometric_logs`, `daily_health_logs`, `supplement_schedules`, `meal_logs`, `workout_routines`, `workout_sessions` và 1 index `(exercise_id, is_pr)` trên `workout_sets` (`if_not_exists=True`).
+  - `backend/app/routers/auth.py`: gắn `rate_limit_dependency("auth_refresh", max_requests=30, window_seconds=60)` cho `POST /api/v1/auth/refresh`.
+  - `backend/app/core/config.py` & `backend/app/db/session.py`: thêm cấu hình pool (`DB_POOL_SIZE=10`, `DB_MAX_OVERFLOW=20`, `DB_POOL_TIMEOUT=30`, `DB_POOL_RECYCLE=1800`), `SLOW_REQUEST_THRESHOLD_MS=500.0`, `SECURITY_HEADERS_ENABLED=true`.
+  - `backend/app/core/observability.py` *(mới)*: `RuntimeMetrics`, `record_request` (log `WARNING` trên `vigorai.perf` khi `duration_ms >= SLOW_REQUEST_THRESHOLD_MS` hoặc `status >= 500`), `SECURITY_HEADERS` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`).
+  - `backend/app/main.py` *(Micro-PR được M3 duyệt)*: gắn `observability_and_security_headers_middleware` (`X-Process-Time-Ms` + Security Headers + metrics) và mở rộng `GET /healthz?deep=true` (`SELECT 1` + snapshot metrics, giữ mặc định `deep=false` không chạm DB).
+  - `backend/scripts/backup_postgres.py` & `docs/production_ops_runbook.md`: thêm `verify_backup_file()` (kiểm tra gzip stream & SQL markers tự động sau dump + `--verify-backup`), thêm `--deep-health` cho `--check-uptime`, và cập nhật hướng dẫn biến môi trường / restore.
+  - `backend/tests/test_core_api.py`: thêm 4 unit/ASGI tests (`test_auth_refresh_rate_limit_returns_429`, `test_security_headers_and_observability_metrics`, `test_sprint3_perf_indexes_declared_in_models_and_migration`, `test_backup_postgres_verify_valid_and_corrupt_archive`).
+- **Kiểm tra / Kết quả chạy thử:**
+  - `python -m alembic heads`: `0002_sprint3_perf_indexes (head)`.
+  - `uv run --isolated ... pytest tests/test_core_api.py -k "<11 unit/ASGI tests>" -v`: **`11 passed, 9 deselected`** (9 integration tests dùng `async_client` không chạy do container `gym3d_postgres` cục bộ đang tắt).
+  - `uv run --isolated ... pytest tests/test_ai_api.py -v`: **`47 passed, 1 skipped`** (`0` lỗi hồi quy `M4`).
+  - `python scripts/backup_postgres.py --check-uptime --base-url https://vigorai-production.up.railway.app`: **`all_ok: true`** (`/healthz`, `/delete-account`, `/api/v1/users/privacy-policy` đều `200 OK`).
+  - `git status --short`: `0` file `[OWNER: M1]`, `[OWNER: M2]`, `[OWNER: M4]` bị chạm; `docs/taskboard.md` giữ nguyên trạng thái chờ Thành viên 3 xác nhận (`T-M3-13` giữ `[~]`).
+- **Việc cần làm ở phiên kế tiếp:**
+  - Thành viên 3 xác nhận nghiệm thu để chốt trạng thái `T-M3-12` (`[x]`) và giữ `T-M3-13` (`[~]`) cho tới khi bật Automated Daily Backups / UptimeRobot và theo dõi đợt 1.000 lượt tải (`T-M1-15`).
+
+---
+
 ## Phiên 65 — 2026-12-15 15:38 | Thành viên: M3 (Backend FastAPI, PostgreSQL & Cloud Deploy) | Task: Đồng bộ danh mục 100/100 bài tập 3D phía Backend & cập nhật tài liệu bàn giao AI (`T-M3-09`)
 - **Mục tiêu phiên:**
   1. Đồng bộ bảng `exercises` trong PostgreSQL từ `39` lên đủ **`100/100` bài tập 3D** khớp 1-1 với Mobile (`mobile/assets/mock_json/mock_m2_exercises.json`) để phục vụ `sync_service.py` và AI Model C (`M4`).

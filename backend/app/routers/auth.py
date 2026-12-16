@@ -49,6 +49,7 @@ async def login(
     "/refresh",
     response_model=TokenResponse,
     summary="Cap moi Access Token va Refresh Token",
+    dependencies=[Depends(rate_limit_dependency("auth_refresh", max_requests=30, window_seconds=60))],
 )
 async def refresh_token(
     payload: RefreshRequest,

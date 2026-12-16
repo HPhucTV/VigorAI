@@ -22,13 +22,19 @@ from typing import Any
 import httpx
 
 
-def check_uptime(base_url: str, timeout_sec: float = 15.0) -> dict[str, Any]:
+def check_uptime(
+    base_url: str,
+    timeout_sec: float = 15.0,
+    deep_health: bool = False,
+) -> dict[str, Any]:
     root = base_url.rstrip("/")
     targets = [
         "/healthz",
         "/delete-account",
         "/api/v1/users/privacy-policy",
     ]
+    if deep_health:
+        targets.append("/healthz?deep=true")
     results: list[dict[str, Any]] = []
     all_ok = True
 
@@ -80,6 +86,46 @@ def _normalize_pg_dsn(raw_url: str) -> str:
     return val
 
 
+def verify_backup_file(gz_path: Path) -> dict[str, Any]:
+    """Kiem tra tinh toan ven cua file sao luu .sql.gz (giai nen doc stream & kiem tra SQL)."""
+    if not gz_path.is_file():
+        raise RuntimeError(f"Backup file not found: {gz_path}")
+
+    uncompressed_bytes = 0
+    line_count = 0
+    has_sql_marker = False
+    markers = (b"PostgreSQL", b"CREATE ", b"SET ", b"--")
+    tail = b""
+
+    try:
+        with gzip.open(gz_path, "rb") as fh:
+            while True:
+                chunk = fh.read(65536)
+                if not chunk:
+                    break
+                uncompressed_bytes += len(chunk)
+                line_count += chunk.count(b"\n")
+                window = tail + chunk
+                if not has_sql_marker and any(marker in window for marker in markers):
+                    has_sql_marker = True
+                tail = chunk[-32:]
+    except (OSError, EOFError, gzip.BadGzipFile) as exc:
+        raise RuntimeError(f"Corrupt gzip backup {gz_path}: {exc}") from exc
+
+    if uncompressed_bytes == 0 or not has_sql_marker:
+        raise RuntimeError(
+            f"Backup archive {gz_path} is empty or missing SQL dump markers"
+        )
+
+    return {
+        "file": str(gz_path.resolve()),
+        "verified": True,
+        "compressed_bytes": gz_path.stat().st_size,
+        "uncompressed_bytes": uncompressed_bytes,
+        "line_count": line_count,
+    }
+
+
 def backup_postgres(output_dir: Path, keep_days: int, database_url: str) -> dict[str, Any]:
     output_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -119,6 +165,8 @@ def backup_postgres(output_dir: Path, keep_days: int, database_url: str) -> dict
         shutil.copyfileobj(src, dst)
     sql_path.unlink(missing_ok=True)
 
+    verification = verify_backup_file(gz_path)
+
     cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, keep_days))
     pruned = 0
     for old_file in output_dir.glob("vigorai_pg_*.sql.gz"):
@@ -130,6 +178,8 @@ def backup_postgres(output_dir: Path, keep_days: int, database_url: str) -> dict
     return {
         "backup_file": str(gz_path.resolve()),
         "size_bytes": gz_path.stat().st_size,
+        "uncompressed_bytes": verification["uncompressed_bytes"],
+        "verified": verification["verified"],
         "pruned_old_backups": pruned,
     }
 
@@ -137,8 +187,10 @@ def backup_postgres(output_dir: Path, keep_days: int, database_url: str) -> dict
 def main() -> int:
     parser = argparse.ArgumentParser(description="VigorAI PostgreSQL backup & uptime tool")
     parser.add_argument("--check-uptime", action="store_true")
+    parser.add_argument("--deep-health", action="store_true")
     parser.add_argument("--base-url", default="https://vigorai-production.up.railway.app")
     parser.add_argument("--backup-pg", action="store_true")
+    parser.add_argument("--verify-backup", default="")
     parser.add_argument("--output-dir", default="backups")
     parser.add_argument("--keep-days", type=int, default=7)
     parser.add_argument(
@@ -147,7 +199,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not args.check_uptime and not args.backup_pg:
+    if not args.check_uptime and not args.backup_pg and not args.verify_backup:
         parser.print_help()
         return 2
 
@@ -155,7 +207,7 @@ def main() -> int:
     exit_code = 0
 
     if args.check_uptime:
-        up = check_uptime(args.base_url)
+        up = check_uptime(args.base_url, deep_health=args.deep_health)
         report["uptime"] = up
         if not up["all_ok"]:
             exit_code = 1
@@ -164,6 +216,9 @@ def main() -> int:
         report["backup"] = backup_postgres(
             Path(args.output_dir), args.keep_days, args.database_url
         )
+
+    if args.verify_backup:
+        report["verify_backup"] = verify_backup_file(Path(args.verify_backup))
 
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return exit_code

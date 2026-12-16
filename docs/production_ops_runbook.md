@@ -13,8 +13,15 @@ Các endpoint bắt buộc phải luôn trả `200 OK` qua HTTPS:
 
 Chạy kiểm tra nhanh từ máy local/CI:
 ```powershell
-python backend\scripts\backup_postgres.py --check-uptime --base-url https://vigorai-production.up.railway.app
+python backend\scripts\backup_postgres.py --check-uptime --deep-health --base-url https://vigorai-production.up.railway.app
 ```
+
+- `GET /healthz?deep=true` thực hiện truy vấn `SELECT 1` vào PostgreSQL và trả về snapshot metrics runtime (`total_requests`, `status_4xx`, `status_5xx`, `slow_requests`, `recent_avg_ms`, `recent_max_ms`).
+
+**Biến môi trường Tinh chỉnh Pool & Giám sát hiệu năng (`config.py`):**
+- `DB_POOL_SIZE=10`, `DB_MAX_OVERFLOW=20`, `DB_POOL_TIMEOUT=30`, `DB_POOL_RECYCLE=1800`
+- `SLOW_REQUEST_THRESHOLD_MS=500.0` (log cảnh báo `WARNING` trên logger `vigorai.perf` khi vượt ngưỡng)
+- `SECURITY_HEADERS_ENABLED=true` (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`)
 
 **Khuyến nghị giám sát 24/7 (miễn phí):**
 - Tạo monitor trên **UptimeRobot** hoặc **BetterStack** (chu kỳ 5 phút) trỏ vào:
@@ -32,9 +39,15 @@ python backend\scripts\backup_postgres.py --check-uptime --base-url https://vigo
 
 ### Backup thủ công / Cron ngoại tuyến bằng `backup_postgres.py`
 ```powershell
-# Backup PostgreSQL qua DATABASE_URL (tạo file .sql.gz và tự dọn bản cũ > 7 ngày)
+# Backup PostgreSQL qua DATABASE_URL (tạo file .sql.gz, tự kiểm tra gzip/SQL & dọn bản cũ > 7 ngày)
 $env:DATABASE_URL="postgresql://..."
 python backend\scripts\backup_postgres.py --backup-pg --output-dir backend\backups --keep-days 7
+
+# Kiểm tra lại tính toàn vẹn một file backup cụ thể
+python backend\scripts\backup_postgres.py --verify-backup backend\backups\vigorai_pg_YYYYMMDD_HHMMSS.sql.gz
+
+# Khôi phục (Restore) từ file .sql.gz khi cần sự cố:
+gzip -dc backend\backups\vigorai_pg_YYYYMMDD_HHMMSS.sql.gz | psql "$env:DATABASE_URL"
 ```
 *(Nếu chạy cục bộ với container `gym3d_postgres` đang bật và chưa truyền `DATABASE_URL`, script tự fallback sang `docker exec gym3d_postgres pg_dump`.)*
 

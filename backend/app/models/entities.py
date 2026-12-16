@@ -53,7 +53,10 @@ class User(Base):
 
 class BiometricLog(Base):
     __tablename__ = "biometric_logs"
-    __table_args__ = (Index("ix_biometric_user_date", "user_id", "logged_date"),)
+    __table_args__ = (
+        Index("ix_biometric_user_date", "user_id", "logged_date"),
+        Index("ix_biometric_user_updated", "user_id", "updated_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -79,6 +82,7 @@ class DailyHealthLog(Base):
     __tablename__ = "daily_health_logs"
     __table_args__ = (
         UniqueConstraint("user_id", "log_date", name="uq_daily_health_user_date"),
+        Index("ix_daily_health_user_updated", "user_id", "updated_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -102,7 +106,10 @@ class DailyHealthLog(Base):
 
 class SupplementSchedule(Base):
     __tablename__ = "supplement_schedules"
-    __table_args__ = (Index("ix_supplement_user_active", "user_id", "is_active"),)
+    __table_args__ = (
+        Index("ix_supplement_user_active", "user_id", "is_active"),
+        Index("ix_supplement_user_updated", "user_id", "updated_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -142,7 +149,10 @@ class FoodNutritionCatalog(Base):
 
 class MealLog(Base):
     __tablename__ = "meal_logs"
-    __table_args__ = (Index("ix_meal_user_logged", "user_id", "logged_at"),)
+    __table_args__ = (
+        Index("ix_meal_user_logged", "user_id", "logged_at"),
+        Index("ix_meal_user_updated", "user_id", "updated_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -193,7 +203,10 @@ class Exercise(Base):
 
 class WorkoutRoutine(Base):
     __tablename__ = "workout_routines"
-    __table_args__ = (Index("ix_routine_user_deleted", "user_id", "deleted_at"),)
+    __table_args__ = (
+        Index("ix_routine_user_deleted", "user_id", "deleted_at"),
+        Index("ix_routine_user_updated", "user_id", "updated_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -238,7 +251,10 @@ class RoutineExercise(Base):
 
 class WorkoutSession(Base):
     __tablename__ = "workout_sessions"
-    __table_args__ = (Index("ix_session_user_started", "user_id", "started_at"),)
+    __table_args__ = (
+        Index("ix_session_user_started", "user_id", "started_at"),
+        Index("ix_session_user_updated", "user_id", "updated_at"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -271,6 +287,7 @@ class WorkoutSet(Base):
     __tablename__ = "workout_sets"
     __table_args__ = (
         Index("ix_set_session_ex_num", "session_id", "exercise_id", "set_number"),
+        Index("ix_set_exercise_pr", "exercise_id", "is_pr"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
