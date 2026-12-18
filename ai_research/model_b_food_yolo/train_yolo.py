@@ -44,6 +44,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--optimizer", default="auto", help="auto | AdamW | SGD")
     p.add_argument("--lr0", type=float, default=0.01, help="initial learning rate")
     p.add_argument("--warmup-epochs", type=float, default=3.0, help="warmup epochs")
+    p.add_argument("--freeze", type=int, default=0, help="so tang dau dong bang khi warmup lop moi")
     p.add_argument("--device", default="auto", help="auto | cpu | 0 (GPU dau tien)")
     p.add_argument("--patience", type=int, default=30, help="dung som neu khong cai thien")
     p.add_argument("--seed", type=int, default=42)
@@ -144,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Anh moi tap: {split_counts} | thiet bi: {device} | model: {args.model}")
 
     model = YOLO(args.model)
-    model.train(
+    train_kwargs = dict(
         data=str(data_yaml),
         epochs=args.epochs,
         imgsz=args.imgsz,
@@ -168,6 +169,9 @@ def main(argv: list[str] | None = None) -> int:
         lr0=args.lr0,
         warmup_epochs=args.warmup_epochs,
     )
+    if args.freeze > 0:
+        train_kwargs["freeze"] = args.freeze
+    model.train(**train_kwargs)
 
     best = Path(model.trainer.best)
     print(f"Weights tot nhat: {best}")

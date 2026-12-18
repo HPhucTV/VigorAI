@@ -17,6 +17,22 @@
 
 ---
 
+## Phiên 58 — 2026-12-18 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+- **Mục tiêu:** Khắc phục triệt để lỗi chai nước khoáng to `Aquafina 1.5L` nhận nhầm thành `DRINK_CITRUS_SODA` và chai `Trà Xanh Không Độ 0°` nhãn khuyến mãi (`20 TRIỆU / 800.000`, `HÈ KHÔNG STRESS / 10 TỶ`) nhận nhầm thành `BANH_PIA_TRUNG_THU` / `DRINK_COCONUT_WATER` / `DRINK_MILK_CARTON`, rà soát & bù đủ dữ liệu các lớp thưa thành **`yolov8s-gymfood-v2.4`** (`112/112` lớp hoạt động), pass toàn bộ kiểm thử local (`25/25`) + ONNX CPU KPI (`6/6`) + Railway Production (`14/14`) và tạo 1 local commit sạch trên nhánh `vu`.
+- **Kiểm toán & bổ sung dữ liệu (`model_b_v20`):**
+  - Rà soát 115 mục catalog; giữ **`112/112` lớp hoạt động** (3 mục `EGG_WHITE`, `CHICKEN_PHO`, `MIEN_GA` tiếp tục tạm hoãn vì nguồn mở công khai chưa đạt ngưỡng tối thiểu `>= 15` ảnh thật sạch/lớp).
+  - Bổ sung `v24-real` (`327` box), `v24-synth` (`1,955` box), `multi-item-v24` (`1,120` box) + `880` delta chỉ trong `train`, xóa sạch `6/6` cảnh báo `< 100` ảnh từ `v19` (`BROWN_RICE 44→143`, `BOILED_EGG 97→193`, `BANH_BAO 61→156`, `THIT_KHO_TRUNG 64→104`, `OATMEAL 83→179`, `DRINK_COCONUT_WATER 91→300`), đồng thời tăng cường `DRINK_BOTTLED_TEA` (`1,458` ảnh) & `DRINK_MINERAL_WATER` (`1,274` ảnh) → tổng **`35,679` ảnh** (`26,057 train / 6,418 val / 3,204 test`, **`0` cảnh báo**, **`0` rò rỉ**).
+- **Huấn luyện & ghép bảo toàn bit:**
+  - Thêm tham số `--freeze` trong `ai_research/model_b_food_yolo/train_yolo.py`, mở rộng từ khóa VN trong `food_classes.py`, cập nhật `TIER0_PREFIXES` (`v24-`, `multi-item-v24`) & `drink_area_thresh=0.80` trong `prepare_dataset.py`.
+  - Huấn luyện Colab T4 `v2.4-F8` (`--freeze 8`, khóa BatchNorm `eval`, `4` epoch trên `26,937 train / 6,418 val`), sau đó tinh chỉnh bảo toàn bit trên `id__id__epoch3_a130` (`base__a100__c-90__g35`: `alpha=1.00`, `db_chips=-0.90`, `db_gummy=+0.35`, `margin=16.781`).
+- **Kết quả kiểm thử & Railway Production (`yolov8s-gymfood-v2.4`, `sha256: db9237c653cdaae92f2ec9a3d56dc06e558f25610140eb66d5f0673536467e76`):**
+  - Ảnh thực địa local **`25/25` PASS**: `3/3` đồ uống `v2.4` (clean & raw JPEG85/PNG), `7/7` `v2.3`, `4/4` `v2.2`, `5/5` snack `v2.1`, `6/6` đồ uống `v1.5`; `verify_v20_fruits_sweets.py` đạt **`226/240 (94.2%)`**.
+  - Đánh giá chính thức ONNX CPU trên `3,204` ảnh `model_b_v20/test`: **`6/6` KPI PASS** — `mAP@0.5 = 0.9514`, `Precision = 0.9055`, `Recall = 0.9269`, `F1 = 0.9161` (Best F1 `0.9240` @ `0.45`), `CPU infer mean = 103.1 ms` (`e2e = 107.12 ms`), `112/112` lớp hoạt động (`DRINK_MINERAL_WATER AP50 = 0.9895`, `DRINK_BOTTLED_TEA AP50 = 0.9815`, `CHIPS_POPCORN_SNACK AP50 = 0.9756`, `GUMMY_HARD_CANDY AP50 = 0.9847`, `MANGO AP50 = 0.9947`).
+  - `pytest backend/tests/test_ai_api.py -q`: **`48 passed`**.
+  - Đã upload `food_yolo_v1.onnx` (`44,920,626` bytes) lên S3, dọn toàn bộ dataset/object tạm, deploy đầy đủ container Python `v2.4` + ONNX lên Railway Production (deployment `a5b27ade-87f0-4ba7-bd77-fafc5a650985`, `SUCCESS`), và xác minh live đạt **`14/14` PASS**.
+
+---
+
 ## Phiên 57 — 2026-12-14 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
 - **Mục tiêu:** Giải quyết dứt điểm toàn bộ 7 ảnh lỗi thực địa mới của người dùng (`Chikki Snack Đùi Gà` mặt trước & mặt sau xoay ngang, `Kopiko` nguyên túi lớn, `Kopiko` viên kẹo lẻ mép răng cưa trên nền tối, `Bánh Đậu Xanh Quê Hương`, và `Xoài xanh` đa góc bị sót / nhầm sang táo) thành **`yolov8s-gymfood-v2.3`** (`112/112` lớp hoạt động), nâng cấp `ai_food_yolo.py`, pass đủ cổng kiểm chứng ONNX nội bộ & tập `test` 2.910 ảnh, triển khai nóng lên Railway Production và commit sạch trên nhánh `vu`.
 - **Phân tích nguyên nhân gốc & Sửa lỗi:**
