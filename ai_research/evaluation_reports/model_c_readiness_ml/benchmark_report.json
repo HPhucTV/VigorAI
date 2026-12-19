@@ -1,0 +1,202 @@
+{
+  "dataset": "banister_readiness_v1.csv",
+  "seed": 42,
+  "splits": {
+    "train": 10454,
+    "val": 2292,
+    "test": 2254
+  },
+  "feature_names": [
+    "sleep_hours_last_night",
+    "sleep_avg_3d",
+    "hydration_ratio_yesterday",
+    "steps_ratio_yesterday",
+    "protein_compliance_3d",
+    "calorie_balance_ratio_3d",
+    "volume_load_72h_normalized",
+    "avg_rpe_last_session",
+    "hours_since_last_workout",
+    "target_muscle_fatigue_raw",
+    "acute_chronic_workload_ratio",
+    "weight_delta_7d_pct"
+  ],
+  "kpi_targets": {
+    "MAE_max": 4.5,
+    "RMSE_max": 6.2,
+    "R2_min": 0.88
+  },
+  "best_model": "mlp",
+  "best_model_display_name": "PyTorch MLP (128-64-32)",
+  "kpi_passed": true,
+  "models": [
+    {
+      "model_key": "xgboost",
+      "display_name": "XGBoost Regressor",
+      "best_iteration": 331,
+      "train_time_s": 0.99,
+      "val": {
+        "MAE": 1.8245,
+        "RMSE": 2.41,
+        "R2": 0.98879,
+        "per_level_MAE": {
+          "READY": 1.4774,
+          "MODERATE": 2.023,
+          "REST_RECOMMENDED": 2.5924
+        },
+        "level_accuracy": 0.9516
+      },
+      "test": {
+        "MAE": 1.7741,
+        "RMSE": 2.3285,
+        "R2": 0.98946,
+        "per_level_MAE": {
+          "READY": 1.4566,
+          "MODERATE": 2.0014,
+          "REST_RECOMMENDED": 2.4038
+        },
+        "level_accuracy": 0.9534
+      },
+      "cpu_latency": {
+        "median_ms": 0.7758,
+        "p95_ms": 0.9018,
+        "mean_ms": 0.7375
+      },
+      "feature_importance_gain": {
+        "sleep_hours_last_night": 0.19949,
+        "sleep_avg_3d": 0.1224,
+        "hydration_ratio_yesterday": 0.00491,
+        "steps_ratio_yesterday": 0.00058,
+        "protein_compliance_3d": 0.00543,
+        "calorie_balance_ratio_3d": 0.00186,
+        "volume_load_72h_normalized": 0.02093,
+        "avg_rpe_last_session": 0.00418,
+        "hours_since_last_workout": 0.01212,
+        "target_muscle_fatigue_raw": 0.21152,
+        "acute_chronic_workload_ratio": 0.41588,
+        "weight_delta_7d_pct": 0.0007
+      },
+      "feature_importance_permutation": {
+        "sleep_hours_last_night": 0.2822,
+        "sleep_avg_3d": 0.10806,
+        "hydration_ratio_yesterday": 0.01995,
+        "steps_ratio_yesterday": 0.0002,
+        "protein_compliance_3d": 0.0093,
+        "calorie_balance_ratio_3d": 0.00518,
+        "volume_load_72h_normalized": 0.02966,
+        "avg_rpe_last_session": 0.00891,
+        "hours_since_last_workout": 0.02732,
+        "target_muscle_fatigue_raw": 0.25627,
+        "acute_chronic_workload_ratio": 0.25295,
+        "weight_delta_7d_pct": 0.0
+      }
+    },
+    {
+      "model_key": "lightgbm",
+      "display_name": "LightGBM Regressor",
+      "best_iteration": 245,
+      "train_time_s": 0.24,
+      "val": {
+        "MAE": 1.8069,
+        "RMSE": 2.3896,
+        "R2": 0.98898,
+        "per_level_MAE": {
+          "READY": 1.455,
+          "MODERATE": 1.9868,
+          "REST_RECOMMENDED": 2.6515
+        },
+        "level_accuracy": 0.9559
+      },
+      "test": {
+        "MAE": 1.7535,
+        "RMSE": 2.2919,
+        "R2": 0.98978,
+        "per_level_MAE": {
+          "READY": 1.4462,
+          "MODERATE": 1.9994,
+          "REST_RECOMMENDED": 2.2872
+        },
+        "level_accuracy": 0.9543
+      },
+      "cpu_latency": {
+        "median_ms": 0.6556,
+        "p95_ms": 0.7671,
+        "mean_ms": 0.6711
+      },
+      "feature_importance_gain": {
+        "sleep_hours_last_night": 0.20353,
+        "sleep_avg_3d": 0.1167,
+        "hydration_ratio_yesterday": 0.00468,
+        "steps_ratio_yesterday": 0.00018,
+        "protein_compliance_3d": 0.00664,
+        "calorie_balance_ratio_3d": 0.0013,
+        "volume_load_72h_normalized": 0.01342,
+        "avg_rpe_last_session": 0.00237,
+        "hours_since_last_workout": 0.01244,
+        "target_muscle_fatigue_raw": 0.23508,
+        "acute_chronic_workload_ratio": 0.40348,
+        "weight_delta_7d_pct": 0.00017
+      },
+      "feature_importance_permutation": {
+        "sleep_hours_last_night": 0.27587,
+        "sleep_avg_3d": 0.11243,
+        "hydration_ratio_yesterday": 0.02107,
+        "steps_ratio_yesterday": 0.00017,
+        "protein_compliance_3d": 0.00939,
+        "calorie_balance_ratio_3d": 0.00589,
+        "volume_load_72h_normalized": 0.03007,
+        "avg_rpe_last_session": 0.00855,
+        "hours_since_last_workout": 0.02632,
+        "target_muscle_fatigue_raw": 0.25608,
+        "acute_chronic_workload_ratio": 0.25415,
+        "weight_delta_7d_pct": 0.0
+      }
+    },
+    {
+      "model_key": "mlp",
+      "display_name": "PyTorch MLP (128-64-32)",
+      "best_epoch": 129,
+      "train_time_s": 15.51,
+      "val": {
+        "MAE": 1.7677,
+        "RMSE": 2.2948,
+        "R2": 0.98984,
+        "per_level_MAE": {
+          "READY": 1.545,
+          "MODERATE": 1.9946,
+          "REST_RECOMMENDED": 1.9506
+        },
+        "level_accuracy": 0.9564
+      },
+      "test": {
+        "MAE": 1.7217,
+        "RMSE": 2.2526,
+        "R2": 0.99013,
+        "per_level_MAE": {
+          "READY": 1.5154,
+          "MODERATE": 1.9302,
+          "REST_RECOMMENDED": 1.9519
+        },
+        "level_accuracy": 0.953
+      },
+      "cpu_latency": {
+        "median_ms": 0.0891,
+        "p95_ms": 0.1056,
+        "mean_ms": 0.0925
+      },
+      "feature_importance_permutation": {
+        "sleep_hours_last_night": 0.28221,
+        "sleep_avg_3d": 0.09493,
+        "hydration_ratio_yesterday": 0.0237,
+        "steps_ratio_yesterday": 0.00013,
+        "protein_compliance_3d": 0.01196,
+        "calorie_balance_ratio_3d": 0.00598,
+        "volume_load_72h_normalized": 0.04633,
+        "avg_rpe_last_session": 0.01305,
+        "hours_since_last_workout": 0.03334,
+        "target_muscle_fatigue_raw": 0.23036,
+        "acute_chronic_workload_ratio": 0.25769,
+        "weight_delta_7d_pct": 0.00033
+      }
+    }
+  ]
+}

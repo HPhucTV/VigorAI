@@ -19,6 +19,29 @@
 
 ---
 
+## Phiên M4-18 — 2026-12-19 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-02`, `T-M4-05`, `T-M4-07`, `T-M4-08`, `T-M4-12`, `T-M4-13` (`[x]`)
+- **Mục tiêu phiên:** Hoàn thiện trọn gói **AI Model C — Phân tích Bài tập, Điểm Sẵn sàng, Bản đồ Mỏi 11 Nhóm Cơ Banister & Gợi ý Tải trọng Tiến bộ** (`GET /api/v1/ai/readiness-and-overload`) theo tài liệu bàn giao kỹ thuật `dac_ta_ai_va_co_the_handover_(1).md`.
+- **Những file đã tạo / chỉnh sửa:**
+  - `ai_research/model_c_readiness_ml/generate_banister_data.py` & `ai_research/evaluation_reports/banister_data_report.json`: Nâng cấp `banister-v1.1` bổ sung chế độ `burnout` (`p=0.075`) & thiếu ngủ/thiếu đạm cho `q < 0.28`, đưa **`REST_RECOMMENDED`** từ `3.25%` lên **`13.10%`** (`MODERATE = 37.61%`, `READY = 49.29%`), `0` vi phạm `check_recovery_direction()` trên `2,823` ca.
+  - `ai_research/model_c_readiness_ml/benchmark_models.py`: So sánh 3 thuật toán (`XGBoost`, `LightGBM`, `PyTorch MLP 128-64-32`) trên `10,454 / 2,292 / 2,254`, xuất báo cáo & 3 biểu đồ vào `ai_research/evaluation_reports/model_c_readiness_ml/` (`benchmark_report.json`, `model_comparison.png`, `feature_importance.png`, `pred_vs_actual.png`).
+  - `ai_research/model_c_readiness_ml/train_readiness.py`: Xuất ONNX thuần (`ir_version = 9`, tương thích `onnxruntime==1.20.1`) kèm gate parity & KPI, sinh `backend/ai_models/weights/readiness_model_c.onnx` (`49,617` bytes, gitignored, đã upload S3 `ai_models/readiness_model_c.onnx`), `backend/ai_models/model_c_manifest.json` và `ai_research/evaluation_reports/model_c_readiness_ml/onnx_export_report.json`.
+  - `backend/app/services/feature_extractor.py`: Triển khai `FeatureExtractor.extract_context()` Async PostgreSQL (12 biến `ReadinessFeatures12`, độ mỏi 11 cơ `Mat_Muscle_*` 72h, lọc `deleted_at IS NULL` trên 4 bảng có soft-delete, dùng `daily_health_logs.log_date`, đọc động bảng `exercises` có fallback bài chưa seed).
+  - `backend/app/services/ai_readiness_ml.py`: Triển khai `ReadinessMlService` nạp ONNX Runtime (tự tải S3/HTTPS kèm SHA-256 + fallback Banister tất định), fallback user mới `< 3 ngày` (`85.0`, `"READY"`, 11 cơ `0.0`, `weight_recommendations = []`), sinh `insights` tiếng Việt & `weight_recommendations` (`INCREASE` `+2.5/+5.0 kg`, `MAINTAIN`, `DELOAD` `-12.5%`).
+  - `backend/app/routers/ai.py`: Mở khóa `GET /api/v1/ai/readiness-and-overload` yêu cầu JWT (`Depends(get_current_user)`), `Depends(get_db)`, thực hiện **PostgreSQL `UPSERT`** vào `ai_readiness_logs` theo ràng buộc `uq_ai_readiness_user_date` (không ghi cột `insights`).
+  - `backend/tests/test_ai_api.py`: Bổ sung 10 tests Model C (`401` JWT, user mới `< 3 ngày`, ONNX thật, lặp cùng ngày `UPSERT`, `DELOAD`, `INCREASE`, bài chưa seed không `500`, soft-delete SQL & Banister direction, manifest/`ir_version <= 9`/latency, S3 auto-download & SHA-256).
+  - `ai_research/model_c_readiness_ml/README.md`, `docs/taskboard.md` (chỉ các dòng `M4`), `session_log_m4.md` (không chạm `session_log.md`).
+- **Kết quả kiểm thử / KPI:**
+  - **Benchmark (`banister-v1.1` test set):** `XGBoost` (`MAE=1.7741`, `RMSE=2.3285`, `R²=0.98946`), `LightGBM` (`MAE=1.7535`, `RMSE=2.2919`, `R²=0.98978`), **`PyTorch MLP (128-64-32)`** thắng cuộc (**`MAE=1.7217 <= 4.5`**, **`RMSE=2.2526 <= 6.2`**, **`R²=0.99013 >= 0.88`**, `level_accuracy = 95.30%`).
+  - **ONNX Export (`mlp-readiness-v1.0-onnx`):** `sha256: ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`, `49,617` bytes, `ir_version = 9`, `max |onnx - native| = 2.29e-05`, CPU `0.0135 ms` mean (`0.0124 ms` median, `0.0158 ms` p95).
+  - **Pytest:** `pytest backend/tests/test_ai_api.py -q` → **`58 passed, 0 failed, 0 skipped`**.
+- **Quyết định kỹ thuật / Lưu ý:**
+  - Nhúng trực tiếp `StandardScaler` vào graph ONNX của MLP để Railway Core (`onnxruntime==1.20.1`) và Flutter On-Device tương lai truyền thẳng 12 float thô.
+  - Giữ toàn bộ trọng số `.onnx` ngoài Git (`.gitignore` + auto-download từ Railway S3 Bucket `s3://gym3d-assets-5d0aytya2fro/ai_models/readiness_model_c.onnx`).
+  - Không sửa bất kỳ file khóa nào (`session_log.md`, `backend/requirements.txt`, `backend/app/main.py`, `backend/Dockerfile.railway`, `backend/app/db/seed_catalog_and_exercises.py`, `.gitignore`, `mobile/`).
+- **Bước tiếp theo:** Push nhánh `vu` khi được yêu cầu, deploy/restart Railway Core để chạy live endpoint Model C, và hiệu chỉnh Banister trên nhật ký tập luyện thực tế của 4 thành viên (`T-M4-11`).
+
+---
+
 ## Phiên M4-17 — 2026-12-19 | Thành viên: M4 (Pure AI Engineer) | Task: Phân tách nhật ký AI/M4 chống xung đột Git & đồng bộ `origin/main`
 - **Mục tiêu:** Giải quyết triệt để xung đột `session_log.md` khi mở PR từ nhánh `vu` vào `main` (PR #29+) bằng cách tách toàn bộ nhật ký phiên làm việc riêng của **M4 / AI** sang file độc lập `session_log_m4.md`, đồng thời đồng bộ nhánh `vu` lên trên `origin/main` (`7a16aaf`).
 - **Thay đổi đã thực hiện:**

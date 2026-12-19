@@ -855,15 +855,599 @@ def test_api_production_blocks_self_loop_and_disables_default_stub(client, monke
     assert info_resp.json()["stub_fallback_enabled"] is False
 
 
-def test_api_readiness_and_overload_contract(client):
+# --------------------------------------------------------------------------- #
+# Helper gia lap PostgreSQL AsyncSession cho AI Model C (T-M4-08 / T-M4-13)
+# --------------------------------------------------------------------------- #
+class _FakeResult:
+    def __init__(self, rows):
+        self._rows = list(rows)
+
+    def scalars(self):
+        return self
+
+    def all(self):
+        return list(self._rows)
+
+    def scalar_one_or_none(self):
+        return self._rows[0] if self._rows else None
+
+
+class _FakeReadinessAsyncSession:
+    """Gia lap AsyncSession compile dung dialect PostgreSQL + kiem tra UNIQUE/UPSERT."""
+
+    def __init__(self, *, user, daily=(), bio=(), meals=(), sessions=(), sets=(), routines=(), routine_exercises=(), exercises=()):
+        from app.models.entities import (
+            BiometricLog,
+            DailyHealthLog,
+            Exercise,
+            MealLog,
+            RoutineExercise,
+            User,
+            WorkoutRoutine,
+            WorkoutSession,
+            WorkoutSet,
+        )
+
+        self._tables = {
+            User.__tablename__: [user] if user is not None else [],
+            DailyHealthLog.__tablename__: list(daily),
+            BiometricLog.__tablename__: list(bio),
+            MealLog.__tablename__: list(meals),
+            WorkoutSession.__tablename__: list(sessions),
+            WorkoutSet.__tablename__: list(sets),
+            WorkoutRoutine.__tablename__: list(routines),
+            RoutineExercise.__tablename__: list(routine_exercises),
+            Exercise.__tablename__: list(exercises),
+        }
+        self.executed_sql: list[str] = []
+        self.readiness_rows: dict[tuple[str, str], dict] = {}
+        self.commits = 0
+
+    async def execute(self, stmt):
+        from sqlalchemy.dialects import postgresql
+
+        compiled = stmt.compile(dialect=postgresql.dialect())
+        sql = str(compiled)
+        self.executed_sql.append(sql)
+        sql_up = sql.upper()
+
+        if sql_up.startswith("INSERT INTO AI_READINESS_LOGS"):
+            params = compiled.params
+            key = (str(params.get("user_id")), str(params.get("target_date")))
+            if "ON CONFLICT" not in sql_up and key in self.readiness_rows:
+                raise RuntimeError(f"UniqueConstraint violation uq_ai_readiness_user_date: {key}")
+            self.readiness_rows[key] = dict(params)
+            return _FakeResult([])
+
+        # Doc table dich tu FROM clause
+        for tbl_name, rows in self._tables.items():
+            if f"FROM {tbl_name}" in sql:
+                # Loc soft-delete giong PostgreSQL that
+                if tbl_name in {"biometric_logs", "meal_logs", "workout_routines", "workout_sessions"}:
+                    rows = [r for r in rows if getattr(r, "deleted_at", None) is None]
+                if tbl_name == "workout_sessions" and "status" in sql:
+                    rows = [r for r in rows if getattr(r, "status", None) == "COMPLETED"]
+                if tbl_name == "workout_routines" and "is_template" in sql:
+                    rows = [r for r in rows if not getattr(r, "is_template", False)]
+                return _FakeResult(rows)
+        return _FakeResult([])
+
+    async def commit(self):
+        self.commits += 1
+
+
+def _make_demo_user():
+    import uuid
+    from datetime import date
+    from app.models.entities import User
+
+    return User(
+        id=uuid.UUID("22222222-2222-4222-8222-222222222222"),
+        email="modelc@vigorai.app",
+        password_hash="hashed",
+        full_name="Test Model C",
+        gender="MALE",
+        birth_date=date(2000, 1, 15),
+        height_cm=175.0,
+        activity_level="MODERATE",
+        fitness_goal="MAINTAIN",
+        avatar_preset="MALE_FIT",
+        medical_disclaimer_accepted=True,
+    )
+
+
+def _make_jwt_headers(user):
+    from app.core.security import create_access_token
+
+    token = create_access_token(str(user.id))
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _build_readiness_fixture(
+    user,
+    *,
+    days: int = 7,
+    sleep_hours: float = 7.8,
+    protein_per_day: float = 145.0,
+    kcal_per_day: float = 2400.0,
+    last_hours_ago: float = 40.0,
+    last_rpe: float = 7.0,
+    include_heavy_recent: bool = False,
+    missing_exercise_id=None,
+    extra_unknown_muscle: bool = False,
+):
+    import uuid
+    from datetime import datetime, timedelta, timezone
+    from app.models.entities import (
+        BiometricLog,
+        DailyHealthLog,
+        Exercise,
+        MealLog,
+        RoutineExercise,
+        WorkoutRoutine,
+        WorkoutSession,
+        WorkoutSet,
+    )
+
+    now = datetime.now(timezone.utc)
+    today = now.date()
+
+    ex_bench = Exercise(
+        id=uuid.uuid4(),
+        code="BARBELL_BENCH_PRESS",
+        name_vi="Đẩy ngực thanh đòn",
+        name_en="Barbell Bench Press",
+        primary_muscles=["Mat_Muscle_Chest"] + (["UNKNOWN_MUSCLE_XYZ"] if extra_unknown_muscle else []),
+        secondary_muscles=["Mat_Muscle_Triceps", "Mat_Muscle_Shoulders"],
+        equipment_type="BARBELL",
+        model_3d_glb_url="clips/barbell_bench_press.glb",
+        asset_checksum="abc123",
+    )
+    ex_squat = Exercise(
+        id=uuid.uuid4(),
+        code="BARBELL_SQUAT",
+        name_vi="Gánh tạ đùi",
+        name_en="Barbell Squat",
+        primary_muscles=["Mat_Muscle_Quads", "Mat_Muscle_Glutes"],
+        secondary_muscles=["Mat_Muscle_Hamstrings"],
+        equipment_type="BARBELL",
+        model_3d_glb_url="clips/barbell_squat.glb",
+        asset_checksum="def456",
+    )
+
+    daily = [
+        DailyHealthLog(
+            id=uuid.uuid4(),
+            user_id=user.id,
+            log_date=today - timedelta(days=i),
+            steps_count=8500,
+            water_ml=2500,
+            target_water_ml=2500,
+            sleep_hours=sleep_hours,
+        )
+        for i in range(days)
+    ]
+    bio = [
+        BiometricLog(
+            id=uuid.uuid4(),
+            user_id=user.id,
+            weight_kg=70.0,
+            bmi=22.9,
+            logged_date=today - timedelta(days=i),
+        )
+        for i in range(days)
+    ]
+    # Add 1 soft-deleted biometric log that must be ignored
+    bio.append(
+        BiometricLog(
+            id=uuid.uuid4(),
+            user_id=user.id,
+            weight_kg=120.0,
+            bmi=39.2,
+            logged_date=today,
+            deleted_at=now,
+        )
+    )
+    meals = [
+        MealLog(
+            id=uuid.uuid4(),
+            user_id=user.id,
+            meal_type="LUNCH",
+            total_calories=kcal_per_day,
+            protein_g=protein_per_day,
+            carbs_g=240.0,
+            fat_g=70.0,
+            logged_at=now - timedelta(hours=12 + 24 * i),
+        )
+        for i in range(min(3, days))
+    ]
+    # Soft-deleted meal log with insane calories must be ignored
+    meals.append(
+        MealLog(
+            id=uuid.uuid4(),
+            user_id=user.id,
+            meal_type="DINNER",
+            total_calories=9999.0,
+            protein_g=500.0,
+            carbs_g=900.0,
+            fat_g=400.0,
+            logged_at=now - timedelta(hours=6),
+            deleted_at=now,
+        )
+    )
+
+    sessions = []
+    sets = []
+
+    def _add_session(started_at, ex, weight_kg, reps, rpe, n_sets=3, include_warmup=True):
+        sid = uuid.uuid4()
+        sessions.append(
+            WorkoutSession(
+                id=sid,
+                user_id=user.id,
+                session_title=f"Buoi {ex.code}",
+                started_at=started_at,
+                completed_at=started_at + timedelta(minutes=50),
+                total_volume_kg=weight_kg * reps * n_sets,
+                status="COMPLETED",
+            )
+        )
+        if include_warmup:
+            sets.append(
+                WorkoutSet(
+                    id=uuid.uuid4(),
+                    session_id=sid,
+                    exercise_id=ex.id,
+                    set_number=0,
+                    set_type="WARMUP",
+                    weight_kg=weight_kg * 0.5,
+                    reps=10,
+                    rpe=3.0,
+                    completed_at=started_at + timedelta(minutes=5),
+                )
+            )
+        for s_idx in range(1, n_sets + 1):
+            sets.append(
+                WorkoutSet(
+                    id=uuid.uuid4(),
+                    session_id=sid,
+                    exercise_id=ex.id,
+                    set_number=s_idx,
+                    set_type="NORMAL",
+                    weight_kg=weight_kg,
+                    reps=reps,
+                    rpe=rpe,
+                    completed_at=started_at + timedelta(minutes=10 * s_idx),
+                )
+            )
+        return sid
+
+    # Historical sessions across last 28 days
+    for d_ago in (22, 16, 10):
+        _add_session(now - timedelta(days=d_ago), ex_bench, 65.0, 8, 7.5, n_sets=3)
+        _add_session(now - timedelta(days=d_ago - 1), ex_squat, 95.0, 8, 7.5, n_sets=3)
+
+    # Most recent session
+    last_sid = _add_session(
+        now - timedelta(hours=last_hours_ago + 1),
+        ex_bench,
+        70.0,
+        10,
+        last_rpe,
+        n_sets=8 if include_heavy_recent else 3,
+    )
+    if include_heavy_recent:
+        _add_session(now - timedelta(hours=6), ex_squat, 120.0, 10, 9.8, n_sets=9)
+        _add_session(now - timedelta(hours=24), ex_squat, 120.0, 10, 9.5, n_sets=8)
+        _add_session(now - timedelta(hours=42), ex_bench, 85.0, 10, 9.5, n_sets=8)
+
+    if missing_exercise_id is not None:
+        sets.append(
+            WorkoutSet(
+                id=uuid.uuid4(),
+                session_id=last_sid,
+                exercise_id=missing_exercise_id,
+                set_number=9,
+                set_type="NORMAL",
+                weight_kg=20.0,
+                reps=12,
+                rpe=8.0,
+                completed_at=now - timedelta(hours=last_hours_ago),
+            )
+        )
+
+    routine = WorkoutRoutine(
+        id=uuid.uuid4(),
+        user_id=user.id,
+        name="Push + Squat",
+        split_type="CUSTOM",
+        scheduled_weekdays=[today.isoweekday()],
+        is_template=False,
+    )
+    re_list = [
+        RoutineExercise(
+            id=uuid.uuid4(),
+            routine_id=routine.id,
+            exercise_id=ex_bench.id,
+            order_index=0,
+            target_sets=3,
+            target_rep_min=8,
+            target_rep_max=10,
+        ),
+        RoutineExercise(
+            id=uuid.uuid4(),
+            routine_id=routine.id,
+            exercise_id=ex_squat.id,
+            order_index=1,
+            target_sets=3,
+            target_rep_min=6,
+            target_rep_max=8,
+        ),
+    ]
+    return _FakeReadinessAsyncSession(
+        user=user,
+        daily=daily,
+        bio=bio,
+        meals=meals,
+        sessions=sessions,
+        sets=sets,
+        routines=[routine],
+        routine_exercises=re_list,
+        exercises=[ex_bench, ex_squat],
+    )
+
+
+def _override_db(fake_db):
+    from app.db.session import get_db
+    from app.main import app
+
+    async def _gen():
+        yield fake_db
+
+    app.dependency_overrides[get_db] = _gen
+
+
+def test_api_readiness_requires_jwt_401(client):
     resp = client.get("/api/v1/ai/readiness-and-overload")
+    assert resp.status_code == 401
+
+
+def test_api_readiness_and_overload_contract(client):
+    user = _make_demo_user()
+    fake_db = _build_readiness_fixture(user, days=7, sleep_hours=7.5, last_hours_ago=36.0)
+    _override_db(fake_db)
+
+    resp = client.get("/api/v1/ai/readiness-and-overload", headers=_make_jwt_headers(user))
     assert resp.status_code == 200
     body = resp.json()
     assert 0.0 <= body["readiness_score"] <= 100.0
     assert body["readiness_level"] in {"READY", "MODERATE", "REST_RECOMMENDED"}
     assert len(body["muscle_fatigue_map"]) == 11
     assert all(k.startswith("Mat_Muscle_") for k in body["muscle_fatigue_map"])
-    assert body["disclaimer"]
+    assert all(0.0 <= v <= 1.0 for v in body["muscle_fatigue_map"].values())
+    assert "dừng tập" in body["disclaimer"]
+
+
+def test_api_readiness_new_user_under_3_days_fallback(client):
+    user = _make_demo_user()
+    fake_db = _FakeReadinessAsyncSession(user=user)
+    _override_db(fake_db)
+
+    resp = client.get("/api/v1/ai/readiness-and-overload", headers=_make_jwt_headers(user))
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["readiness_score"] == 85.0
+    assert body["readiness_level"] == "READY"
+    assert body["model_version"] == "banister-fallback-new-user"
+    assert len(body["muscle_fatigue_map"]) == 11
+    assert all(v == 0.0 for v in body["muscle_fatigue_map"].values())
+    assert body["weight_recommendations"] == []
+    assert len(body["insights"]) >= 1
+    assert "Tài khoản mới" in body["insights"][0]
+    assert "dừng tập" in body["disclaimer"]
+
+
+def test_api_readiness_sufficient_history_real_onnx(client):
+    onnx_file = PROJECT_ROOT / "ai_models" / "weights" / "readiness_model_c.onnx"
+    if not onnx_file.is_file():
+        pytest.skip("Chua co readiness_model_c.onnx")
+    from app.services.ai_readiness_ml import reset_readiness_service
+
+    reset_readiness_service()
+    user = _make_demo_user()
+    fake_db = _build_readiness_fixture(user, days=10, sleep_hours=7.8, last_hours_ago=36.0)
+    _override_db(fake_db)
+
+    resp = client.get("/api/v1/ai/readiness-and-overload", headers=_make_jwt_headers(user))
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["model_version"].endswith("-onnx")
+    assert 0.0 <= body["readiness_score"] <= 100.0
+    assert len(body["muscle_fatigue_map"]) == 11
+    assert len(body["weight_recommendations"]) >= 1
+    assert len(body["insights"]) >= 2
+    assert "dừng tập" in body["disclaimer"]
+
+
+def test_api_readiness_same_day_repeat_upsert_no_unique_error(client):
+    user = _make_demo_user()
+    fake_db = _build_readiness_fixture(user, days=7)
+    _override_db(fake_db)
+    headers = _make_jwt_headers(user)
+
+    r1 = client.get("/api/v1/ai/readiness-and-overload", headers=headers)
+    r2 = client.get("/api/v1/ai/readiness-and-overload", headers=headers)
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+
+    upsert_sqls = [s for s in fake_db.executed_sql if s.upper().startswith("INSERT INTO AI_READINESS_LOGS")]
+    assert len(upsert_sqls) == 2
+    for sql in upsert_sqls:
+        assert "ON CONFLICT ON CONSTRAINT uq_ai_readiness_user_date DO UPDATE" in sql
+        assert "insights" not in sql.lower()
+    assert len(fake_db.readiness_rows) == 1
+    assert fake_db.commits == 2
+
+
+def test_api_readiness_deload_scenario(client):
+    user = _make_demo_user()
+    fake_db = _build_readiness_fixture(
+        user,
+        days=10,
+        sleep_hours=4.5,
+        protein_per_day=60.0,
+        kcal_per_day=1400.0,
+        last_hours_ago=8.0,
+        last_rpe=9.5,
+        include_heavy_recent=True,
+    )
+    _override_db(fake_db)
+
+    resp = client.get("/api/v1/ai/readiness-and-overload", headers=_make_jwt_headers(user))
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["readiness_score"] < 55.0
+    recs = body["weight_recommendations"]
+    assert recs and all(r["action"] == "DELOAD" for r in recs)
+    bench = next(r for r in recs if r["exercise_code"] == "BARBELL_BENCH_PRESS")
+    assert 59.5 <= bench["recommended_weight_kg"] <= 63.0  # -10% to -15% of 70 kg
+
+
+def test_api_readiness_increase_scenario(client):
+    user = _make_demo_user()
+    fake_db = _build_readiness_fixture(
+        user,
+        days=10,
+        sleep_hours=8.2,
+        protein_per_day=160.0,
+        kcal_per_day=2450.0,
+        last_hours_ago=96.0,
+        last_rpe=7.0,
+    )
+    _override_db(fake_db)
+
+    resp = client.get("/api/v1/ai/readiness-and-overload", headers=_make_jwt_headers(user))
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["readiness_score"] >= 80.0
+    recs = {r["exercise_code"]: r for r in body["weight_recommendations"]}
+    assert recs["BARBELL_BENCH_PRESS"]["action"] == "INCREASE"
+    assert recs["BARBELL_BENCH_PRESS"]["recommended_weight_kg"] == 72.5  # +2.5 kg upper
+    assert recs["BARBELL_SQUAT"]["action"] == "INCREASE"
+    assert recs["BARBELL_SQUAT"]["recommended_weight_kg"] == 100.0  # +5.0 kg lower
+
+
+def test_api_readiness_unseeded_exercise_fallback_no_500(client):
+    import uuid
+
+    user = _make_demo_user()
+    fake_db = _build_readiness_fixture(
+        user,
+        days=7,
+        missing_exercise_id=uuid.uuid4(),
+        extra_unknown_muscle=True,
+    )
+    _override_db(fake_db)
+
+    resp = client.get("/api/v1/ai/readiness-and-overload", headers=_make_jwt_headers(user))
+    assert resp.status_code == 200
+    body = resp.json()
+    assert len(body["muscle_fatigue_map"]) == 11
+    assert set(body["muscle_fatigue_map"].keys()).isdisjoint({"UNKNOWN_MUSCLE_XYZ"})
+
+
+def test_feature_extractor_sql_soft_delete_and_banister_direction():
+    import asyncio
+    from app.services.feature_extractor import (
+        FeatureExtractor,
+        compute_muscle_fatigue_decay,
+        compute_recovery_factor,
+    )
+
+    user = _make_demo_user()
+    fake_db = _build_readiness_fixture(user, days=7, sleep_hours=7.5, last_hours_ago=24.0)
+    ctx = asyncio.run(FeatureExtractor().extract_context(user.id, fake_db, user=user))
+
+    sql_by_tbl = "\n".join(fake_db.executed_sql)
+    for tbl in ("biometric_logs", "meal_logs", "workout_routines", "workout_sessions"):
+        assert any(f"FROM {tbl}" in s and "deleted_at IS NULL" in s for s in fake_db.executed_sql), tbl
+    daily_sqls = [s for s in fake_db.executed_sql if "FROM daily_health_logs" in s]
+    assert daily_sqls and "log_date" in daily_sqls[0] and "deleted_at" not in daily_sqls[0]
+    assert ctx.current_weight_kg == 70.0  # soft-deleted 120 kg ignored
+    assert ctx.features.avg_rpe_last_session == pytest.approx(7.0, abs=0.05)  # WARMUP RPE 3.0 ignored
+    assert "protein_compliance_3d" in ctx.features.to_dict()
+    assert sql_by_tbl
+
+    # Banister recovery direction: poor sleep & low protein -> strictly higher fatigue
+    impulses = [(0.8, 24.0)]
+    f_good = compute_muscle_fatigue_decay(impulses, 48.0, compute_recovery_factor(8.0, 1.0))
+    f_low_sleep = compute_muscle_fatigue_decay(impulses, 48.0, compute_recovery_factor(4.5, 1.0))
+    f_low_prot = compute_muscle_fatigue_decay(impulses, 48.0, compute_recovery_factor(8.0, 0.4))
+    assert f_low_sleep > f_good
+    assert f_low_prot > f_good
+
+
+def test_model_c_manifest_onnx_ir_version_and_latency():
+    import time
+    onnx = pytest.importorskip("onnx")
+    ort = pytest.importorskip("onnxruntime")
+
+    manifest_path = PROJECT_ROOT / "ai_models" / "model_c_manifest.json"
+    onnx_path = PROJECT_ROOT / "ai_models" / "weights" / "readiness_model_c.onnx"
+    assert manifest_path.is_file()
+    if not onnx_path.is_file():
+        pytest.skip("Chua co readiness_model_c.onnx")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["active_file"] == "readiness_model_c.onnx"
+    assert manifest["sha256"] == compute_file_sha256(onnx_path)
+    assert len(manifest["feature_names"]) == 12
+    assert manifest["metrics"]["test_MAE"] <= 4.5
+    assert manifest["metrics"]["test_RMSE"] <= 6.2
+    assert manifest["metrics"]["test_R2"] >= 0.88
+
+    model = onnx.load(str(onnx_path))
+    assert model.ir_version <= 9
+
+    sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    sample = np.array([[7.5, 7.2, 0.9, 0.95, 0.95, 1.0, 1.0, 7.5, 36.0, 0.25, 1.05, 0.0]], dtype=np.float32)
+    sess.run(None, {manifest["input_name"]: sample})
+    t0 = time.perf_counter()
+    for _ in range(50):
+        out = sess.run(None, {manifest["input_name"]: sample})[0]
+    avg_ms = ((time.perf_counter() - t0) * 1000.0) / 50.0
+    assert avg_ms < 10.0
+    assert 0.0 <= float(out.reshape(-1)[0]) <= 100.0
+
+
+def test_model_c_s3_auto_download_and_sha_verification(tmp_path, monkeypatch):
+    from app.services import ai_readiness_ml as rml
+
+    payload = b"fake-onnx-model-c-bytes"
+    expected_sha = compute_file_sha256_bytes(payload)
+
+    def _fake_dl(uri, dest_tmp):
+        assert uri == "s3://test-bucket/ai_models/readiness_model_c.onnx"
+        dest_tmp.write_bytes(payload)
+
+    monkeypatch.setattr(rml, "_download_s3_uri", _fake_dl)
+    monkeypatch.delenv("VIGOR_READINESS_MODEL_PATH", raising=False)
+
+    good_dir = tmp_path / "weights_ok"
+    monkeypatch.setattr(rml, "DEFAULT_WEIGHTS_DIR", good_dir)
+    monkeypatch.setenv("VIGOR_READINESS_MODEL_URL", "s3://test-bucket/ai_models/readiness_model_c.onnx")
+    monkeypatch.setenv("VIGOR_READINESS_MODEL_SHA256", expected_sha)
+    svc_ok = rml.ReadinessMlService(manifest_path=tmp_path / "missing_manifest.json")
+    resolved = svc_ok.model_path
+    assert resolved is not None and resolved.is_file()
+    assert compute_file_sha256(resolved) == expected_sha
+
+    bad_dir = tmp_path / "weights_bad"
+    monkeypatch.setattr(rml, "DEFAULT_WEIGHTS_DIR", bad_dir)
+    monkeypatch.setenv("VIGOR_READINESS_MODEL_SHA256", "0" * 64)
+    svc_bad = rml.ReadinessMlService(manifest_path=tmp_path / "missing_manifest.json")
+    assert svc_bad.model_path is None
+    assert not list(bad_dir.glob("*.onnx"))
 
 
 # --------------------------------------------------------------------------- #

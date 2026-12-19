@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "model_version": "mlp-readiness-v1.0-onnx",
+  "architecture": "MLPRegressor",
+  "active_file": "readiness_model_c.onnx",
+  "sha256": "ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40",
+  "size_bytes": 49617,
+  "onnx_ir_version": 9,
+  "download_url": "s3://gym3d-assets-5d0aytya2fro/ai_models/readiness_model_c.onnx",
+  "input_name": "features",
+  "output_name": "readiness_score",
+  "feature_names": [
+    "sleep_hours_last_night",
+    "sleep_avg_3d",
+    "hydration_ratio_yesterday",
+    "steps_ratio_yesterday",
+    "protein_compliance_3d",
+    "calorie_balance_ratio_3d",
+    "volume_load_72h_normalized",
+    "avg_rpe_last_session",
+    "hours_since_last_workout",
+    "target_muscle_fatigue_raw",
+    "acute_chronic_workload_ratio",
+    "weight_delta_7d_pct"
+  ],
+  "scaler": {
+    "type": "embedded_standard_scaler",
+    "mean": [
+      6.706673,
+      6.715077,
+      0.868238,
+      0.885264,
+      0.840302,
+      0.978238,
+      1.029432,
+      7.606253,
+      40.166672,
+      0.351125,
+      1.044359,
+      -0.046788
+    ],
+    "std": [
+      1.283371,
+      1.047927,
+      0.284236,
+      0.427191,
+      0.179844,
+      0.186859,
+      0.631638,
+      1.085633,
+      40.326062,
+      0.241763,
+      0.42999,
+      0.658332
+    ]
+  },
+  "thresholds": {
+    "ready": 75.0,
+    "moderate": 45.0,
+    "deload_readiness": 50.0,
+    "deload_fatigue": 0.65,
+    "deload_acwr": 1.5,
+    "increase_readiness": 80.0,
+    "increase_fatigue": 0.25,
+    "increase_max_rpe": 8.0
+  },
+  "metrics": {
+    "test_MAE": 1.7217,
+    "test_RMSE": 2.2526,
+    "test_R2": 0.99013,
+    "level_accuracy": 0.953,
+    "per_level_MAE": {
+      "READY": 1.5154,
+      "MODERATE": 1.9302,
+      "REST_RECOMMENDED": 1.9519
+    },
+    "onnx_max_abs_diff": 2.29e-05,
+    "onnx_cpu_latency_ms": {
+      "median_ms": 0.0124,
+      "p95_ms": 0.0158,
+      "mean_ms": 0.0135
+    }
+  },
+  "native_test_metrics": {
+    "MAE": 1.7217,
+    "RMSE": 2.2526,
+    "R2": 0.99013,
+    "per_level_MAE": {
+      "READY": 1.5154,
+      "MODERATE": 1.9302,
+      "REST_RECOMMENDED": 1.9519
+    },
+    "level_accuracy": 0.953
+  },
+  "checks": {
+    "onnx_ir_le_9": true,
+    "parity_max_diff_lt_1e_3": true,
+    "kpi_passed": true,
+    "latency_lt_5ms": true
+  },
+  "passed": true
+}

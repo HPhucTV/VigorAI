@@ -1,9 +1,9 @@
 {
-  "version": "banister-v1",
+  "version": "banister-v1.1",
   "seed": 42,
   "n_samples": 15000,
   "recovery_direction": {
-    "cases": 2760,
+    "cases": 2823,
     "violations": 0,
     "strict_poor_sleep_ratio": 1.0,
     "strict_poor_protein_ratio": 1.0,
@@ -12,19 +12,19 @@
   "dataset": {
     "n_samples": 15000,
     "feature_range_errors": [],
-    "readiness_mean": 75.46,
-    "readiness_std": 14.31,
+    "readiness_mean": 69.03,
+    "readiness_std": 22.82,
     "readiness_level_share": {
-      "READY": 0.5613,
-      "MODERATE": 0.4062,
-      "REST_RECOMMENDED": 0.0325
+      "MODERATE": 0.3761,
+      "READY": 0.4929,
+      "REST_RECOMMENDED": 0.131
     },
-    "corr_sleep_last_vs_readiness": 0.604,
-    "corr_target_fatigue_vs_readiness": -0.677,
-    "mean_readiness_acwr_gt_1_5": 52.55,
-    "mean_readiness_acwr_lt_1_2": 77.87,
-    "mean_readiness_sleep_lt_6h": 60.39,
-    "mean_readiness_sleep_ge_7_5h": 84.28,
+    "corr_sleep_last_vs_readiness": 0.684,
+    "corr_target_fatigue_vs_readiness": -0.756,
+    "mean_readiness_acwr_gt_1_5": 27.58,
+    "mean_readiness_acwr_lt_1_2": 76.69,
+    "mean_readiness_sleep_lt_6h": 46.51,
+    "mean_readiness_sleep_ge_7_5h": 84.25,
     "checks": {
       "feature_ranges_ok": true,
       "fatigue_in_0_1": true,
@@ -32,15 +32,16 @@
       "corr_target_fatigue_readiness_negative": true,
       "high_acwr_lowers_readiness": true,
       "low_sleep_lowers_readiness": true,
-      "all_three_levels_present": true
+      "all_three_levels_present": true,
+      "rest_recommended_in_10_15_pct": true
     },
     "passed": true
   },
   "learnability": {
     "model": "HistGradientBoostingRegressor (sanity only)",
-    "test_MAE": 1.82,
-    "test_RMSE": 2.384,
-    "test_R2": 0.9735,
+    "test_MAE": 1.834,
+    "test_RMSE": 2.41,
+    "test_R2": 0.9887,
     "kpi_reference": {
       "MAE": 4.5,
       "RMSE": 6.2,

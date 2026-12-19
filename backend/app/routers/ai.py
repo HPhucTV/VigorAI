@@ -1,17 +1,21 @@
 # [OWNER: M4] AI Router (Model B Food YOLOv8 & Model C Readiness/Overload)
 import logging
 import os
+from datetime import datetime, timezone
+from typing import Annotated
 from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.dependencies import get_current_user
 from app.db.seed_catalog_and_exercises import FOOD_CATALOG_SEED
 from app.db.session import get_db
-from app.models.entities import FoodNutritionCatalog
+from app.models.entities import AIReadinessLog, FoodNutritionCatalog, User
 from app.schemas.ai_schema import (
     DetectedFoodItem,
     FoodAnalyzeResponse,
@@ -27,6 +31,8 @@ from app.services.ai_food_yolo import (
     InvalidImageError,
     get_food_service,
 )
+from app.services.ai_readiness_ml import get_readiness_service
+from app.services.feature_extractor import FeatureExtractor
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -316,49 +322,60 @@ async def analyze_food_image(
     return FoodAnalyzeResponse(**payload)
 
 
+def get_feature_extractor() -> FeatureExtractor:
+    return FeatureExtractor()
+
+
 @router.get("/readiness-and-overload", response_model=ReadinessAndOverloadResponse)
-async def get_readiness_and_overload() -> ReadinessAndOverloadResponse:
-    """Stub chuan hop dong JSON cho AI Model C (T-M4-03 / T-M4-11)."""
-    return ReadinessAndOverloadResponse(
-        target_date="2026-11-18",
-        model_version="xgb-readiness-stub",
-        readiness_score=78.5,
-        readiness_level="READY",
-        insights=[
-            "Ngủ đủ 7.5 giờ và lượng đạm 3 ngày qua đạt 96% mục tiêu.",
-            "Nhóm cơ Đùi trước và Mông còn dư âm mỏi nhẹ (42%) từ buổi Squat 36 giờ trước.",
-        ],
-        muscle_fatigue_map={
-            "Mat_Muscle_Chest": 0.12,
-            "Mat_Muscle_Shoulders": 0.15,
-            "Mat_Muscle_Biceps": 0.08,
-            "Mat_Muscle_Triceps": 0.10,
-            "Mat_Muscle_Back_Lats": 0.20,
-            "Mat_Muscle_Traps": 0.18,
-            "Mat_Muscle_Abs_Core": 0.25,
-            "Mat_Muscle_Glutes": 0.42,
-            "Mat_Muscle_Quads": 0.45,
-            "Mat_Muscle_Hamstrings": 0.38,
-            "Mat_Muscle_Calves": 0.22,
-        },
-        weight_recommendations=[
-            WeightRecommendation(
-                exercise_code="BARBELL_BENCH_PRESS",
-                action="INCREASE",
-                recommended_weight_kg=72.5,
-                recommended_reps="8-10",
-                reason="Nhóm cơ Ngực đã hồi phục 88% và buổi trước đạt RPE 7.5.",
-            ),
-            WeightRecommendation(
-                exercise_code="BARBELL_SQUAT",
-                action="MAINTAIN",
-                recommended_weight_kg=100.0,
-                recommended_reps="6-8",
-                reason="Cơ đùi trước còn 45% độ mỏi, giữ nguyên mức tạ để tránh quá tải khớp gối.",
-            ),
-        ],
-        disclaimer=(
-            "Gợi ý tải trọng do AI phân tích phục vụ mục đích tập luyện thể hình, "
-            "hãy dừng tập ngay nếu thấy đau khớp bất thường."
-        ),
+async def get_readiness_and_overload(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> ReadinessAndOverloadResponse:
+    """Suy luan diem San sang (ONNX Model C), do moi 11 co 72h & goi y tai trong (T-M4-07 / T-M4-08)."""
+    extractor = get_feature_extractor()
+    ctx = await extractor.extract_context(current_user.id, db, user=current_user)
+    service = get_readiness_service()
+    payload = await run_in_threadpool(service.predict_and_recommend, ctx)
+
+    now_utc = datetime.now(timezone.utc)
+    feature_snapshot = ctx.features.to_dict()
+    stmt = (
+        pg_insert(AIReadinessLog)
+        .values(
+            user_id=current_user.id,
+            target_date=ctx.target_date,
+            readiness_score=payload["readiness_score"],
+            readiness_level=payload["readiness_level"],
+            muscle_fatigue_map=payload["muscle_fatigue_map"],
+            weight_recommendations=payload["weight_recommendations"],
+            feature_snapshot=feature_snapshot,
+            model_version=payload["model_version"],
+            created_at=now_utc,
+        )
+        .on_conflict_do_update(
+            constraint="uq_ai_readiness_user_date",
+            set_={
+                "readiness_score": payload["readiness_score"],
+                "readiness_level": payload["readiness_level"],
+                "muscle_fatigue_map": payload["muscle_fatigue_map"],
+                "weight_recommendations": payload["weight_recommendations"],
+                "feature_snapshot": feature_snapshot,
+                "model_version": payload["model_version"],
+                "created_at": now_utc,
+            },
+        )
     )
+    await db.execute(stmt)
+    await db.commit()
+
+    logger.info(
+        "readiness-and-overload user=%s date=%s model=%s score=%.1f level=%s new_user=%s recs=%d",
+        current_user.id,
+        ctx.target_date.isoformat(),
+        payload["model_version"],
+        payload["readiness_score"],
+        payload["readiness_level"],
+        ctx.is_new_user,
+        len(payload["weight_recommendations"]),
+    )
+    return ReadinessAndOverloadResponse(**payload)
