@@ -48,7 +48,7 @@ SPLIT_NAMES = ("train", "val", "test")
 MIN_BOX_SIDE = 0.005  # canh bbox chuan hoa nho hon nguong nay coi la lech chuan
 CLIP_TOLERANCE = 0.005  # cho phep tran bien toi da 0.5% roi cat ve [0, 1]
 EDGE_TOL = 2e-6  # sai so lam tron khi ghi 6 chu so thap phan (khung cham sat mep anh bi lech ~5e-7)
-MIN_CLASSES, MAX_CLASSES = 15, 120
+MIN_CLASSES, MAX_CLASSES = 15, 160
 SEP = "__"  # ngan cach <nguon>__<hash12>__<ten-goc> trong ten file dau ra
 
 
@@ -346,7 +346,7 @@ BOOSTED_SWEET_IDS = frozenset(
         "PROTEIN_ENERGY_BAR",
     )
 )
-TIER0_PREFIXES = ("v24-", "multi-item-v24", "v23-", "multi-item-v23", "v22-", "multi-item-v22", "v21-snacks-")
+TIER0_PREFIXES = ("v25-", "multi-item-v25", "v24-", "multi-item-v24", "v23-", "multi-item-v23", "v22-", "multi-item-v22", "v21-snacks-")
 TIER1_PREFIXES = ("multi-item-v21", "vn-beverages-v18")
 TIER2_PREFIXES = ("multi-item-v18", "v20-")
 
@@ -397,11 +397,13 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
         )
         return (_group_has_oversized_box(groups[g]), tier, min(freq[c] for c in group_classes[g]))
 
-    buckets: dict[str, list[str]] = {"real": [], "synth_v24": [], "synth_v23": [], "synth_prior": [], "synth_multi": []}
+    buckets: dict[str, list[str]] = {"real": [], "synth_v25": [], "synth_v24": [], "synth_v23": [], "synth_prior": [], "synth_multi": []}
     for g in group_keys:
         src = groups[g][0]["src"]
         if src.startswith("multi-item"):
             buckets["synth_multi"].append(g)
+        elif src.startswith("v25-synth"):
+            buckets["synth_v25"].append(g)
         elif src.startswith("v24-synth"):
             buckets["synth_v24"].append(g)
         elif src.startswith("v23-synth"):
@@ -414,52 +416,56 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
         b_keys.sort(key=sort_key)
 
     def class_cap(cid: int, stage: str) -> int:
-        if cid == CHIPS_CLASS_ID:
+        if cid >= 112:
+            full = max(1, int(round(max_per_class * 1.45)))
+            caps = {"real": min(360, full), "synth_v25": min(540, full), "synth_v24": min(540, full), "synth_prior": min(540, full), "synth_v23": min(540, full), "full": full}
+        elif cid == CHIPS_CLASS_ID:
             full = max(1, int(round(max_per_class * 5.00)))
-            caps = {"real": min(220, full), "synth_v24": min(1100, full), "synth_prior": min(780, full), "synth_v23": min(1300, full), "full": full}
+            caps = {"real": min(220, full), "synth_v25": min(1150, full), "synth_v24": min(1100, full), "synth_prior": min(780, full), "synth_v23": min(1300, full), "full": full}
         elif cid == GUMMY_CLASS_ID:
             full = max(1, int(round(max_per_class * 5.00)))
-            caps = {"real": min(220, full), "synth_v24": min(1100, full), "synth_prior": min(820, full), "synth_v23": min(1420, full), "full": full}
+            caps = {"real": min(220, full), "synth_v25": min(1150, full), "synth_v24": min(1100, full), "synth_prior": min(820, full), "synth_v23": min(1420, full), "full": full}
         elif cid == BANANA_CLASS_ID:
             full = max(1, int(round(max_per_class * 3.20)))
-            caps = {"real": min(180, full), "synth_v24": min(880, full), "synth_prior": min(780, full), "synth_v23": min(940, full), "full": full}
+            caps = {"real": min(180, full), "synth_v25": min(880, full), "synth_v24": min(880, full), "synth_prior": min(780, full), "synth_v23": min(940, full), "full": full}
         elif cid == ENERGY_CLASS_ID:
             full = max(1, int(round(max_per_class * 3.00)))
-            caps = {"real": min(220, full), "synth_v24": min(860, full), "synth_prior": min(780, full), "synth_v23": min(900, full), "full": full}
+            caps = {"real": min(260, full), "synth_v25": min(960, full), "synth_v24": min(860, full), "synth_prior": min(780, full), "synth_v23": min(900, full), "full": full}
         elif cid == MANGO_CLASS_ID:
             full = max(1, int(round(max_per_class * 3.20)))
-            caps = {"real": min(200, full), "synth_v24": min(860, full), "synth_prior": min(460, full), "synth_v23": min(860, full), "full": full}
+            caps = {"real": min(200, full), "synth_v25": min(860, full), "synth_v24": min(860, full), "synth_prior": min(460, full), "synth_v23": min(860, full), "full": full}
         elif cid == BANH_PIA_CLASS_ID:
             full = max(1, int(round(max_per_class * 2.80)))
-            caps = {"real": min(200, full), "synth_v24": min(720, full), "synth_prior": min(340, full), "synth_v23": min(720, full), "full": full}
+            caps = {"real": min(200, full), "synth_v25": min(720, full), "synth_v24": min(720, full), "synth_prior": min(340, full), "synth_v23": min(720, full), "full": full}
         elif cid == MINERAL_WATER_CLASS_ID:
-            full = max(1, int(round(max_per_class * 3.00)))
-            caps = {"real": min(350, full), "synth_v24": min(900, full), "synth_prior": min(950, full), "synth_v23": min(980, full), "full": full}
-        elif cid == BOTTLED_TEA_CLASS_ID:
             full = max(1, int(round(max_per_class * 3.20)))
-            caps = {"real": min(320, full), "synth_v24": min(980, full), "synth_prior": min(1020, full), "synth_v23": min(1040, full), "full": full}
+            caps = {"real": min(400, full), "synth_v25": min(1020, full), "synth_v24": min(900, full), "synth_prior": min(950, full), "synth_v23": min(980, full), "full": full}
+        elif cid == BOTTLED_TEA_CLASS_ID:
+            full = max(1, int(round(max_per_class * 3.30)))
+            caps = {"real": min(380, full), "synth_v25": min(1060, full), "synth_v24": min(980, full), "synth_prior": min(1020, full), "synth_v23": min(1040, full), "full": full}
         elif cid in (COCONUT_WATER_CLASS_ID, FRUIT_JUICE_CLASS_ID, COFFEE_MILK_TEA_CLASS_ID, KOMBUCHA_CLASS_ID):
-            full = max(1, int(round(max_per_class * 1.65)))
-            caps = {"real": min(240, full), "synth_v24": min(460, full), "synth_prior": min(500, full), "synth_v23": min(520, full), "full": full}
+            full = max(1, int(round(max_per_class * 1.90)))
+            caps = {"real": min(300, full), "synth_v25": min(580, full), "synth_v24": min(460, full), "synth_prior": min(500, full), "synth_v23": min(520, full), "full": full}
         elif cid in WEAK_FOOD_V24_IDS:
-            full = max(1, int(round(max_per_class * 1.50)))
-            caps = {"real": min(280, full), "synth_v24": min(440, full), "synth_prior": min(460, full), "synth_v23": min(480, full), "full": full}
+            full = max(1, int(round(max_per_class * 1.70)))
+            caps = {"real": min(340, full), "synth_v25": min(520, full), "synth_v24": min(440, full), "synth_prior": min(460, full), "synth_v23": min(480, full), "full": full}
         elif cid == BOTTLED_COFFEE_CLASS_ID:
-            full = max(1, int(round(max_per_class * 1.60)))
-            caps = {"real": min(180, full), "synth_v24": min(420, full), "synth_prior": min(380, full), "synth_v23": min(480, full), "full": full}
+            full = max(1, int(round(max_per_class * 1.80)))
+            caps = {"real": min(240, full), "synth_v25": min(520, full), "synth_v24": min(420, full), "synth_prior": min(380, full), "synth_v23": min(480, full), "full": full}
         elif cid in BOOSTED_FRUIT_SNACK_IDS:
-            full = max(1, int(round(max_per_class * 1.45)))
-            caps = {"real": min(170, full), "synth_v24": min(340, full), "synth_prior": min(260, full), "synth_v23": min(380, full), "full": full}
+            full = max(1, int(round(max_per_class * 1.70)))
+            caps = {"real": min(240, full), "synth_v25": min(480, full), "synth_v24": min(340, full), "synth_prior": min(260, full), "synth_v23": min(380, full), "full": full}
         elif cid == CHOC_CLASS_ID:
-            full = max(1, int(round(max_per_class * 0.72)))
-            caps = {"real": min(140, full), "synth_v24": min(175, full), "synth_prior": min(155, full), "synth_v23": min(170, full), "full": full}
+            full = max(1, int(round(max_per_class * 1.05)))
+            caps = {"real": min(220, full), "synth_v25": min(340, full), "synth_v24": min(175, full), "synth_prior": min(155, full), "synth_v23": min(170, full), "full": full}
         elif cid in (CITRUS_SODA_CLASS_ID, COLA_CLASS_ID):
-            full = max(1, int(round(max_per_class * 1.35)))
-            caps = {"real": min(150, full), "synth_v24": min(360, full), "synth_prior": min(240, full), "synth_v23": min(350, full), "full": full}
+            full = max(1, int(round(max_per_class * 1.50)))
+            caps = {"real": min(220, full), "synth_v25": min(460, full), "synth_v24": min(360, full), "synth_prior": min(240, full), "synth_v23": min(350, full), "full": full}
         elif cid in DRINK_CLASS_IDS:
-            full = max_per_class
+            full = max(1, int(round(max_per_class * 1.45)))
             caps = {
-                "real": max(1, int(round(full * 0.30))),
+                "real": max(1, int(round(full * 0.40))),
+                "synth_v25": max(1, int(round(full * 0.85))),
                 "synth_v24": max(1, int(round(full * 0.78))),
                 "synth_prior": max(1, int(round(full * 0.65))),
                 "synth_v23": max(1, int(round(full * 0.78))),
@@ -469,6 +475,7 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
             full = max_per_class
             caps = {
                 "real": max(1, int(round(full * 0.52))),
+                "synth_v25": max(1, int(round(full * 0.84))),
                 "synth_v24": max(1, int(round(full * 0.80))),
                 "synth_prior": max(1, int(round(full * 0.70))),
                 "synth_v23": max(1, int(round(full * 0.78))),
@@ -492,11 +499,13 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
                 kept_counts.update(cs)
 
     take_pass(buckets["real"], "real")
+    take_pass(buckets["synth_v25"], "synth_v25")
     take_pass(buckets["synth_v24"], "synth_v24")
     take_pass(buckets["synth_prior"], "synth_prior")
     take_pass(buckets["synth_v23"], "synth_v23")
     take_pass(buckets["synth_multi"], "full")
     take_pass(buckets["real"], "full")
+    take_pass(buckets["synth_v25"], "full")
     take_pass(buckets["synth_v24"], "full")
     take_pass(buckets["synth_prior"], "full")
 

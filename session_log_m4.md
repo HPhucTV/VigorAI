@@ -19,6 +19,35 @@
 
 ---
 
+## Phiên M4-19 — 2026-12-19 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`, `T-M4-10`, `T-M4-12`, `T-M4-13` (`[x]`)
+- **Mục tiêu phiên:** Nâng cấp **AI Model B lên `yolov8s-gymfood-v2.5` (`129/129` lớp sạch nguồn kiểm chứng)**, hoàn thiện **AI Model C cho `100/100` bài tập** (`BAND`/`CARDIO` khóa `0.0 kg`), triển khai live lên **Railway Production (`vigorai-api`)** và đẩy lên nhánh `vu`.
+- **Những file đã tạo / chỉnh sửa:**
+  - `backend/app/services/ai_readiness_ml.py`: Thêm `NON_WEIGHTED_EQUIPMENT = frozenset({"BODYWEIGHT", "BAND", "CARDIO"})`, khóa gợi ý `0.0 kg` và điều chỉnh lời khuyên tiếng Việt không nhắc `"mức tạ"`.
+  - `ai_research/model_b_food_yolo/food_classes.py` & `prepare_dataset.py`: Giữ nguyên chỉ số `0..111`, bổ sung `17` lớp mới (`112..128`: `CHICKEN_PHO`, `MIEN_GA`, `EGG_WHITE`, `INSTANT_NOODLE`, `SAUSAGE_HOTDOG`, `ONIGIRI_RICE_BALL`, `BANH_MI_CHAO`, `DRIED_MEAT_SNACK`, `FRIED_CHICKEN`, `OMELETTE_EGG_ROLL`, `BRAISED_TOFU_TOMATO`, `BRAISED_PORK_RIBS`, `VIETNAMESE_SOUP_CANH`, `BOILED_VEGETABLES`, `KIMCHI_PICKLES`, `BUN_THIT_NUONG`, `GRANOLA_CEREAL`), mở rộng alias thương hiệu VN, cập nhật `MAX_CLASSES=160` và `TIER0_PREFIXES` cho `v25-`.
+  - `backend/app/services/ai_food_yolo.py`: Đồng bộ catalog đúng **`129/129`** lớp với `CLASS_CODES` + tối ưu `default_threads = min(4, max(2, (os.cpu_count() or 8) // 2))` tránh tràn E-core/cloud vCPU (rút ngắn thời gian `pytest` từ `18.8s` xuống `5.32s`).
+  - `backend/ai_models/model_b_manifest.json`: Làm mới toàn bộ các trường bị cũ từ `v19/v2.4` sang **`yolov8s-gymfood-v2.5`** (`129` lớp ở cả `classes` & `trained_classes`, `dataset = model_b_v21`, SHA-256, Colab epoch 8 & độ trễ isolated `threads=4`).
+  - `backend/tests/test_ai_api.py`: Thêm test `test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio` và cập nhật assert số lớp lên `129`.
+  - `ai_research/evaluation_reports/model_b_v21_dataset_report.json` & `ai_research/evaluation_reports/model_b_v2_5_129classes/{args.yaml,eval_report.json,model_b_v21_train_report.json}` (không commit `.csv`/`.onnx`/`.pt`/`.zip`).
+  - `docs/taskboard.md` (chỉ các dòng `M4`), `session_log_m4.md` (không chạm `session_log.md`).
+- **Kết quả kiểm thử / KPI:**
+  - **Dataset `model_b_v21`:** `40.985` ảnh (`29.813 train / 7.445 val / 3.727 test`), `129/129` lớp hoạt động (`min_train = 80`), `0` cảnh báo, `0` lỗi bbox, `0` leak. Đã dọn sạch toàn bộ `613` ảnh Bing & `461` ảnh banner voucher Tiki; chỉ giữ nguồn kiểm chứng (`vn_food_combined_v17`, `ethz/food101`, OpenFoodFacts, Openverse CC).
+  - **ONNX `yolov8s-gymfood-v2.5` (`food_yolo_v1.onnx`):** `44,947,205` bytes, `ir_version = 8`, `sha256: 8f057e315b56c2edc93d6525cb3996ddd5db796fb765ddef5f8d7345bc1d0b83`, đã upload S3 `ai_models/food_yolo_v1.onnx` (giữ nguyên `readiness_model_c.onnx` `49,617` bytes) & dọn 4 key tạm trên S3.
+  - **Đánh giá ONNX CPU (`3.727` ảnh `test`, `129/129` lớp):** **`mAP@0.5 = 0.8837`**, **`P = 0.8539`**, **`R = 0.8486`**, **`F1 = 0.8513`**, isolated CPU `threads=4` **`106.4 ms` mean** (`p50 = 105.9 ms`, `p95 = 120.8 ms`); `e2e_mean = 371.24 ms` trên toàn bộ test run.
+  - **Kiểm tra `cv3` micro-calibration:** Đã chạy `test_v25_cal_real.py` trên `FoodYoloService` thật với 2 ứng viên (`c1: choc=-0.6, chips=+0.45, bp=+0.45`; `c2: choc=-0.8, chips=0, bp=+0.45`) → cả 2 đều giữ `21/25` và giảm holdout từ `44/59` xuống `43/59` → **giữ trọng số `v2.5` gốc**.
+  - **Unseen holdout (`59` ảnh) & hồi quy ảnh người dùng (`25` ảnh, trung thực):** Holdout **`44/59 (74.6%)`** (`vnf = 19/19 = 100%`, `ov = 5/6`, `f101 = 5/9`, `off = 15/25`). Ảnh thật người dùng: **`21/25`** (`v2.4` `3/3` JPEG85 & PNG, `v1.5` `6/6`, `v2.1` `4/5`, `v2.2` `3/4`, `v2.3` `5/7` JPEG85 / `4/7` PNG; còn 4 ca miss: `Toonies flat`, `Kopiko 1pc tile`, `Chikki front/back`, `Bánh Đậu Xanh PNG`).
+  - **Pytest:** `pytest tests/test_ai_api.py -q` → **`59 passed, 0 failed` (`5.32s`)**.
+  - **Deploy & kiểm thử live Railway Production (`vigorai-api`):**
+    - Deploy ban đầu `8eab8d17-db09-42c9-8400-f061bc7d76b2` (Alembic `0002_sprint3_perf_indexes` + seed `100` bài tập) → cập nhật env `VIGOR_FOOD_MODEL_SHA256` & `VIGOR_FOOD_MODEL_VERSION` → redeploy **`b253758b-9c79-4e3e-a3fb-6eabbc253b9c`** (`SUCCESS`).
+    - `GET /api/v1/ai/food-model/info` → `available: true`, `backend: onnxruntime`, `model_version: yolov8s-gymfood-v2.5`, `129` lớp, `catalog_size: 129`, `stub_fallback_enabled: false`.
+    - `GET /api/v1/ai/readiness-and-overload` (không JWT) → **`HTTP 401`**.
+    - `POST /api/v1/ai/food-analyze` live: **`v2.4 = 3/3`**, **`v1.5 = 5/5`**, **`hold_new = 6/7`** (`14/15`, miss duy nhất mẫu `FRIED_CHICKEN` → `BRAISED_PORK_RIBS 0.537`), độ trễ live **`mean = 170.5 ms`** (`min = 90 ms`, `max = 336 ms`).
+- **Quyết định kỹ thuật / Lưu ý:**
+  - Không chạm bất kỳ file khóa nào (`session_log.md`, `backend/requirements.txt`, `backend/app/main.py`, `backend/Dockerfile.railway`, `backend/app/db/seed_catalog_and_exercises.py`, `.gitignore`, `mobile/`).
+  - Capping `default_threads` về `4` khắc phục lỗi tràn luồng sang E-core/shared vCPU và ổn định tốc độ inference cả local lẫn cloud.
+- **Bước tiếp theo:** Thu thập thêm ảnh tự chụp thực tế cho 4 ca miss (`Chikki`, `Toonies nằm ngang`, `Kopiko viên lẻ`, `Bánh Đậu Xanh`) và hoàn thiện báo cáo đồ án (`T-M4-11`, `T-M4-14`).
+
+---
+
 ## Phiên M4-18 — 2026-12-19 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-02`, `T-M4-05`, `T-M4-07`, `T-M4-08`, `T-M4-12`, `T-M4-13` (`[x]`)
 - **Mục tiêu phiên:** Hoàn thiện trọn gói **AI Model C — Phân tích Bài tập, Điểm Sẵn sàng, Bản đồ Mỏi 11 Nhóm Cơ Banister & Gợi ý Tải trọng Tiến bộ** (`GET /api/v1/ai/readiness-and-overload`) theo tài liệu bàn giao kỹ thuật `dac_ta_ai_va_co_the_handover_(1).md`.
 - **Những file đã tạo / chỉnh sửa:**

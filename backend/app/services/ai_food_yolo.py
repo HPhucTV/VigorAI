@@ -97,7 +97,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "COOKIE_BISCUIT",
-        "name_vi": "Bánh quy (Oreo / Cosy / AFC / Danisa)",
+        "name_vi": "Bánh quy (Oreo / Goute / Cosy / AFC / Danisa / Slide)",
         "kcal_per_100g": 480.0,
         "protein_per_100g": 5.5,
         "carbs_per_100g": 64.0,
@@ -107,7 +107,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "CAKE_MUFFIN_PASTRY",
-        "name_vi": "Bánh ngọt / Bông lan (Chocopie / Custas / Solite / C'est Bon)",
+        "name_vi": "Bánh ngọt / Bông lan (Chocopie / Custas / Karò / Tipo / Solite / C'est Bon)",
         "kcal_per_100g": 345.0,
         "protein_per_100g": 5.0,
         "carbs_per_100g": 48.0,
@@ -400,7 +400,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_SPORTS_ISOTONIC",
-        "name_vi": "Nước điện giải (Revive / Pocari / Aquarius)",
+        "name_vi": "Nước điện giải (Revive / Chanh muối / Pocari / Aquarius)",
         "kcal_per_100g": 26.0,
         "protein_per_100g": 0.0,
         "carbs_per_100g": 6.5,
@@ -410,7 +410,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_BOTTLED_TEA",
-        "name_vi": "Trà đóng chai (Tea+ / C2 / Không Độ)",
+        "name_vi": "Trà đóng chai (Tea+ / C2 / Không Độ / Boncha / Cozy)",
         "kcal_per_100g": 20.5,
         "protein_per_100g": 0.0,
         "carbs_per_100g": 5.1,
@@ -420,7 +420,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_BOTTLED_COFFEE",
-        "name_vi": "Cà phê lon / chai (Highlands / Kirin / Nescafé)",
+        "name_vi": "Cà phê lon / chai (Highlands / Kirin / Nescafé / G7 / Boss)",
         "kcal_per_100g": 60.0,
         "protein_per_100g": 1.8,
         "carbs_per_100g": 9.8,
@@ -430,7 +430,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_MILK_CARTON",
-        "name_vi": "Sữa hộp / Lúa mạch (Vinamilk / TH / Milo)",
+        "name_vi": "Sữa hộp / Sữa bịch / Lúa mạch (Vinamilk / TH / Milo / Ovaltine / Kun / Dutch Lady)",
         "kcal_per_100g": 70.0,
         "protein_per_100g": 3.0,
         "carbs_per_100g": 9.2,
@@ -440,7 +440,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_MINERAL_WATER",
-        "name_vi": "Nước suối / Nước khoáng (Aquafina / LaVie)",
+        "name_vi": "Nước suối / Nước khoáng (Aquafina / LaVie / Satori / i-on Life / Vĩnh Hảo)",
         "kcal_per_100g": 0.0,
         "protein_per_100g": 0.0,
         "carbs_per_100g": 0.0,
@@ -451,7 +451,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     # 3 nhom do uong bo sung cho v1.6 (cac lop Gym/healthy con lai dung san FOOD_CATALOG_SEED cua M3)
     {
         "class_code": "DRINK_COCONUT_WATER",
-        "name_vi": "Nước dừa (tươi / đóng hộp)",
+        "name_vi": "Nước dừa tươi / đóng hộp (Cocoxim / Vietcoco)",
         "kcal_per_100g": 19.0,
         "protein_per_100g": 0.7,
         "carbs_per_100g": 3.7,
@@ -461,7 +461,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "DRINK_YOGURT_PROBIOTIC",
-        "name_vi": "Sữa chua uống / Trái cây (Yakult / Nutriboost)",
+        "name_vi": "Sữa chua uống / Trái cây (Yomost / Yakult / Nutriboost / Probi)",
         "kcal_per_100g": 65.0,
         "protein_per_100g": 1.3,
         "carbs_per_100g": 14.5,
@@ -823,7 +823,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "WAFER_RICE_CRACKER",
-        "name_vi": "Bánh xốp / Bánh gạo (Nabati / One One / Ichi / Richy)",
+        "name_vi": "Bánh xốp / Bánh gạo (Nabati / One One / An / Ichi / Richy)",
         "kcal_per_100g": 475.0,
         "protein_per_100g": 5.8,
         "carbs_per_100g": 68.0,
@@ -833,7 +833,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "GUMMY_HARD_CANDY",
-        "name_vi": "Kẹo cứng / Kẹo dẻo / Kẹo mút (Kopiko / Alpenliebe / Oishi / Haribo / Mentos)",
+        "name_vi": "Kẹo cứng / Kẹo dẻo / Kẹo mút (Kopiko / Alpenliebe / Playmore / Xylitol / Haribo)",
         "kcal_per_100g": 355.0,
         "protein_per_100g": 3.5,
         "carbs_per_100g": 82.0,
@@ -861,6 +861,147 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
         "default_serving_g": 45.0,
         "kcal_spread_ratio": 0.20,
     },
+    # 15 mon moi cho v2.5 (CHICKEN_PHO, MIEN_GA, EGG_WHITE da co san trong FOOD_CATALOG_SEED)
+    {
+        "class_code": "INSTANT_NOODLE",
+        "name_vi": "Mì gói / Mì ly (Hảo Hảo / Omachi / Cung Đình / Indomie / Modern / Samyang)",
+        "kcal_per_100g": 436.0,
+        "protein_per_100g": 8.5,
+        "carbs_per_100g": 60.0,
+        "fat_per_100g": 17.5,
+        "default_serving_g": 75.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "SAUSAGE_HOTDOG",
+        "name_vi": "Xúc xích / Lạp xưởng / Hotdog (Vissan / CP / Ponnie)",
+        "kcal_per_100g": 265.0,
+        "protein_per_100g": 12.0,
+        "carbs_per_100g": 7.5,
+        "fat_per_100g": 21.0,
+        "default_serving_g": 55.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "ONIGIRI_RICE_BALL",
+        "name_vi": "Cơm nắm tam giác / Onigiri",
+        "kcal_per_100g": 175.0,
+        "protein_per_100g": 5.2,
+        "carbs_per_100g": 31.5,
+        "fat_per_100g": 2.8,
+        "default_serving_g": 115.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "BANH_MI_CHAO",
+        "name_vi": "Bánh mì chảo / Bánh mì ốp la",
+        "kcal_per_100g": 260.0,
+        "protein_per_100g": 11.5,
+        "carbs_per_100g": 26.0,
+        "fat_per_100g": 12.0,
+        "default_serving_g": 280.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "DRIED_MEAT_SNACK",
+        "name_vi": "Khô gà / Khô bò / Khô mực / Cơm cháy chà bông",
+        "kcal_per_100g": 345.0,
+        "protein_per_100g": 34.0,
+        "carbs_per_100g": 28.0,
+        "fat_per_100g": 9.5,
+        "default_serving_g": 45.0,
+        "kcal_spread_ratio": 0.25,
+    },
+    {
+        "class_code": "FRIED_CHICKEN",
+        "name_vi": "Gà rán / Gà chiên nước mắm / Cánh gà chiên",
+        "kcal_per_100g": 265.0,
+        "protein_per_100g": 21.0,
+        "carbs_per_100g": 12.5,
+        "fat_per_100g": 14.5,
+        "default_serving_g": 150.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "OMELETTE_EGG_ROLL",
+        "name_vi": "Trứng chiên / Trứng cuộn",
+        "kcal_per_100g": 195.0,
+        "protein_per_100g": 12.8,
+        "carbs_per_100g": 1.6,
+        "fat_per_100g": 15.2,
+        "default_serving_g": 110.0,
+        "kcal_spread_ratio": 0.20,
+    },
+    {
+        "class_code": "BRAISED_TOFU_TOMATO",
+        "name_vi": "Đậu hũ sốt cà chua / Đậu hũ nhồi thịt",
+        "kcal_per_100g": 125.0,
+        "protein_per_100g": 8.6,
+        "carbs_per_100g": 5.5,
+        "fat_per_100g": 7.6,
+        "default_serving_g": 180.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "BRAISED_PORK_RIBS",
+        "name_vi": "Sườn nướng / Sườn xào chua ngọt / Thịt ram",
+        "kcal_per_100g": 245.0,
+        "protein_per_100g": 19.0,
+        "carbs_per_100g": 11.5,
+        "fat_per_100g": 13.8,
+        "default_serving_g": 160.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "VIETNAMESE_SOUP_CANH",
+        "name_vi": "Canh rau nhà nấu (Canh bí đỏ / Khổ qua / Rau ngót)",
+        "kcal_per_100g": 42.0,
+        "protein_per_100g": 2.4,
+        "carbs_per_100g": 5.6,
+        "fat_per_100g": 1.1,
+        "default_serving_g": 250.0,
+        "kcal_spread_ratio": 0.28,
+    },
+    {
+        "class_code": "BOILED_VEGETABLES",
+        "name_vi": "Rau củ luộc / Đậu nành Nhật Edamame",
+        "kcal_per_100g": 32.0,
+        "protein_per_100g": 2.1,
+        "carbs_per_100g": 6.2,
+        "fat_per_100g": 0.3,
+        "default_serving_g": 160.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "KIMCHI_PICKLES",
+        "name_vi": "Kim chi / Dưa cải muối chua",
+        "kcal_per_100g": 28.0,
+        "protein_per_100g": 1.6,
+        "carbs_per_100g": 4.4,
+        "fat_per_100g": 0.5,
+        "default_serving_g": 80.0,
+        "kcal_spread_ratio": 0.25,
+    },
+    {
+        "class_code": "BUN_THIT_NUONG",
+        "name_vi": "Bún thịt nướng / Bún chả giò",
+        "kcal_per_100g": 168.0,
+        "protein_per_100g": 8.4,
+        "carbs_per_100g": 21.5,
+        "fat_per_100g": 5.4,
+        "default_serving_g": 380.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "GRANOLA_CEREAL",
+        "name_vi": "Ngũ cốc ăn sáng / Granola trộn hạt",
+        "kcal_per_100g": 430.0,
+        "protein_per_100g": 11.5,
+        "carbs_per_100g": 58.0,
+        "fat_per_100g": 16.5,
+        "default_serving_g": 50.0,
+        "kcal_spread_ratio": 0.20,
+    },
 ]
 
 PACKAGED_SNACK_CODES = frozenset({
@@ -871,6 +1012,9 @@ PACKAGED_SNACK_CODES = frozenset({
     "GUMMY_HARD_CANDY",
     "DRIED_FRUIT_NUT_SNACK",
     "PROTEIN_ENERGY_BAR",
+    "INSTANT_NOODLE",
+    "DRIED_MEAT_SNACK",
+    "GRANOLA_CEREAL",
 })
 
 AI_MODELS_DIR = Path(__file__).resolve().parents[2] / "ai_models"
@@ -1618,7 +1762,7 @@ class FoodYoloService:
         try:
             opts = ort.SessionOptions()
             opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-            default_threads = min(6, max(2, (os.cpu_count() or 8) // 2))
+            default_threads = min(4, max(2, (os.cpu_count() or 8) // 2))
             threads = _env_int("VIGOR_FOOD_ORT_THREADS", default_threads)
             if threads and threads > 0:
                 opts.intra_op_num_threads = threads

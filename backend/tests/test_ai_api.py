@@ -360,7 +360,7 @@ def test_seed_catalog_covers_all_core_classes():
     seeded = {e["class_code"]: e for e in FOOD_CATALOG_SEED}
     for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG:
         seeded.setdefault(e["class_code"], e)
-    assert len(classes.CLASS_CODES) == 112
+    assert len(classes.CLASS_CODES) == 129
     for code in classes.CLASS_CODES:
         assert code in seeded, f"{code} thieu trong catalog"
         for key in ("name_vi", "kcal_per_100g", "protein_per_100g", "carbs_per_100g", "fat_per_100g", "default_serving_g"):
@@ -452,7 +452,7 @@ def test_manifest_json_is_valid_and_matches_core_classes():
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert data["model_version"]
     assert data["active_file"].endswith(".onnx")
-    assert len(data["classes"]) in (18, 30, 40, 50, 58, 69, 100, 112)
+    assert len(data["classes"]) in (18, 30, 40, 50, 58, 69, 100, 112, 129)
     assert data["imgsz"] == 640
 
 
@@ -1448,6 +1448,84 @@ def test_model_c_s3_auto_download_and_sha_verification(tmp_path, monkeypatch):
     svc_bad = rml.ReadinessMlService(manifest_path=tmp_path / "missing_manifest.json")
     assert svc_bad.model_path is None
     assert not list(bad_dir.glob("*.onnx"))
+
+
+def test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio():
+    from datetime import date
+    from app.db.seed_catalog_and_exercises import EXERCISES_SEED
+    from app.services.ai_readiness_ml import NON_WEIGHTED_EQUIPMENT, ReadinessMlService
+    from app.services.feature_extractor import (
+        ExerciseHistoryContext,
+        ExtractedReadinessContext,
+        ReadinessFeatures12,
+        empty_fatigue_map,
+        normalize_muscle_material,
+    )
+
+    assert len(EXERCISES_SEED) == 100
+    ex_contexts = []
+    for item in EXERCISES_SEED:
+        primaries = item.get("primary_muscles") or []
+        assert primaries, f"{item['code']} thieu primary_muscles"
+        norm_p = []
+        for m in primaries:
+            nm = normalize_muscle_material(m)
+            assert nm is not None, f"{item['code']} co primary_muscle la: {m}"
+            norm_p.append(nm)
+        for m in (item.get("secondary_muscles") or []):
+            assert normalize_muscle_material(m) is not None, f"{item['code']} co secondary_muscle la: {m}"
+        eq = str(item.get("equipment_type") or "BARBELL").upper()
+        # Co y truyen weight > 0 cho BAND/CARDIO/BODYWEIGHT de xac nhan luon khoa ve 0.0 kg
+        last_w = 15.0 if eq in NON_WEIGHTED_EQUIPMENT else 60.0
+        ex_contexts.append(
+            ExerciseHistoryContext(
+                exercise_code=item["code"],
+                exercise_name_vi=item["name_vi"],
+                primary_muscles=norm_p,
+                equipment_type=eq,
+                target_rep_min=8,
+                target_rep_max=12,
+                last_weight_kg=last_w,
+                last_avg_reps=10.0,
+                last_avg_rpe=7.0,
+                last_session_hit_target_reps=True,
+            )
+        )
+
+    svc = ReadinessMlService()
+    for score, acwr, f_val, expected_action in (
+        (88.0, 1.0, 0.10, "INCREASE"),
+        (68.0, 1.1, 0.35, "MAINTAIN"),
+        (40.0, 1.7, 0.75, "DELOAD"),
+    ):
+        f_map = {k: f_val for k in empty_fatigue_map()}
+        ctx = ExtractedReadinessContext(
+            user_id="test-100-ex",
+            target_date=date(2026, 12, 19),
+            is_new_user=False,
+            history_days_count=14,
+            completed_workouts_28d=10,
+            features=ReadinessFeatures12(
+                acute_chronic_workload_ratio=acwr,
+                target_muscle_fatigue_raw=f_val,
+            ),
+            muscle_fatigue_map=f_map,
+            exercise_contexts=ex_contexts,
+        )
+        recs = svc.build_weight_recommendations(ctx, score)
+        assert len(recs) == 100
+        for rec, ex_ctx in zip(recs, ex_contexts):
+            assert rec["action"] == expected_action
+            if ex_ctx.equipment_type in NON_WEIGHTED_EQUIPMENT:
+                assert rec["recommended_weight_kg"] == 0.0, rec
+                assert "mức tạ" not in rec["reason"].lower(), rec
+            else:
+                if expected_action == "INCREASE":
+                    assert rec["recommended_weight_kg"] in (62.5, 65.0), rec
+                elif expected_action == "MAINTAIN":
+                    assert rec["recommended_weight_kg"] == 60.0, rec
+                else:
+                    assert rec["recommended_weight_kg"] == 52.5, rec
 
 
 # --------------------------------------------------------------------------- #

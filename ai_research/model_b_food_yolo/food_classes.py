@@ -36,7 +36,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
         ("chicken breast", "grilled chicken", "grilled chicken breast", "ức gà"),
     ),
     ("BOILED_EGG", ("boiled egg", "hard boiled egg", "boiled eggs", "trứng luộc", "trứng gà luộc")),
-    ("FRIED_EGG", ("fried egg", "fried eggs", "sunny side up", "telur-dadar", "telur-mata-sapi", "omelette", "trứng ốp la", "trứng chiên", "trứng tráng")),
+    ("FRIED_EGG", ("fried egg", "fried eggs", "sunny side up", "telur-dadar", "telur-mata-sapi", "trứng ốp la")),
     ("BEEF_STEAK", ("beef steak", "steak", "beef", "bò bít tết", "bít tết")),
     ("SALMON_FILLET", ("salmon", "salmon fillet", "grilled salmon", "cá hồi")),
     ("STEAMED_SHRIMP", ("shrimp", "steamed shrimp", "boiled shrimp", "prawn", "tôm", "tôm hấp")),
@@ -62,7 +62,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
             "bánh mì thịt",
         ),
     ),
-    ("BUN_CHA", ("bun cha", "bún chả", "grilled pork with vermicelli", "grilled pork vermicelli", "bun thit nuong", "bún thịt nướng")),
+    ("BUN_CHA", ("bun cha", "bún chả", "grilled pork with vermicelli", "grilled pork vermicelli")),
     # Nuoc uong & Giai khat (18..20)
     (
         "BOTTLED_DRINK",
@@ -98,7 +98,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "FRUIT_JUICE_SMOOTHIE",
-        ("juice", "fruit juice", "smoothie", "nuoc ep", "sinh to", "nước ép", "sinh tố", "twister", "teppy", "vfresh", "joco", "th true juice"),
+        ("juice", "fruit juice", "smoothie", "nuoc ep", "sinh to", "nước ép", "sinh tố", "twister", "teppy", "vfresh", "joco", "th true juice", "th true juice milk", "nước cam"),
     ),
     # Banh snack, banh ngot & do an nhanh (21..29)
     (
@@ -112,6 +112,11 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
             "afc",
             "danisa",
             "goute",
+            "ritz",
+            "slide",
+            "marine boy",
+            "goody",
+            "lu",
             "banh quy",
             "bánh quy",
         ),
@@ -130,9 +135,14 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
             "solite",
             "cest bon",
             "c'est bon",
+            "karo",
+            "richy karo",
+            "banh trung cha bong",
+            "bánh trứng chà bông",
             "tipo",
             "kinh do",
             "hura",
+            "bibica",
             "banh bong lan",
             "bánh bông lan",
             "banh kem",
@@ -231,7 +241,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "BURGER_PIZZA_FASTFOOD",
-        ("burger", "hamburg", "pizza", "hot dog", "fastfood", "hamburger"),
+        ("burger", "hamburg", "pizza", "fastfood", "hamburger"),
     ),
     # Mon Viet pho bien bo sung cho v1.3 (30..39)
     (
@@ -330,23 +340,23 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "DRINK_SPORTS_ISOTONIC",
-        ("drink-sports-isotonic", "revive", "pocari", "pocari sweat", "aquarius", "gatorade", "powerade", "sports drink", "isotonic", "nuoc dien giai"),
+        ("drink-sports-isotonic", "revive", "revive chanh muoi", "7up revive", "active chanh muoi", "pocari", "pocari sweat", "aquarius", "gatorade", "powerade", "sports drink", "isotonic", "nuoc dien giai"),
     ),
     (
         "DRINK_BOTTLED_TEA",
-        ("drink-bottled-tea", "c2", "c2 tea", "tra xanh c2", "tra xanh 0 do", "trà xanh không độ", "khong do", "không độ", "0 do", "0°", "th true tea", "cozy tea", "tea plus", "tea+ o long", "tra o long tea+", "olong tea", "fuzetea", "boncha", "liptonbrisk", "pureleaf", "nestea", "arizonateas", "tra dong chai"),
+        ("drink-bottled-tea", "c2", "c2 tea", "tra xanh c2", "tra xanh 0 do", "trà xanh không độ", "khong do", "không độ", "0 do", "0°", "tra xanh 100", "th true tea", "cozy", "cozy tea", "tea plus", "tea+ o long", "tra o long tea+", "olong tea", "fuzetea", "boncha", "lipton ice tea", "kirin ice+", "kirin ice plus", "liptonbrisk", "pureleaf", "nestea", "arizonateas", "tra dong chai"),
     ),
     (
         "DRINK_BOTTLED_COFFEE",
-        ("drink-bottled-coffee", "highlands", "birdy", "kirin latte", "starbucks_bottled_frappuccino", "starbucks_doubleshot", "nescafe can", "bottled coffee", "canned coffee", "ca phe dong chai", "ca phe lon"),
+        ("drink-bottled-coffee", "highlands", "birdy", "kirin latte", "starbucks_bottled_frappuccino", "starbucks_doubleshot", "nescafe", "nescafe can", "g7", "trung nguyen legend", "boss coffee", "georgia", "maccoffee", "bottled coffee", "canned coffee", "ca phe dong chai", "ca phe lon"),
     ),
     (
         "DRINK_MILK_CARTON",
-        ("drink-milk-carton", "vinamilk", "th true milk", "milo", "milk carton", "milk box", "sua hop", "sua tuoi hop", "sua lua mach"),
+        ("drink-milk-carton", "vinamilk", "th true milk", "milo", "ovaltine", "dutch lady", "co gai ha lan", "lif kun", "kun", "dalatmilk", "lothamilk", "nutimilk", "moc chau milk", "sua tuoi bich", "milk carton", "milk box", "sua hop", "sua tuoi hop", "sua lua mach"),
     ),
     (
         "DRINK_MINERAL_WATER",
-        ("drink-mineral-water", "aquafina", "lavie", "dasani", "vinh hao", "vĩnh hảo", "vihawa", "ion life", "i-on life", "satori", "vikoda", "thach bich", "thạch bích", "evian", "nestle_pure_life", "perrier", "san_pellegrino", "water bottle", "mineral water", "nuoc suoi", "nuoc khoang", "nuoc tinh khiet", "nước tinh khiết"),
+        ("drink-mineral-water", "aquafina", "lavie", "dasani", "vinh hao", "vĩnh hảo", "vihawa", "ion life", "i-on life", "satori", "vikoda", "thach bich", "thạch bích", "number 1 water", "nuoc tinh khiet number 1", "th true water", "bidrico", "fujiwa", "vivant", "evian", "nestle_pure_life", "perrier", "san_pellegrino", "water bottle", "mineral water", "nuoc suoi", "nuoc khoang", "nuoc tinh khiet", "nước tinh khiết"),
     ),
     # 11 lop bo sung cho v1.6 (58..68): mon Gym/healthy co san trong catalog M3 + 3 nhom do uong pho bien
     ("AVOCADO", ("avocado", "quả bơ", "trái bơ", "sliced avocado")),
@@ -359,15 +369,15 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ("WHEY_SHAKE", ("whey-shake", "whey", "whey protein", "protein shake", "sữa whey")),
     (
         "DRINK_COCONUT_WATER",
-        ("drink-coconut-water", "coconut water", "young coconut", "nước dừa", "nước dừa tươi"),
+        ("drink-coconut-water", "coconut water", "young coconut", "cocoxim", "vietcoco", "nước dừa", "nước dừa tươi"),
     ),
     (
         "DRINK_YOGURT_PROBIOTIC",
-        ("drink-yogurt-probiotic", "yakult", "probi", "betagen", "nutriboost", "fristi", "susu", "actimel", "calpis", "drinking yogurt", "sữa chua uống"),
+        ("drink-yogurt-probiotic", "yakult", "yomost", "yo most", "th true yogurt", "probi", "betagen", "nutriboost", "fristi", "susu", "actimel", "calpis", "drinking yogurt", "sữa chua uống"),
     ),
     (
         "DRINK_BEER",
-        ("drink-beer", "beer", "bia", "lager", "heineken", "tiger beer", "bia sài gòn", "bia lon"),
+        ("drink-beer", "beer", "bia", "lager", "heineken", "tiger beer", "bia sài gòn", "bia lon", "333", "bia 333", "bia ha noi", "bia viet", "huda", "larue", "strongbow"),
     ),
     # 31 lop bo sung cho v1.7 (69..99): mon Viet dac san, mon Gym con thieu, trai cay/rau cu & 3 nhom do uong moi
     ("STIR_FRIED_BEEF", ("stir-fried-beef", "stir fried beef", "bo-luc-lac", "bo luc lac", "bo-ne", "bo ne", "thịt bò xào", "bò lúc lắc")),
@@ -398,8 +408,8 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ("CORN_BOILED", ("corn-boiled", "corn", "sweetcorn", "sweet corn", "bắp luộc", "ngô luộc")),
     ("CARROT_VEG", ("carrot-veg", "carrot", "cà rốt")),
     ("CABBAGE_SPINACH", ("cabbage-spinach", "cabbage", "spinach", "bắp cải", "rau bina")),
-    ("DRINK_SOY_NUT_MILK", ("drink-soy-nut-milk", "soy milk", "soymilk", "vinasoy", "fami", "almond milk", "oat milk", "sữa đậu nành", "sữa hạt")),
-    ("DRINK_KOMBUCHA_HERBAL", ("drink-kombucha-herbal", "kombucha", "wonderfarm", "bi dao", "bí đao", "dr thanh", "sâm bí đao", "herbal tea can", "trà kombucha", "trà thảo mộc")),
+    ("DRINK_SOY_NUT_MILK", ("drink-soy-nut-milk", "soy milk", "soymilk", "vinasoy", "fami", "th true nut", "super nut", "137 degrees", "sua bap", "almond milk", "oat milk", "sữa đậu nành", "sữa hạt")),
+    ("DRINK_KOMBUCHA_HERBAL", ("drink-kombucha-herbal", "kombucha", "wonderfarm", "bi dao", "bí đao", "dr thanh", "dr thanh khong duong", "sanest", "nuoc yen", "ngan nhi", "sâm bí đao", "herbal tea can", "trà kombucha", "trà thảo mộc")),
     ("DRINK_WINE_CIDER", ("drink-wine-cider", "wine bottle", "cider", "rượu vang", "nước táo lên men")),
     # Mo rong Trai cay VN & Banh keo dong goi v2.0 (100..111)
     ("GUAVA", ("guava", "oi", "ổi")),
@@ -410,10 +420,28 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ("KIWI_MELON", ("kiwi", "cantaloupe", "melon", "honeydew", "dua luoi", "dưa lưới")),
     ("LYCHEE_LONGAN_RAMBUTAN", ("lychee", "longan", "rambutan", "mangosteen", "vai", "nhan", "chom chom", "vải", "nhãn", "chôm chôm", "măng cụt")),
     ("JACKFRUIT_DURIAN", ("jackfruit", "durian", "mit", "sau rieng", "mít", "sầu riêng")),
-    ("WAFER_RICE_CRACKER", ("wafer", "rice cracker", "nabati", "one one", "ichi", "richy", "banh xop", "banh gao", "bánh xốp", "bánh gạo")),
-    ("GUMMY_HARD_CANDY", ("gummy", "jelly candy", "lollipop", "hard candy", "kopiko", "kopiko cappuccino", "keo ca phe", "kẹo cà phê", "oishi candy", "keo oishi", "kẹo oishi", "haribo", "chupa chups", "alpenliebe", "mentos", "dynamite", "sugus", "playmore", "golia", "halls", "ricola", "hi chew", "hi-chew", "migita", "bibica", "doublemint", "xylitol", "keo dua", "zai zai", "keo deo", "keo mut", "keo cung", "keo ngam", "thach rau cau", "kẹo dẻo", "kẹo mút", "kẹo cứng", "kẹo ngậm", "thạch")),
+    ("WAFER_RICE_CRACKER", ("wafer", "rice cracker", "nabati", "richeese", "richoco", "one one", "ichi", "richy", "an banh gao", "banh gao an", "banh xop", "banh gao", "bánh xốp", "bánh gạo")),
+    ("GUMMY_HARD_CANDY", ("gummy", "jelly candy", "lollipop", "hard candy", "kopiko", "kopiko cappuccino", "keo ca phe", "kẹo cà phê", "oishi candy", "keo oishi", "kẹo oishi", "haribo", "chupa chups", "alpenliebe", "mentos", "dynamite", "sugus", "playmore", "golia", "halls", "ricola", "hi chew", "hi-chew", "migita", "bibica", "doublemint", "xylitol", "keo dua", "zai zai", "long hai", "thach long hai", "keo deo", "keo mut", "keo cung", "keo ngam", "thach rau cau", "kẹo dẻo", "kẹo mút", "kẹo cứng", "kẹo ngậm", "thạch")),
     ("DRIED_FRUIT_NUT_SNACK", ("dried fruit", "dried mango", "raisin", "mixed nuts", "vinamit", "trai cay say", "mut", "hat an vat", "trái cây sấy", "nho khô")),
     ("PROTEIN_ENERGY_BAR", ("protein bar", "energy bar", "granola bar", "cereal bar", "thanh protein", "banh ngu coc", "bánh ngũ cốc")),
+    # 17 lop moi sach 100% cho v2.5 (112..128): kich hoat 3 lop catalog + do an tien loi, com nha & snack VN
+    ("CHICKEN_PHO", ("chicken-pho", "chicken pho", "pho ga", "phở gà")),
+    ("MIEN_GA", ("mien-ga", "mien ga", "miến gà", "chicken glass noodle soup")),
+    ("EGG_WHITE", ("egg-white", "egg white", "egg whites", "lòng trắng trứng")),
+    ("INSTANT_NOODLE", ("instant-noodle", "instant noodle", "instant noodles", "ramen", "cup noodle", "hao hao", "hảo hảo", "omachi", "cung dinh", "indomie", "modern", "samyang", "koreno", "mi goi", "mi ly", "mì gói", "mì ly", "mì ăn liền")),
+    ("SAUSAGE_HOTDOG", ("sausage-hotdog", "sausage", "hot dog", "hotdog", "lap xuong", "lap-xuong", "lạp xưởng", "xuc xich", "xúc xích", "vissan", "ponnie", "cp sausage")),
+    ("ONIGIRI_RICE_BALL", ("onigiri-rice-ball", "onigiri", "rice ball", "com nam", "cơm nắm", "cơm nắm tam giác")),
+    ("BANH_MI_CHAO", ("banh-mi-chao", "banh mi chao", "bánh mì chảo", "bánh mì ốp la")),
+    ("DRIED_MEAT_SNACK", ("dried-meat-snack", "kho ga", "khô gà", "kho ga la chanh", "kho bo", "khô bò", "kho-muc-nuong", "khô mực", "thit-trau-gac-bep", "beef jerky", "chicken jerky", "com chay cha bong", "com-chay-cha-bong", "cơm cháy chà bông")),
+    ("FRIED_CHICKEN", ("fried-chicken", "fried chicken", "chicken wings", "ga ran", "gà rán", "ga-chien-nuoc-mam", "gà chiên nước mắm", "kfc", "jollibee", "lotteria", "đùi gà chiên")),
+    ("OMELETTE_EGG_ROLL", ("omelette-egg-roll", "omelette", "omelet", "tamagoyaki", "egg roll", "trứng chiên", "trứng cuộn", "trứng tráng")),
+    ("BRAISED_TOFU_TOMATO", ("braised-tofu-tomato", "tofu tomato", "tau-hu-nhoi-thit", "dau hu sot ca", "đậu hũ sốt cà chua", "đậu phụ sốt cà", "đậu hũ nhồi thịt")),
+    ("BRAISED_PORK_RIBS", ("braised-pork-ribs", "baby back ribs", "sweet sour pork", "suon xao chua ngot", "sườn xào chua ngọt", "thit ram", "thịt ram mặn", "sườn nướng")),
+    ("VIETNAMESE_SOUP_CANH", ("vietnamese-soup-canh", "canh-bi-do", "canh-cua", "canh-kho-hoa", "canh-khoai-tim", "canh bi do", "canh kho qua", "canh rau ngot", "canh rau", "canh bí đỏ", "canh khổ qua", "canh rau ngót")),
+    ("BOILED_VEGETABLES", ("boiled-vegetables", "edamame", "boiled okra", "bok choy", "dau bap luoc", "rau luoc", "rau củ luộc", "đậu bắp luộc", "cải thìa luộc")),
+    ("KIMCHI_PICKLES", ("kimchi-pickles", "kimchi", "kim chi", "dua cai chua", "dưa cải muối", "dưa chua", "pickled cabbage")),
+    ("BUN_THIT_NUONG", ("bun-thit-nuong", "bun thit nuong", "bún thịt nướng", "bún chả giò")),
+    ("GRANOLA_CEREAL", ("granola-cereal", "granola", "breakfast cereal", "muesli", "ngũ cốc ăn sáng")),
 ]
 
 CLASS_CODES: list[str] = [code for code, _ in CORE_CLASSES_V1]
