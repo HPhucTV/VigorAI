@@ -334,7 +334,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "DRINK_BOTTLED_TEA",
-        ("drink-bottled-tea", "c2", "c2 tea", "tra xanh 0 do", "không độ", "tea plus", "olong tea", "fuzetea", "boncha", "liptonbrisk", "pureleaf", "nestea", "arizonateas", "tra dong chai"),
+        ("drink-bottled-tea", "c2", "c2 tea", "tra xanh c2", "tra xanh 0 do", "trà xanh không độ", "khong do", "không độ", "0 do", "0°", "th true tea", "cozy tea", "tea plus", "tea+ o long", "tra o long tea+", "olong tea", "fuzetea", "boncha", "liptonbrisk", "pureleaf", "nestea", "arizonateas", "tra dong chai"),
     ),
     (
         "DRINK_BOTTLED_COFFEE",
@@ -346,7 +346,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "DRINK_MINERAL_WATER",
-        ("drink-mineral-water", "aquafina", "lavie", "evian", "nestle_pure_life", "perrier", "san_pellegrino", "water bottle", "mineral water", "nuoc suoi", "nuoc khoang"),
+        ("drink-mineral-water", "aquafina", "lavie", "dasani", "vinh hao", "vĩnh hảo", "vihawa", "ion life", "i-on life", "satori", "vikoda", "thach bich", "thạch bích", "evian", "nestle_pure_life", "perrier", "san_pellegrino", "water bottle", "mineral water", "nuoc suoi", "nuoc khoang", "nuoc tinh khiet", "nước tinh khiết"),
     ),
     # 11 lop bo sung cho v1.6 (58..68): mon Gym/healthy co san trong catalog M3 + 3 nhom do uong pho bien
     ("AVOCADO", ("avocado", "quả bơ", "trái bơ", "sliced avocado")),

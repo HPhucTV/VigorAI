@@ -247,7 +247,12 @@ def simulate_sessions(rng: np.random.Generator) -> tuple[list[Session], float]:
     cycle = SPLITS[split]
     offset = int(rng.integers(0, 7))
     base_rpe = LEVELS[level]["rpe"] + float(rng.normal(0, 0.3))
-    mode = str(rng.choice(["normal", "overreach", "light"], p=[0.70, 0.15, 0.15]))
+    mode = str(
+        rng.choice(
+            ["normal", "overreach", "burnout", "light"],
+            p=[0.635, 0.15, 0.075, 0.14],
+        )
+    )
     last_week_start = HORIZON_DAYS - 7
 
     train_days = [
@@ -263,19 +268,43 @@ def simulate_sessions(rng: np.random.Generator) -> tuple[list[Session], float]:
             np.arange(last_week_start, HORIZON_DAYS), size=2, replace=False
         )
         train_days = sorted(set(train_days) | {int(e) for e in extra})
+    elif mode == "burnout":
+        extra_n = int(rng.integers(2, 4))
+        extra_week = rng.choice(
+            np.arange(last_week_start, HORIZON_DAYS), size=extra_n, replace=False
+        )
+        final_3d = rng.choice(
+            np.arange(HORIZON_DAYS - 3, HORIZON_DAYS), size=2, replace=False
+        )
+        train_days = sorted(
+            set(train_days)
+            | {int(e) for e in extra_week}
+            | {int(e) for e in final_3d}
+        )
 
     sessions: list[Session] = []
     for i, d in enumerate(train_days):
         in_last_week = d >= last_week_start
-        boost = mode == "overreach" and in_last_week
-        rpe = _clip(float(rng.normal(base_rpe + (0.7 if boost else 0.0), 0.8)), 5.0, 10.0)
-        vol = float(rng.uniform(0.6, 1.25)) * (1.15 if boost else 1.0)
+        if mode == "burnout" and in_last_week:
+            rpe = _clip(float(rng.normal(base_rpe + 1.2, 0.7)), 7.5, 10.0)
+            vol = float(rng.uniform(0.75, 1.35)) * 1.30
+        else:
+            boost = mode == "overreach" and in_last_week
+            rpe = _clip(
+                float(rng.normal(base_rpe + (0.7 if boost else 0.0), 0.8)), 5.0, 10.0
+            )
+            vol = float(rng.uniform(0.6, 1.25)) * (1.15 if boost else 1.0)
         hour = float(rng.choice(SESSION_HOURS, p=SESSION_HOUR_P)) + float(
             rng.uniform(0.0, 0.9)
         )
         sessions.append(Session(d, hour, cycle[i % len(cycle)], rpe, vol))
 
-    q = float(rng.beta(2.2, 2.0))
+    if mode == "burnout":
+        q = float(rng.beta(1.0, 5.0))
+    elif mode == "overreach":
+        q = float(rng.beta(1.7, 2.5))
+    else:
+        q = float(rng.beta(2.2, 2.0))
     return sessions, q
 
 
@@ -291,10 +320,19 @@ class Lifestyle:
 
 
 def sample_lifestyle(rng: np.random.Generator, q: float) -> Lifestyle:
-    sleep_base = 5.6 + 2.6 * q + float(rng.normal(0, 0.3))
-    nights = np.clip(rng.normal(sleep_base, 0.9, size=3), 3.0, 11.0)
-    protein_days = np.clip(rng.normal(0.62 + 0.5 * q, 0.18, size=3), 0.2, 2.0)
-    diet_phase = float(rng.normal(1.0, 0.17))
+    if q < 0.28:
+        deficit_k = max(0.0, (0.28 - q) / 0.28)
+        sleep_base = 5.6 + 2.6 * q - 1.4 * deficit_k + float(rng.normal(0, 0.3))
+        nights = np.clip(rng.normal(sleep_base, 0.9, size=3), 3.0, 11.0)
+        protein_days = np.clip(
+            rng.normal(0.62 + 0.5 * q - 0.18 * deficit_k, 0.16, size=3), 0.2, 2.0
+        )
+        diet_phase = float(rng.normal(1.0 - 0.22 * deficit_k, 0.16))
+    else:
+        sleep_base = 5.6 + 2.6 * q + float(rng.normal(0, 0.3))
+        nights = np.clip(rng.normal(sleep_base, 0.9, size=3), 3.0, 11.0)
+        protein_days = np.clip(rng.normal(0.62 + 0.5 * q, 0.18, size=3), 0.2, 2.0)
+        diet_phase = float(rng.normal(1.0, 0.17))
     calorie_days = np.clip(rng.normal(diet_phase, 0.12, size=3), 0.4, 1.8)
     hydration = _clip(float(rng.normal(0.6 + 0.55 * q, 0.25)), 0.1, 2.0)
     steps = _clip(float(rng.normal(0.55 + 0.7 * q, 0.4)), 0.0, 2.5)
@@ -511,6 +549,7 @@ def check_dataset(rows: list[dict[str, object]]) -> dict[str, object]:
         "high_acwr_lowers_readiness": mean_high_acwr < mean_low_acwr,
         "low_sleep_lowers_readiness": mean_low_sleep < mean_good_sleep,
         "all_three_levels_present": len(shares) == 3 and min(shares.values()) >= 0.03,
+        "rest_recommended_in_10_15_pct": 0.10 <= shares.get("REST_RECOMMENDED", 0.0) <= 0.15,
     }
     return {
         "n_samples": len(rows),
@@ -587,7 +626,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     report = {
-        "version": "banister-v1",
+        "version": "banister-v1.1",
         "seed": args.seed,
         "n_samples": args.n_samples,
         "recovery_direction": check_recovery_direction(),

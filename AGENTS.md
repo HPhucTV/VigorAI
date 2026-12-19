@@ -5,7 +5,8 @@
 > - Đặc tả thiết kế hệ thống (26 chức năng, ERD, AI, 3D, CH Play): [docs/system-design-spec.md](./docs/system-design-spec.md)
 > - Lộ trình 10 tuần & Phân quyền Monorepo: [docs/roadmap.md](./docs/roadmap.md)
 > - Bảng phân công & Tiến độ 63 tasks: [docs/taskboard.md](./docs/taskboard.md)
-> - Nhật ký bàn giao các phiên làm việc: [session_log.md](./session_log.md)
+> - Nhật ký bàn giao các phiên làm việc (`M1/M2/M3`): [session_log.md](./session_log.md)
+> - Nhật ký bàn giao riêng của **M4 / AI** (chống xung đột Git): [session_log_m4.md](./session_log_m4.md)
 
 Mọi AI Coding Agent và thành viên trong nhóm **BẮT BUỘC** đọc và tuân thủ các quy tắc dưới đây trước khi chỉnh sửa bất kỳ dòng code nào.
 
@@ -14,14 +15,14 @@ Mọi AI Coding Agent và thành viên trong nhóm **BẮT BUỘC** đọc và t
 ## 1. Quy trình Đầu & Cuối mỗi Phiên làm việc (Session Protocol)
 
 1. **Đầu phiên:**
-   - Đọc 20–40 dòng gần nhất của [session_log.md](./session_log.md) để nắm bối cảnh dự án.
+   - Đọc 20–40 dòng gần nhất của [session_log.md](./session_log.md) (`M1/M2/M3`) hoặc [session_log_m4.md](./session_log_m4.md) (**`M4 / AI`**) để nắm bối cảnh dự án.
    - Kiểm tra [docs/taskboard.md](./docs/taskboard.md) xem thành viên đang làm việc (`M1`, `M2`, `M3`, hay `M4`) sở hữu mã Task nào (`T-Mx-xx`).
 2. **Trong phiên:**
    - Chỉ tạo/sửa file nằm trong phạm vi `[OWNER]` của thành viên đó (xem Mục 2).
    - Nếu cần thêm package hoặc sửa file `[LOCKED STUB]`, phải báo trước cho người dùng và thực hiện dưới dạng Micro-PR riêng, không gộp lẫn vào task tính năng.
 3. **Cuối phiên:**
    - Cập nhật trạng thái `[x]` trong [docs/taskboard.md](./docs/taskboard.md) nếu Task đã đạt Definition of Done.
-   - Ghi nối tiếp một mục mới vào cuối [session_log.md](./session_log.md) gồm: Ngày giờ, Thành viên, Mã Task, Danh sách file đã chạm, Quyết định kỹ thuật và Bước tiếp theo.
+   - Ghi mục mới lên trên cùng theo đúng phân vùng file: **`M1/M2/M3`** ghi vào [session_log.md](./session_log.md); **`M4 / AI`** chỉ ghi vào [session_log_m4.md](./session_log_m4.md) (không sửa `session_log.md` để tránh xung đột Git), gồm: Ngày giờ, Thành viên, Mã Task, Danh sách file đã chạm, Quyết định kỹ thuật và Bước tiếp theo.
 
 ---
 
@@ -32,7 +33,7 @@ Mọi AI Coding Agent và thành viên trong nhóm **BẮT BUỘC** đọc và t
 | **M1** | Mobile Core, Health, Food/Photo UI & CH Play (Flutter) | `mobile/android/app/src/main/AndroidManifest.xml`, `mobile/android/{settings.gradle.kts,gradle.properties}`, `mobile/android/app/build.gradle.kts`, `mobile/lib/core/{theme,network,platform,sync}/`, `mobile/lib/core/database/health_tables.drift.dart`, `mobile/lib/core/router/health_routes.dart`, `mobile/lib/features/auth_privacy/`, `mobile/lib/features/health/` (bao gồm `food_scan/` `F19` UI & `progress_photos/` `F24` ảnh cục bộ), `mobile/assets/mock_json/mock_m1*.json`, `mobile/test/health/`, `docs/chplay_submission_checklist.md` |
 | **M2** | 3D Blender MCP, Workout, Recovery 3D & Charts (Flutter) | `assets_3d/`, `mobile/assets/3d_bundled/`, `mobile/lib/core/database/{workout_tables,ai_cache_tables}.drift.dart`, `mobile/lib/core/router/{gym3d_workout_routes,ai_analytics_routes}.dart`, `mobile/lib/features/gym3d/`, `mobile/lib/features/workout/`, `mobile/lib/features/ai_analytics/` (`F20`/`F21`/`F22`/`F23`/`F24` Radar), `mobile/assets/mock_json/{mock_m2_exercises,mock_m4_ai}.json`, `mobile/test/workout/` |
 | **M3** | Backend FastAPI, PostgreSQL & Cloud Deploy | `backend/Dockerfile`, `backend/docker-compose.yml`, `backend/alembic/`, `backend/app/core/`, `backend/app/db/`, `backend/app/models/`, `backend/app/templates/`, `backend/app/schemas/core_schemas.py`, `backend/app/services/{auth_service,sync_service,storage_service,analytics_service}.py`, `backend/app/routers/{auth,users,sync,health,exercises,routines,workouts,analytics}.py`, `backend/tests/test_core_api.py` |
-| **M4** | 100% Pure AI Engineer (Python Only) | `ai_research/`, `backend/ai_models/`, `backend/app/schemas/ai_schema.py`, `backend/app/services/{feature_extractor,ai_food_yolo,ai_readiness_ml}.py`, `backend/app/routers/ai.py`, `backend/tests/test_ai_api.py` |
+| **M4** | 100% Pure AI Engineer (Python Only) | `ai_research/`, `backend/ai_models/`, `backend/app/schemas/ai_schema.py`, `backend/app/services/{feature_extractor,ai_food_yolo,ai_readiness_ml}.py`, `backend/app/routers/ai.py`, `backend/tests/test_ai_api.py`, `session_log_m4.md` |
 
 ### Các File Khóa Giao diện (`[LOCKED STUB]`) — Không tự ý sửa đổi
 - `mobile/pubspec.yaml`, `mobile/lib/main.dart`, `mobile/lib/core/database/app_database.dart`, `mobile/lib/core/router/app_router.dart`
