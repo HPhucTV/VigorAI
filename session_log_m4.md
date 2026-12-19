@@ -1,0 +1,405 @@
+# Nhật ký Phiên làm việc AI / M4 (Session Log — M4 Pure AI Engineer)
+
+> **Mục đích chống xung đột Git:** File này lưu **toàn bộ** nhật ký các phiên làm việc riêng của **`M4` (Pure AI Engineer)** — bao gồm **Model B** (YOLOv8 nhận diện món ăn/đồ uống VN), **Model C** (Readiness & Progressive Overload), dữ liệu/báo cáo trong `ai_research/` và API `/api/v1/ai/*`.
+> - **M4 / AI** chỉ đọc và ghi vào file `session_log_m4.md` này (**không** chỉnh sửa `session_log.md`).
+> - **M1, M2, M3** tiếp tục ghi nhật ký vào [session_log.md](./session_log.md).
+> **Quy ước:** Thêm mục mới nhất lên **trên cùng** ngay dưới mẫu ghi chép, đánh số tăng dần `Phiên M4-XX`.
+
+---
+
+### Mẫu ghi chép cho Phiên AI / M4 tiếp theo (Copy mẫu này khi bắt đầu ghi)
+```markdown
+## Phiên M4-XX — YYYY-MM-DD HH:mm | Thành viên: M4 (Pure AI Engineer) | Task: T-M4-??
+- **Mục tiêu phiên:** ...
+- **Những file đã tạo / chỉnh sửa:** ...
+- **Kết quả kiểm thử / KPI:** ...
+- **Quyết định kỹ thuật / Lưu ý:** ...
+- **Bước tiếp theo:** ...
+```
+
+---
+
+## Phiên M4-17 — 2026-12-19 | Thành viên: M4 (Pure AI Engineer) | Task: Phân tách nhật ký AI/M4 chống xung đột Git & đồng bộ `origin/main`
+- **Mục tiêu:** Giải quyết triệt để xung đột `session_log.md` khi mở PR từ nhánh `vu` vào `main` (PR #29+) bằng cách tách toàn bộ nhật ký phiên làm việc riêng của **M4 / AI** sang file độc lập `session_log_m4.md`, đồng thời đồng bộ nhánh `vu` lên trên `origin/main` (`7a16aaf`).
+- **Thay đổi đã thực hiện:**
+  - Chuyển **15 phiên M4 thuần** lịch sử từ `session_log.md` (`Phiên 61` → `Phiên M4-15` xuống tới `Phiên 31` → `Phiên M4-01`, giữ nguyên văn 100% nội dung) và phiên phát hành `yolov8s-gymfood-v2.4` (`Phiên M4-16`) sang [session_log_m4.md](./session_log_m4.md).
+  - Bổ sung bảng tham chiếu chéo tới 5 phiên phối hợp nhiều thành viên (`Phiên 52`, `Phiên 49`, `Phiên 45`, `Phiên 42`, `Phiên 39`) vẫn giữ tại [session_log.md](./session_log.md).
+  - Gắn thông báo phân tách ở đầu `session_log.md`, cập nhật `AGENTS.md` (giao `session_log_m4.md` cho `[OWNER: M4]`, quy ước M1/M2/M3 ghi `session_log.md` và M4/AI chỉ ghi `session_log_m4.md`) và thêm `session_log_m4.md` vào `.dockerignore`.
+  - Đồng bộ `docs/taskboard.md` theo `origin/main` (`7a16aaf`) — giữ nguyên 100% tiến độ M1/M2/M3 mới nhất, chỉ cập nhật các dòng của `M4` lên **`yolov8s-gymfood-v2.4`** (`a5b27ade`).
+- **Kiểm tra:** `0` conflict markers trên toàn repo, `pytest backend/tests/test_ai_api.py -q` pass **`48 passed`**, nhánh `vu` đã đồng bộ đầy đủ với `origin/main` (`7a16aaf`).
+
+---
+
+## Phiên M4-16 — 2026-12-18 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+- **Mục tiêu:** Khắc phục triệt để lỗi chai nước khoáng to `Aquafina 1.5L` nhận nhầm thành `DRINK_CITRUS_SODA` và chai `Trà Xanh Không Độ 0°` nhãn khuyến mãi (`20 TRIỆU / 800.000`, `HÈ KHÔNG STRESS / 10 TỶ`) nhận nhầm thành `BANH_PIA_TRUNG_THU` / `DRINK_COCONUT_WATER` / `DRINK_MILK_CARTON`, rà soát & bù đủ dữ liệu các lớp thưa thành **`yolov8s-gymfood-v2.4`** (`112/112` lớp hoạt động), pass toàn bộ kiểm thử local (`25/25`) + ONNX CPU KPI (`6/6`) + Railway Production (`14/14`) và tạo 1 local commit sạch trên nhánh `vu`.
+- **Kiểm toán & bổ sung dữ liệu (`model_b_v20`):**
+  - Rà soát 115 mục catalog; giữ **`112/112` lớp hoạt động** (3 mục `EGG_WHITE`, `CHICKEN_PHO`, `MIEN_GA` tiếp tục tạm hoãn vì nguồn mở công khai chưa đạt ngưỡng tối thiểu `>= 15` ảnh thật sạch/lớp).
+  - Bổ sung `v24-real` (`327` box), `v24-synth` (`1,955` box), `multi-item-v24` (`1,120` box) + `880` delta chỉ trong `train`, xóa sạch `6/6` cảnh báo `< 100` ảnh từ `v19` (`BROWN_RICE 44→143`, `BOILED_EGG 97→193`, `BANH_BAO 61→156`, `THIT_KHO_TRUNG 64→104`, `OATMEAL 83→179`, `DRINK_COCONUT_WATER 91→300`), đồng thời tăng cường `DRINK_BOTTLED_TEA` (`1,458` ảnh) & `DRINK_MINERAL_WATER` (`1,274` ảnh) → tổng **`35,679` ảnh** (`26,057 train / 6,418 val / 3,204 test`, **`0` cảnh báo**, **`0` rò rỉ**).
+- **Huấn luyện & ghép bảo toàn bit:**
+  - Thêm tham số `--freeze` trong `ai_research/model_b_food_yolo/train_yolo.py`, mở rộng từ khóa VN trong `food_classes.py`, cập nhật `TIER0_PREFIXES` (`v24-`, `multi-item-v24`) & `drink_area_thresh=0.80` trong `prepare_dataset.py`.
+  - Huấn luyện Colab T4 `v2.4-F8` (`--freeze 8`, khóa BatchNorm `eval`, `4` epoch trên `26,937 train / 6,418 val`), sau đó tinh chỉnh bảo toàn bit trên `id__id__epoch3_a130` (`base__a100__c-90__g35`: `alpha=1.00`, `db_chips=-0.90`, `db_gummy=+0.35`, `margin=16.781`).
+- **Kết quả kiểm thử & Railway Production (`yolov8s-gymfood-v2.4`, `sha256: db9237c653cdaae92f2ec9a3d56dc06e558f25610140eb66d5f0673536467e76`):**
+  - Ảnh thực địa local **`25/25` PASS**: `3/3` đồ uống `v2.4` (clean & raw JPEG85/PNG), `7/7` `v2.3`, `4/4` `v2.2`, `5/5` snack `v2.1`, `6/6` đồ uống `v1.5`; `verify_v20_fruits_sweets.py` đạt **`226/240 (94.2%)`**.
+  - Đánh giá chính thức ONNX CPU trên `3,204` ảnh `model_b_v20/test`: **`6/6` KPI PASS** — `mAP@0.5 = 0.9514`, `Precision = 0.9055`, `Recall = 0.9269`, `F1 = 0.9161` (Best F1 `0.9240` @ `0.45`), `CPU infer mean = 103.1 ms` (`e2e = 107.12 ms`), `112/112` lớp hoạt động (`DRINK_MINERAL_WATER AP50 = 0.9895`, `DRINK_BOTTLED_TEA AP50 = 0.9815`, `CHIPS_POPCORN_SNACK AP50 = 0.9756`, `GUMMY_HARD_CANDY AP50 = 0.9847`, `MANGO AP50 = 0.9947`).
+  - `pytest backend/tests/test_ai_api.py -q`: **`48 passed`**.
+  - Đã upload `food_yolo_v1.onnx` (`44,920,626` bytes) lên S3, dọn toàn bộ dataset/object tạm, deploy đầy đủ container Python `v2.4` + ONNX lên Railway Production (deployment `a5b27ade-87f0-4ba7-bd77-fafc5a650985`, `SUCCESS`), và xác minh live đạt **`14/14` PASS**.
+
+---
+
+## Phiên M4-15 (gốc: Phiên 61) — 2026-12-14 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+- **Mục tiêu:** Giải quyết dứt điểm toàn bộ 7 ảnh lỗi thực địa mới của người dùng (`Chikki Snack Đùi Gà` mặt trước & mặt sau xoay ngang, `Kopiko` nguyên túi lớn, `Kopiko` viên kẹo lẻ mép răng cưa trên nền tối, `Bánh Đậu Xanh Quê Hương`, và `Xoài xanh` đa góc bị sót / nhầm sang táo) thành **`yolov8s-gymfood-v2.3`** (`112/112` lớp hoạt động), nâng cấp `ai_food_yolo.py`, pass đủ cổng kiểm chứng ONNX nội bộ & tập `test` 2.910 ảnh, triển khai nóng lên Railway Production và commit sạch trên nhánh `vu`.
+- **Phân tích nguyên nhân gốc & Sửa lỗi:**
+  1. **Shortcut nén JPEG `4:2:0` & tổng hợp đa góc (`prepare_dataset.py`):** Khắc phục shortcut màu/nén khi tạo ảnh tổng hợp từ cutout PNG, bổ sung nguồn `v23-real` (`75` box), `v23-synth` (`2.355` box) & `multi-item-v23` (`2.400` box) gồm viên kẹo lẻ mép răng cưa `serr_kopiko`, gói snack mặt sau đặt ngang tự nhiên `3dback_horiz`, túi lớn `Kopiko`, hộp bánh đậu xanh (`BANH_PIA_TRUNG_THU`), `Xoài xanh` (`MANGO`), ổi, lê, bơ, chuối & tiền ưu tiên `CHOCOLATE_CANDY`; dựng **`model_b_v19`** tổng **`32.456` ảnh** (`23.717 train / 5.829 val / 2.910 test`, `112/112` lớp).
+  2. **Tổng hợp trọng số `sb_epoch1_a100` (`food_yolo_v1.onnx`):** Kết hợp `ema_k4_ik15_55` + 1-epoch bảo toàn bit 5 lớp masked-`cv3`, xuất `food_yolo_v1.onnx` (`44.920.681` bytes, `sha256: c211f5a3749d45c050ed17ea10c98fdf68ad42c999ed84acb020d95f3cee0640`).
+  3. **Hậu kiểm dịch vụ `backend/app/services/ai_food_yolo.py`:** Thêm `_disambiguate_sideways_snack_foil()` (+21 dòng) chuyển box gói snack bóng đặt ngang bị nhầm sang `CHOCOLATE_CANDY` về `CHIPS_POPCORN_SNACK`, kèm 2 unit test mới nâng `backend/tests/test_ai_api.py` lên **`48` tests**.
+- **Kết quả & KPI (`yolov8s-gymfood-v2.3`):**
+  - **7/7 cổng kiểm thử cục bộ đạt:** `22/22` ảnh người dùng (`7/7` v2.3 JPEG85 & PNG, `4/4` v2.2, `5/5` snack v2.1, `6/6` đồ uống v1.5), `209/240 (87.1%)` trái cây/bánh kẹo v2.0, **`48 passed`** `pytest backend/tests/test_ai_api.py`.
+  - **KPI chính thức trên tập `test` 2.910 ảnh (ONNX CPU):** **`mAP@0.5 = 0.9393`** (`>= 0.80`), **`Precision = 0.9100`** (`>= 0.82`), **`Recall = 0.8798`** (`>= 0.78`), **`F1 = 0.8946`** (`>= 0.80`; Best F1 `0.8947` @ `0.35`), **`Infer = 131.4 ms`** (`< 150 ms`; `p50 = 108.0 ms`, `p95 = 294.0 ms`, `e2e = 136.16 ms`), **6/6 KPI PASS**. AP50 nổi bật: `MANGO = 0.9895`, `GUMMY_HARD_CANDY = 0.9778`, `CHIPS_POPCORN_SNACK = 0.9670`, `BANH_PIA_TRUNG_THU = 0.9329`, `DRINK_ENERGY = 0.9916`.
+  - **Production Hot-Deploy (`f8dfd068-ac22-42d0-8f87-9f18771e3079`):** Đẩy `food_yolo_v1.onnx` lên `s3://gym3d-assets-5d0aytya2fro/ai_models/food_yolo_v1.onnx`, cập nhật biến môi trường Railway (`VIGOR_FOOD_MODEL_VERSION=yolov8s-gymfood-v2.3`), verify live `/api/v1/ai/food-analyze` đạt **`11/11` PASS** (`7/7` ảnh v2.3 + `k1`, `k2`, `b3`, `a4`). *(Lưu ý: container Python trên Railway giữ mã nguồn từ lần push trước cho tới khi người dùng chạy `git push origin vu` để kích hoạt build image mới với `_disambiguate_sideways_snack_foil` và quy đổi gram `< 0.09`.)*
+- **File cập nhật:** `ai_research/model_b_food_yolo/{food_classes.py,prepare_dataset.py,train_yolo.py}`, `backend/app/services/ai_food_yolo.py`, `backend/tests/test_ai_api.py`, `backend/ai_models/model_b_manifest.json`, `ai_research/evaluation_reports/model_b_v19_dataset_report.json`, `ai_research/evaluation_reports/model_b_v2_3_112classes/`, `ai_research/SOURCES.md`, `docs/taskboard.md`, `session_log.md`.
+
+---
+
+## Phiên M4-14 (gốc: Phiên 56) — 2026-12-07 20:30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Khắc phục triệt để lỗi biên dịch Flutter trong `mobile/` và nâng cấp **AI Model B** lên **`yolov8s-gymfood-v2.2` (`112/112` lớp hoạt động, `115` mục catalog)** theo **4 ảnh chụp thực tế** từ người dùng: gói kẹo cà phê **Kopiko** nằm ngang trên nền gạch (`CHOCOLATE_CANDY` $\rightarrow$ `GUMMY_HARD_CANDY`), **1 viên kẹo Kopiko lẻ** (`WAFER_RICE_CRACKER` $\rightarrow$ `GUMMY_HARD_CANDY` `5–14g`, `< 60 kcal`), **2 quả chuối bọc màng co có tem xanh siêu thị** (`DRINK_MINERAL_WATER` $\rightarrow$ `BANANA`), và **chai nhựa trong ABBEN BCAA Việt Quất đã uống cạn** (`DRINK_MINERAL_WATER` $\rightarrow$ `DRINK_ENERGY` `330 ml`).
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Dọn sạch lỗi Flutter `mobile/`:** Khắc phục toàn bộ lỗi phân tích tĩnh Dart/Flutter trên repo `mobile/` (`0` lỗi `flutter analyze`, **`49/49` `flutter test` PASS**).
+2. **Dữ liệu `model_b_v18` (`28.996` ảnh, `112/112` lớp hoạt động) & Huấn luyện / Ghép tầng:**
+   - Mở rộng [prepare_dataset.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/prepare_dataset.py) và nguồn `v22-real`, `v22-synth`, `multi-item-v22` cho kẹo VN (`Kopiko` gói/viên lẻ, `Alpenliebe`, `Oishi`, `Mentos`, `Haribo`, `Hi-Chew`), nước tăng lực/nước ngọt VN (`ABBEN BCAA` kèm hiệu ứng chai PET trong rỗng, `Sting`, `Warrior`, `Red Bull`, `Mirinda`, `7Up`, `Pepsi`) và chuối/trái cây bọc màng co siêu thị (`21.283 train / 5.143 val / 2.570 test`, `0` lỗi bbox, `0` rò rỉ tập).
+   - Kết hợp mô hình nền Colab T4 + hiệu chỉnh cục bộ mặt nạ `cv3` (`weight_decay=0.0`, loại nguồn giấy bạc nhiễu khỏi `CHOCOLATE_CANDY`, bổ sung góc nghiêng cận cảnh) với phép ghép tầng chính xác `r4[0..7] + r6b_ep0[8..22]`, xuất [food_yolo_v1.onnx](file:///C:/Users/ASUS/Downloads/VigorAI/backend/ai_models/weights/food_yolo_v1.onnx) (`44.920.685` bytes, `sha256: 0ddd6ba8f8c0749900acb0e9d61d9b4c68c9483cec4ab20919dc9688d4df20c4`).
+3. **Cập nhật suy luận & danh mục ([food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py), [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [test_ai_api.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/tests/test_ai_api.py)):**
+   - Bổ sung từ khóa nhãn hiệu kẹo/nước ngọt VN (`kopiko`, `abben`, v.v.) và cập nhật `name_vi` cho `DRINK_CITRUS_SODA`, `DRINK_ENERGY`, `GUMMY_HARD_CANDY`.
+   - Thêm quy đổi viên kẹo gói nhỏ lẻ (`area < 0.09` $\rightarrow$ `5.0–14.0 g`), khóa nhánh xoay `need_rot` trong `_detect_zoomout_closeup()` bằng điều kiện `bbox_area_ratio >= 0.22` (tránh xoay viên kẹo nhỏ thành gói snack) và thêm `PEANUT_BUTTER` vào `ambiguous_foil`.
+
+### Kiểm chứng & Phát hành
+- **ONNX Runtime CPU (`2.570` ảnh `test` của `model_b_v18`, `6/6` KPI PASS, `VIGOR_FOOD_ORT_THREADS=4`):** **`mAP@0.5 = 0.9458`**, **`P = 0.8933`** (`0.9347` tại Best-F1 `0.9068`), **`R = 0.9112`**, **`F1 = 0.9022`**, **`infer mean = 119.82 ms`** (`p50 = 110.0 ms`, `p95 = 152.0 ms`), **`e2e = 124.13 ms`** (`GUMMY_HARD_CANDY AP50 = 0.986`, `CHOCOLATE_CANDY AP50 = 0.9673`, `DRINK_ENERGY AP50 = 0.9943`, `BANANA AP50 = 0.9035`, `CHIPS_POPCORN_SNACK AP50 = 0.9896`).
+- **Kiểm định thực tế & Hồi quy (`15/15` + `226/240` + Pytest):**
+  - `verify_v22_user_4photos.py`: **`4/4 PASS`** (`Kopiko gói 0.576 / 45.5g`, `Kopiko 1 viên 0.527 / 9.2g`, `2 chuối bọc màng co 0.514 / 250.7g`, `ABBEN chai rỗng 0.719 / 330.0ml`).
+  - `verify_v21_user_snacks.py`: **`5/5 PASS`**; `verify_user_beverages_v15.py`: **`6/6 PASS`** (`OVERALL_BEVERAGE_SAFETY_PASS: True`); `verify_v20_fruits_sweets.py`: **`226/240 (94.2%)`** (`15/15` cả `GUMMY_HARD_CANDY` & `CHOCOLATE_CANDY`); `pytest backend/tests/test_ai_api.py -q` $\rightarrow$ **`45 passed`**.
+- **Railway Production (`https://vigorai-api-production.up.railway.app`):** Upload `food_yolo_v1.onnx` lên S3 `gym3d-assets-5d0aytya2fro` (`ai_models/food_yolo_v1.onnx`), cập nhật biến môi trường `VIGOR_FOOD_MODEL_*` & `VIGOR_FOOD_ORT_THREADS=4`, redeploy **`b3330d9c-46b7-4a73-b7bb-0158511085e5`** (`SUCCESS`), xác minh live HTTPS `GET /food-model/info` (`yolov8s-gymfood-v2.2`, `112` lớp) & `POST /food-analyze` (ảnh PNG không suy hao) đạt **`4/4`** (`Kopiko gói 0.589 / 99ms`, `Kopiko 1 viên 0.755 / 129ms`, `2 chuối 0.719 / 124ms`, `ABBEN rỗng 0.772 / 297ms`). *(Ghi chú: chính sách Windows App Control trên máy cục bộ chặn `railway.exe`, nên bản redeploy Railway đang dùng lại image container `v2.1` kèm trọng số ONNX `v2.2`; cập nhật Python trong `ai_food_yolo.py` như quy đổi viên kẹo lẻ `< 0.09` $\rightarrow$ `9.2g` & `bbox_area_ratio >= 0.22` sẽ tự build vào container khi push nhánh `vu` lên GitHub. Ngoài ra lưu ý trường hợp nén JPEG 4:2:0 hai lần trên ảnh `k2` độ phân giải thấp làm mờ viền chữ đỏ để tối ưu thêm ở `v2.3`.)* Đã dọn sạch toàn bộ dataset/run tạm cục bộ và các key zip/ckpt tạm trên S3.
+
+---
+
+## Phiên M4-13 (gốc: Phiên 55) — 2026-12-06 13:10 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Nâng cấp **AI Model B** lên **`yolov8s-gymfood-v2.1` (`112/112` lớp hoạt động, `115` mục catalog)** theo **5 ảnh thực tế** người dùng chụp gói bim bim `Poca Sữa Chua Dâu`, `Orion Toonies` (đặt ngang / cận cảnh) & `Poca Mực Cay Đặc Biệt` (loá đèn & 2 gói cạnh nhau), xử lý triệt để tình trạng nhận nhầm thành kẹo dẻo / bánh pía / sô-cô-la và bỏ sót gói thứ 2 hoặc ảnh sát ống kính.
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Dữ liệu `model_b_v17` (`27.027` ảnh, `112/112` lớp hoạt động) & 4 nhịp hiệu chỉnh trên Colab T4:**
+   - Cập nhật [prepare_dataset.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/prepare_dataset.py): giới hạn ngưỡng lọc bbox quá khổ `0.55` chỉ áp dụng cho `DRINK_CLASS_IDS` (giữ `0.93` cho bánh snack/đồ ăn cận cảnh), ưu tiên `TIER0_PREFIXES = ("v21-", "multi-item-v21", "vn-beverages-v18")`, cân bằng riêng từng lớp (nâng `CHIPS_POPCORN_SNACK` lên `2.50x`, giữ `vn-beverages-v18` đơn `Kirin Latte / Highlands / Sting / Tea+`, trả kẹo dẻo/sô-cô-la/bánh xốp về `1.0x`).
+   - Dựng `model_b_v17` (**`19.851 train / 4.787 val / 2.389 test`**, `112/112` lớp, `min_train: BROWN_RICE = 31`, `566` hộp `v21*` cho `CHIPS_POPCORN_SNACK` với nền gạch men, `50%` loá sáng bóng đèn, `60%` biến thể màu vị & `35%` cận cảnh).
+   - Warm-start 5 epochs trên Google Colab **Tesla T4** (`AdamW`, `lr0=0.000045`, `close_mosaic=2` từ checkpoint sạch `r3_best`), đạt Colab test `mAP@0.5 = 0.9473`, `P = 0.9264`, `R = 0.8893`, `F1 = 0.9075`, export [food_yolo_v1.onnx](file:///C:/Users/ASUS/Downloads/VigorAI/backend/ai_models/weights/food_yolo_v1.onnx) (`44.920.606` bytes, `sha256: 744abeed58b0d1f041b238d37326cba86b9b904fc7a9c6dd16f79b3d2e85d6f5`, shape `[1, 116, 8400]`).
+2. **Tinh chỉnh suy luận & danh mục ([food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py), [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [test_ai_api.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/tests/test_ai_api.py)):**
+   - Thêm alias thương hiệu Việt (`Toonies`, `O'Star`, `Swing`, `Karamucho`, `Cheetos`, `Doritos`, `Pringles`, `Tipo`, `Kinh Đô`, `Hura`, `Milo Cube`, `Mentos`, `Dynamite`, `Sugus`, `Playmore`, `Kẹo dừa`, `Zai Zai`).
+   - Nâng cấp `FoodYoloService`: tách `_zoomout_single_pass()` + xoay `90°/270°` trong `_detect_zoomout_closeup()` cho gói snack nằm ngang/bị nhiễu bề mặt bóng, bổ sung `_detect_dominant_lowconf_fallback()` (chỉ chạy khi cả lượt chính và zoom-out đều rỗng và `top1 >= 0.22`, `top2 <= 0.28 * top1`), mở rộng `_detect_peripheral_strips()` hỗ trợ `PACKAGED_SNACK_CODES` (`max(0.44, x2 + 0.02)` kèm zoom-out sub-crop).
+
+### Kiểm chứng & Phát hành
+- **ONNX Runtime CPU (`2.389` ảnh `test`, 6/6 KPI PASS, `VIGOR_FOOD_ORT_THREADS=4`):** **`mAP@0.5 = 0.9467`**, **`P = 0.8922`** (`0.9212` tại Best-F1 `0.9074`), **`R = 0.9100`**, **`F1 = 0.9010`**, **`infer mean = 119.4 ms`** (`p50 = 110.0 ms`, `p95 = 159.0 ms`), `e2e = 123.75 ms` (`CHIPS_POPCORN_SNACK AP50 = 0.9712`).
+- **5 ảnh thực tế snack VN (`verify_v21_user_snacks.py`):** **`5/5 PASS`** (`Poca Sữa Chua Dâu 0.671`, `Orion Toonies nằm ngang 0.682`, `Orion Toonies cận cảnh 0.659`, `Poca Mực Cay loá sáng 0.511`, `Toonies 0.697 + Poca Mực Cay 0.369`).
+- **Hồi quy & Unit tests:** `OVERALL_BEVERAGE_SAFETY_PASS = True` (`6/6`, khôi phục sạch `Kirin Latte nền sáng img3`), `verify_v20_fruits_sweets` đạt **`224/240 (93.3%)`** (`100%` trên `CHIPS_POPCORN_SNACK`, `WAFER_RICE_CRACKER`, `GUMMY_HARD_CANDY`, `4/4` đa món), `pytest backend/tests/test_ai_api.py -q` $\rightarrow$ **`44 passed`**.
+- **Railway Production (`https://vigorai-api-production.up.railway.app`):** Upload `food_yolo_v1.onnx` lên S3 `gym3d-assets-5d0aytya2fro`, cập nhật biến môi trường `VIGOR_FOOD_MODEL_*` & `VIGOR_FOOD_ORT_THREADS=4`, deploy **`e75feae1-08fe-4f4f-88af-468a68f6152c`** (`SUCCESS`), xác minh live HTTPS `GET /food-model/info` (`yolov8s-gymfood-v2.1`, `112` classes, `115` catalog, `stub_fallback_enabled: false`) & `POST /food-analyze` trên ảnh `Orion Toonies` trả `CHIPS_POPCORN_SNACK (0.641, 58.5g)`. Dọn sạch `model_b_v17` trên máy + file zip tạm trên S3.
+
+---
+
+## Phiên M4-12 (gốc: Phiên 54) — 2026-12-01 17:35 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Mở rộng **AI Model B** lên **`yolov8s-gymfood-v2.0` (`112/112` lớp hoạt động, `115` mục catalog)** theo yêu cầu người dùng nhằm nhận diện phong phú hơn **trái cây Việt Nam** và **các loại bánh kẹo, snack đóng gói**, giữ nguyên khả năng quét đa món và triển khai nóng lên Railway Production.
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Mở rộng danh mục từ `100` $\rightarrow$ `112` lớp ([food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py), [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [ai.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/routers/ai.py)):**
+   - Thêm **8 nhóm trái cây VN** (`100..107`): `GUAVA` (Ổi), `PAPAYA` (Đu đủ), `POMELO_GRAPEFRUIT` (Bưởi), `PEAR_FRUIT` (Lê), `PEACH_PLUM_APRICOT` (Đào/Mận/Mơ), `KIWI_MELON` (Kiwi/Dưa lưới), `LYCHEE_LONGAN_RAMBUTAN` (Vải/Nhãn/Chôm chôm/Măng cụt), `JACKFRUIT_DURIAN` (Mít/Sầu riêng).
+   - Thêm **4 nhóm bánh kẹo & ăn vặt đóng gói** (`108..111`): `WAFER_RICE_CRACKER` (Nabati/One One/Ichi/Richy), `GUMMY_HARD_CANDY` (Haribo/Chupa Chups/Alpenliebe/Thạch), `DRIED_FRUIT_NUT_SNACK` (Vinamit/Xoài sấy/Nho khô), `PROTEIN_ENERGY_BAR` (Protein Bar/Granola), kèm alias thương hiệu VN (`Oreo`, `Cosy`, `AFC`, `Danisa`, `Goute`, `Chocopie`, `Custas`, `Solite`, `Oishi`, `Poca`, `Lay's`, `Swing`, `KitKat`, `Snickers`, `M&M's`).
+   - Giới hạn khẩu phần bánh kẹo đóng gói (`PACKAGED_SNACK_CODES`) trong dải `[0.75x, 1.30x]` gói/thanh chuẩn và tối ưu `decode_yolov8_output()` pre-mask trước `argmax`.
+2. **Dữ liệu `model_b_v13` (`26.222` ảnh) & Phẫu thuật đầu phân loại `100 -> 112` trên Colab T4 (`10 epochs`, `AdamW`, `lr0=0.00015`):**
+   - Thu thập qua HuggingFace API/Parquet (`henningheyen/LVIS_Fruits_And_Vegetables`, `SunnyAgarwal4274/Food_Ingredients`, `PedroSampaio/fruits-360` `936` cutout), Wikimedia Commons, OpenFoodFacts Search v3 & Tiki (`100` cutout bánh kẹo), tổng hợp `v20-fruits-sweets`, `v20-synth-fruits-sweets` và `multi-item-v20` (`254–380` ảnh gốc cho mỗi lớp mới `100..111`).
+   - Cập nhật [prepare_dataset.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/prepare_dataset.py) nhận diện `v20-synth*`; gộp 17 nguồn (`--max-images-per-class 340`) tạo `model_b_v13` (`19.349 train / 4.581 val / 2.292 test`, `112/112` lớp hoạt động, `0` lỗi bbox / rò rỉ).
+   - Copy trọng số đầu phân loại `[:100]` (`SURGERY_100_TO_112_OK: full=349, sliced=6, names=112`), huấn luyện 10 epochs trên Tesla T4 (`Epoch 10 val: mAP@0.5 = 0.91408, mAP@0.5:0.95 = 0.78983, P = 0.90139, R = 0.84943`), export ONNX opset 17 + `onnxslim` -> [food_yolo_v1.onnx](file:///C:/Users/ASUS/Downloads/VigorAI/backend/ai_models/weights/food_yolo_v1.onnx) (`44.920.614` bytes, shape `[1, 116, 8400]`, `sha256: 75aa4b175bee552eb1697adc2b1fcc133487a12a6b85f287f7488b3c166eef9f`).
+
+### Kiểm chứng & Phát hành
+- **ONNX Runtime CPU (`2.292` ảnh `test`, 6/6 KPI PASS):** **`mAP@0.5 = 0.9201`** (`>= 0.80`), **`P = 0.8720`** (`>= 0.82`; `0.9221` tại Best-F1 `0.8697`), **`R = 0.8612`** (`>= 0.78`), **`F1 = 0.8666`** (`>= 0.80`), **`infer mean = 99.3 ms`** (`p50 = 96.0 ms`, `p95 = 114.0 ms`), **`e2e = 104.33 ms`**.
+- **Trái cây & Bánh kẹo (`240` ảnh held-out / `16` lớp + đa món `v20`):** Recall tổng đạt **`209/240 (87.1%)`** (`LYCHEE_LONGAN_RAMBUTAN`, `WAFER_RICE_CRACKER`, `PROTEIN_ENERGY_BAR` đạt `100%`; `GUAVA`, `PEAR_FRUIT`, `KIWI_MELON`, `GUMMY_HARD_CANDY`, `CHIPS_POPCORN_SNACK`, `CHOCOLATE_CANDY` đạt `93.3%`).
+- **Hồi quy & Unit tests:** `OVERALL_BEVERAGE_SAFETY_PASS = True` (`12/12`), `PACKAGING_CALIBRATION_PASS = True`, `verify_v19` đạt `4/6` (`Sting + Tea+`, `Sting solo` x2, `Highlands solo 0.925` pass; ghi nhận edge case 2 lon `Warrior + Highlands` cạnh nhau cần bổ sung cặp khó ở `v2.1`), `pytest backend/tests/test_ai_api.py -q` -> **`40 passed`**.
+- **Railway Production (`https://vigorai-api-production.up.railway.app`):** Upload `food_yolo_v1.onnx` lên S3 `ai_models/food_yolo_v1.onnx`, deploy `ef52c2ec-694f-4159-9f97-22ca95a124a0` (`SUCCESS`), `GET /food-model/info` trả `yolov8s-gymfood-v2.0` (`112` classes, `115` catalog items), `POST /food-analyze` HTTPS xác minh `PAPAYA` (`0.984`) & `WAFER_RICE_CRACKER` (`0.947`, `53.1g`). Giữ nguyên APK `VigorAI-test-ai.apk` (`70.680.884` bytes, giao diện render động theo JSON server).
+
+---
+
+## Phiên M4-11 (gốc: Phiên 53) — 2026-11-30 21:20 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Nâng cấp **AI Model B** lên **`yolov8s-gymfood-v1.9` (`100/100` lớp hoạt động, `103` mục catalog)** theo phản hồi 9 ảnh thực tế (bảng Nutrition Facts Wonderfarm Trà Bí Đao `360ml/76kcal`, `310ml/25kcal/100ml`, Tea+ `450ml/20kcal/100ml`, Sting Đỏ `330ml/258kcal` + ảnh chụp app đơn `~569ml` Tea+ / `~402ml` Sting + ảnh 2 chai gạch men `Sting Đỏ + Tea+ 1L` bị nhận nhầm sang `DRINK_YOGURT_PROBIOTIC 32%` và pill tràn sang chai thứ 2).
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Hiệu chuẩn cố định thể tích `ml` & Calo theo bao bì thương mại Việt Nam ([ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [ai.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/routers/ai.py)):**
+   - Cố định khẩu phần `1.0x default_serving_g` cho đồ uống đóng chai/lon (`DRINK_*`, `BOTTLED_DRINK`): `Tea+ 450 ml (~65–120 kcal)`, `Sting / Warrior / Red Bull 330 ml (~210–270 kcal)`, `Bí Đao / Dr. Thanh / Herbal 330 ml (~50–105 kcal)`, `Highlands 235 ml (~110–170 kcal)`, `Coca / Pepsi / 7Up / Mirinda 320 ml (~100–160 kcal)`, `Revive 500 ml (~100–160 kcal)`, `Vinamilk / Milo 180 ml (~100–160 kcal)`, `Fami 200 ml (~80–135 kcal)`. Thu hẹp spread đơn món về `50–60 kcal`, đa món giữ `50–100 kcal`.
+   - Thêm vòng lặp bảo vệ cuối `load_catalog_map()` ngăn bản ghi `FOOD_CATALOG_SEED` cũ ghi đè thông số bao bì mới.
+2. **Sửa quét đa chai & tối ưu tốc độ ONNX CPU ([ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py), [food_scan_screen.dart](file:///C:/Users/ASUS/Downloads/VigorAI/mobile/lib/features/health/food_scan/presentation/food_scan_screen.dart)):**
+   - Cập nhật `_load_onnx()` lên `min(6, max(2, cpu_count//2))` luồng; thu hẹp `_detect_peripheral_strips()` chọn 1 phía rìa hứa hẹn nhất + quét thêm góc dưới `(0.30..0.96)` cạnh chai 1L (ngưỡng `0.34`), kèm `_refine_uncertain_items()` chỉ áp dụng cho đồ uống (`conf < 0.45`) và `_is_crimson_energy_pet()` / `_disambiguate_crimson_energy_pet()` tách chai nhựa đỏ trong Sting Đỏ / Warrior Dâu khỏi `DRINK_SPORTS_ISOTONIC` / `DRINK_YOGURT_PROBIOTIC` (`0/116` dương tính giả trên tập test).
+   - Giới hạn chiều rộng pill `_FoodBboxPainter` trên Mobile tối đa `(size.width * 0.52).clamp(110.0, size.width - 8)` với `TextOverflow.ellipsis` để không đè lên chai bên cạnh.
+3. **Dữ liệu `model_b_v12` (`23.443` ảnh) & Huấn luyện `v1.9` trên Colab T4 (`8 epochs`, `AdamW`, `lr0=0.00004`, `close_mosaic=4`):**
+   - Bổ sung alias VN vào [food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py), nâng tỷ lệ `multi-item-v18` lên `24%` (`3.015` cảnh đa món góc chụp nghiêng xuống + nền gạch men/bàn sáng, hiệu ứng chai PET rỗng cổ trên không màu + mực nước thật), và dọn thư mục tạm `ai_research/datasets/model_b_v12` sau đánh giá.
+
+### Kiểm chứng & Phát hành
+- **Colab T4 (`Epoch 8/8` best):** `mAP@0.5 = 0.9421`, `mAP@0.5:0.95 = 0.8197`, `P = 0.9301`, `R = 0.8796`, `F1 = 0.9041`, `7.72 ms/ảnh`.
+- **ONNX Runtime CPU (`1.997` ảnh `test`, 6/6 KPI PASS):** **`mAP@0.5 = 0.9388`**, **`P = 0.8712`** (`0.9159` tại Best-F1 `0.8947`), **`R = 0.9029`**, **`F1 = 0.8868`**, **`infer mean = 145.32 ms`** (`p50 = 132.0 ms`, `p95 = 206.0 ms`), `e2e = 150.83 ms`.
+- **Ảnh thực tế & An toàn:** `PACKAGING_CALIBRATION_PASS = True`, `USER_6PHOTOS_PASS = True` (`6/6`, gồm `Sting + Tea+` trả `DRINK_ENERGY 330ml` + `DRINK_BOTTLED_TEA 450ml`), `OVERALL_BEVERAGE_SAFETY_PASS = True`, `pytest backend/tests/test_ai_api.py -q` pass 100%, `flutter test` -> **49 passed**.
+- **Railway Production (`https://vigorai-api-production.up.railway.app`) & APK:** Upload `food_yolo_v1.onnx` (`44.901.748` bytes, `sha256: 6a248199ea5a94f4a435ff497414ba0cc8cc676707a12f80ef638b1ca329c34e`), deploy `f63a8509-1eda-48c0-8bcc-10151e9f1288` (`SUCCESS`), test HTTPS JPEG trả đủ 2 chai; build `VigorAI-test-ai.apk` (`70.680.884` bytes, `sha256: 4ced6877dc4f09032d6fc482e5056212bbd38023b99e690168446d843ea5d0e7`).
+
+---
+
+## Phiên M4-10 (gốc: Phiên 51 (nhánh vu: Phiên 49)) — 2026-11-28 21:00 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Nâng cấp **AI Model B** lên **`yolov8s-gymfood-v1.8` (`100/100` lớp hoạt động, `103` mục catalog)** theo phản hồi 3 ảnh chụp thực tế từ app của người dùng để giải quyết triệt để 3 vấn đề:
+  1. Thu hẹp **khoảng ước tính Calo còn `50–100 kcal`** (thay vì biên độ rộng ~`150–260 kcal`), đồng bộ cả trên `total_nutrition` lẫn tổng cộng từng món mà APK hiện tại tự cộng dồn.
+  2. Huấn luyện bổ sung hãng đồ uống Việt Nam (**Highlands Coffee Cà Phê Sữa/Đen**, **Warrior Nho/Dâu**, **Sting**, **Red Bull**, **Wake-up 247**, **Tea+**, **C2**, **Không Độ**, **Boncha**, **TH True Tea**, **Dr. Thanh**, **Wonderfarm**, **Revive**, **7Up/Mirinda/Sprite/Pepsi/Coca-Cola**, **Vinamilk/Milo/Fami/Yakult/Nutriboost/Aquafina/LaVie/Tiger/Heineken**) để không nhận nhầm Highlands thành Coca-Cola hay Warrior thành Bia.
+  3. Hỗ trợ **quét nhiều món ăn / nhiều thức uống đồng thời** trong cùng khung hình với bounding box ôm sát từng vật thể thay vì 1 box lớn bao trùm cả khung ảnh.
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Siết khoảng Calo `50–100 kcal`, nhãn hãng Việt & phục hồi đa vật thể trong [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py):**
+   - Cập nhật `compute_calorie_range()`, `build_items()` và `summarize()` (kèm điều chỉnh từng bước `5 kcal` khi đa món có món phụ `< 60 kcal`) để cả đơn món (`>= 60 kcal`) và đa món luôn giữ `50 <= calories_max - calories_min <= 100 kcal`; giữ mức co giãn diện tích cho `DRINK_*` trong `[0.75, 1.25]` quanh khẩu phần chuẩn `default_serving_g` (tránh thổi phồng `860 ml` khi chụp cận cảnh).
+   - Bổ sung khử box giả đồng nhất cấp bao trùm toàn khung (`area > 0.70` bọc `area < 0.60`) trong `suppress_cross_class_duplicates()` và quét dải rìa (`_detect_peripheral_strips()`) khi ảnh chân dung có 1 chai cao hẹp ở tiền cảnh để phục hồi lon/món ở rìa hậu cảnh (`0/60` dương tính giả trên ảnh đơn).
+   - Cập nhật tên hiển thị tiếng Việt trong `EXTENDED_BEVERAGE_SNACK_CATALOG` kèm danh sách hãng Việt Nam phổ biến.
+2. **Làm sạch, cân bằng nguồn & dựng `model_b_v11` (`22.718` ảnh, `100/100` lớp hoạt động):**
+   - Sửa `balance_items_per_class` trong [prepare_dataset.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/prepare_dataset.py) lấy ưu tiên ảnh thật (`55%`) + `vn-beverages-v18` (`25%`) + `multi-item-v18` (`20%`) để dữ liệu thật (`branded-beverages`, `v16`, `v17`, `soda-bottles`) không bị ảnh ghép đẩy ra ngoài, và thêm `--close-mosaic` vào [train_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/train_yolo.py).
+   - Sinh `vn-beverages-v18` (`1.400` ảnh đơn trung/cận cảnh có tay cầm & mô phỏng chai PET nửa rỗng) và `multi-item-v18` (`2.475` ảnh ghép 2–3 món/chai lệch chiều sâu) trên `102` nền bàn học/văn phòng/lớp học thực tế từ Wikimedia Commons kết hợp cutout đồ uống từ Tiki & Open Food Facts.
+   - Auto-tighten toàn bộ box đồ uống `> 0.50` diện tích qua COCO `yolov8s.pt` trên Colab; dựng [model_b_v11_dataset_report.json](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/evaluation_reports/model_b_v11_dataset_report.json): **`16.896` train / `3.882` val / `1.940` test** (`22.718` ảnh), `100/100` lớp hoạt động, `0` lỗi bbox, `0` rò rỉ tập.
+3. **Train Google Colab T4, đánh giá ONNX CPU & kiểm thử đủ 9 ảnh thực tế:**
+   - Warm-start `18 epochs` từ checkpoint sạch `v1_7_best.pt` trên **Tesla T4 GPU**, xuất `best.pt` (`sha256: d5835e6554c06c32828f9263161b68dd7bad0abd644ca705bcd4aa4f98486572`) và `best.onnx` (`44.901.745 B`, `sha256: b1e58869b632b990e67bf995ee680d32dc866c744229af71d521409cc4501451`, shape `[1, 104, 8400]`).
+   - Đánh giá ONNX Runtime (CPU) trên **`1.940` ảnh `test`** ([model_b_v1_8_onnx_eval.json](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/evaluation_reports/model_b_v1_8_100classes/model_b_v1_8_onnx_eval.json)):
+     - **`mAP@0.5 = 0.9016 >= 0.80`**, **`Precision = 0.8619 >= 0.82`**, **`Recall = 0.8453 >= 0.78`**, **`F1 = 0.8536 >= 0.80`**, **`CPU infer mean = 97.99 ms < 150 ms`** (`p50 = 97.0 ms`, `p95 = 114.0 ms`) — đạt **6/6 KPI**.
+   - Bổ sung unit test trong [test_ai_api.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/tests/test_ai_api.py): **`36 passed`**; đạt **3/3 ảnh mới + 6/6 ảnh đồ uống cũ** với bbox ôm sát & khoảng Calo `60–85 kcal`.
+   - Tinh chỉnh UI [food_scan_repository.dart](file:///C:/Users/ASUS/Downloads/VigorAI/mobile/lib/features/health/food_scan/data/food_scan_repository.dart) & [food_scan_screen.dart](file:///C:/Users/ASUS/Downloads/VigorAI/mobile/lib/features/health/food_scan/presentation/food_scan_screen.dart): giữ nguyên biên độ `[caloriesMin, caloriesMax]` từ server khi chưa kéo thanh gram, siết tổng khoảng đa món `[50, 100] kcal` và chống tràn mép phải cho nhãn bbox đồ uống; build release `VigorAI-test-ai.apk` (`70.680.884 B` = `70.7 MB`, `sha256: bfbeb0d616fae985812fcd1e763c6227779523943547b69ffe9fe5b6e5c6319c`, Flutter test `49/49 pass`) vào `C:\Users\ASUS\Downloads\VigorAI-test-ai.apk`.
+4. **Hot-deploy Railway Production & kiểm tra trực tiếp HTTPS:**
+   - Upload `food_yolo_v1.onnx` lên S3 `gym3d-assets-5d0aytya2fro`, cập nhật `VIGOR_FOOD_MODEL_SHA256`, deploy deployment **`26c11d71-b502-4a03-a6f6-7b05783ea91e`** trạng thái **`SUCCESS`**.
+   - Xác minh live HTTPS tại `https://vigorai-api-production.up.railway.app`: `GET /api/v1/ai/food-model/info` (`yolov8s-gymfood-v1.8`, `100` lớp, `catalog_size = 103`, `stub_fallback_enabled: false`) và `POST /api/v1/ai/food-analyze` qua **tất cả 9 ảnh thực tế + cảnh đa món** đều trả đúng hãng, đa vật thể & khoảng `50–85 kcal`.
+
+### Kiểm tra sau sửa đổi
+- `prepare_dataset.py` (`model_b_v11`): `22.718` ảnh, `100/100` lớp hoạt động, `0` lỗi.
+- `evaluate_model.py` (ONNX CPU, `1.940` ảnh `test`): **6/6 KPI PASS** (`mAP@0.5 = 0.9016`, `P = 0.8619`, `R = 0.8453`, `F1 = 0.8536`, `infer = 97.99 ms`).
+- `pytest backend/tests/test_ai_api.py -q`: `36 passed`.
+- Live Railway HTTPS (`26c11d71`): pass `3/3` ảnh mới (`Warrior + Highlands` bàn `240–315 kcal`, `Warrior cầm tay + Highlands` `365–450 kcal`, `Highlands đơn` `170–230 kcal`) + `6/6` ảnh cũ (`60–70 kcal`) + cảnh đa món (`50–80 kcal`).
+
+---
+
+## Phiên M4-09 (gốc: Phiên 50 (nhánh vu: Phiên 48)) — 2026-11-28 15:05 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Mở rộng **AI Model B** lên **`yolov8s-gymfood-v1.7` (`100/100` lớp hoạt động, `103` mục catalog dinh dưỡng)** để phủ đủ 5 lớp gym còn thiếu trong `FOOD_CATALOG_SEED` (`STIR_FRIED_BEEF`, `BOILED_CHICKEN_BREAST`, `TUNA_CANNED`, `PEANUT_BUTTER`, `WHOLE_WHEAT_BREAD`), 11 món ăn phổ biến Việt Nam (`BANH_BEO_BOT_LOC`, `BANH_TRANG_NUONG`, `BO_KHO`, `BUN_MAM`, `NEM_CHUA_NUONG`, `SUP_CUA`, `CA_CHIEN_NUONG`, `TRUNG_VIT_LON`, `OC_HAI_SAN`, `BANH_PIA_TRUNG_THU`, `CHE_TROINUOC`), 2 món quốc tế (`SUSHI_ROLL`, `SPAGHETTI_PASTA`), 10 rau củ/trái cây và 3 nhóm đồ uống mới (`DRINK_SOY_NUT_MILK`, `DRINK_KOMBUCHA_HERBAL`, `DRINK_WINE_CIDER`).
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Mở rộng lớp nhận diện, catalog & tối ưu ONNX Runtime (`100` lớp, `103` catalog items):**
+   - Tăng `MAX_CLASSES = 120` trong [prepare_dataset.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/prepare_dataset.py) và mở rộng `CORE_CLASSES_V1` lên **100 lớp (`0..99`)** trong [food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py).
+   - Bổ sung 26 lớp mới ngoài `FOOD_CATALOG_SEED` vào `EXTENDED_BEVERAGE_SNACK_CATALOG` và thiết lập mặc định `intra_op_num_threads = min(4, cpu_count)` + `inter_op_num_threads = 1` trong [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py) để tránh tranh chấp E-core trên CPU hybrid (~tăng tốc 3x).
+   - Cập nhật unit test [test_ai_api.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/tests/test_ai_api.py) khớp 100 lớp & `model_b_v9`.
+2. **Thu thập, làm sạch 2 nhịp & dựng `model_b_v9` (`18.578` ảnh, `100/100` lớp hoạt động):**
+   - Bổ sung `fetch_v17_missing_foods_drinks` & ràng buộc `max_boxes_per_image` cho LVIS trong [fetch_open_datasets.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/fetch_open_datasets.py), đồng thời ghi nguồn đầy đủ vào [SOURCES.md](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/SOURCES.md).
+   - Sau nhịp huấn luyện đầu (`25 epochs` từ checkpoint `v1.6` bị reset classification head `nc: 69 -> 100`, ONNX `mAP@0.5 = 0.8398`, `R = 0.7677`), phát hiện 545 ảnh LVIS nhiều khung nhỏ gây xung đột với ảnh đơn món và biến thể nền trắng bánh mì dễ nhầm chai nước; đã dọn sạch dữ liệu nhiễu, bổ sung biến thể sáng/nội cảnh cho đồ uống, và dựng lại [model_b_v9_dataset_report.json](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/evaluation_reports/model_b_v9_dataset_report.json): **`13.952` train / `3.088` val / `1.538` test** (`18.578` ảnh), **`100/100` lớp hoạt động**, `0` lỗi bbox, `0` rò rỉ dữ liệu.
+3. **Train ấm nhịp 2 trên Colab T4, đánh giá ONNX CPU & kiểm thử nước uống:**
+   - Warm-start `18 epochs` từ checkpoint `nc=100` trên Google Colab **Tesla T4 GPU** (Colab T4 `test`: `mAP@0.5 = 0.9289`, `mAP@0.5:0.95 = 0.8025`), xuất `best.pt` (`sha256: 0bbd0114...`) và `best.onnx` (`44.901.747 B`, `sha256: c51ce74f...`, output shape `[1, 104, 8400]`).
+   - Đánh giá ONNX Runtime (CPU) trên toàn bộ **`1.538` ảnh `test`** ([model_b_v1_7_onnx_eval.json](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/evaluation_reports/model_b_v1_7_100classes/model_b_v1_7_onnx_eval.json)):
+     - **`mAP@0.5 = 0.9261`**, **`Precision = 0.8595`**, **`Recall = 0.8803`**, **`F1 = 0.8698`** (`conf=0.30`), **`CPU infer mean = 120.79 ms`** (`p50 = 98.0 ms`) — đạt **6/6 KPI**.
+     - *Ghi chú nhỏ cho đợt sau:* `DRINK_KOMBUCHA_HERBAL` hiện đạt `AP50 = 0.3788` (do ảnh chai tối màu từ Open Food Facts), cần lọc tinh hơn ở phiên bản kế tiếp nếu mở rộng thêm.
+   - `pytest backend/tests/test_ai_api.py -q`: **`35 passed`**; kiểm thử nước uống thực tế: **`OVERALL_BEVERAGE_SAFETY_PASS: True`** (`6/6` mẫu đạt).
+4. **Triển khai Railway Production & xác minh trực tiếp HTTPS:**
+   - Upload `food_yolo_v1.onnx` lên S3 `gym3d-assets-5d0aytya2fro`, cập nhật `VIGOR_FOOD_MODEL_SHA256`, deploy deployment `cca50834-8770-4493-8f17-3f0b6bf5a6c8` trạng thái **`SUCCESS`**.
+   - Kiểm tra trực tiếp `https://vigorai-api-production.up.railway.app`: `GET /api/v1/ai/food-model/info` trả `yolov8s-gymfood-v1.7`, `100` lớp, `catalog_size = 103`, `stub_fallback_enabled: false`; `POST /api/v1/ai/food-analyze` qua HTTPS nhận chuẩn **`6/6` ảnh nước uống** (`Kirin1 64.9%`, `7Up 85.9%`, `Kirin3 40.3%`, `Coca-Cola 87.3%`, `Sting 79.6%`, `Revive 69.1%`) và **`10/10` lớp mới đại diện** (`STIR_FRIED_BEEF 78.8%`, `BOILED_CHICKEN_BREAST 95.7%`, `BANH_BEO_BOT_LOC 74.7%`, `BANH_TRANG_NUONG 84.6%`, `SUSHI_ROLL 87.0%`, `WATERMELON 90.4%`, `DRAGON_FRUIT 88.1%`, `CARROT_VEG 87.1%`, `DRINK_SOY_NUT_MILK 66.6%`, `DRINK_WINE_CIDER 86.8%`).
+
+### Kiểm tra sau sửa đổi
+- `prepare_dataset.py` (`model_b_v9`): `100/100` lớp hoạt động, `0` lỗi bbox, `0` rò rỉ dữ liệu.
+- `evaluate_model.py` (ONNX CPU, `1.538` ảnh `test`): **6/6 KPI PASS** (`mAP@0.5 = 0.9261`, `P = 0.8595`, `R = 0.8803`, `F1 = 0.8698`, `infer = 120.79 ms`).
+- `pytest backend/tests/test_ai_api.py -q`: `35 passed in 2.46s`.
+- Live Railway HTTPS (`food-model/info` & `food-analyze`): pass (`6/6` nước uống + `10/10` lớp mới).
+
+---
+
+## Phiên M4-08 (gốc: Phiên 48 (nhánh vu: Phiên 47)) — 2026-11-27 22:25 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+
+### Mục tiêu & Ngữ cảnh
+- Mở rộng **AI Model B** lên **`v1.6` (`69/69` lớp hoạt động)** để phủ kín 2 lớp bị bỏ trống từ trước (`BROWN_RICE`, `SWEET_POTATO`), 8 món ăn Gym/healthy đã có trong `FOOD_CATALOG_SEED` (`AVOCADO`, `CUCUMBER`, `CHERRY_TOMATO`, `LEAN_PORK`, `ALMONDS`, `OATMEAL`, `GREEK_YOGURT`, `WHEY_SHAKE`) và 3 nhóm đồ uống phổ biến (`DRINK_COCONUT_WATER`, `DRINK_YOGURT_PROBIOTIC`, `DRINK_BEER`).
+
+### Việc đã làm & Quyết định kỹ thuật
+1. **Mở rộng danh mục & backend AI Model B (`69` lớp, `77` catalog items):**
+   - Cập nhật [food_classes.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/food_classes.py) từ 58 lên **69 lớp (`0..68`)** và chuyển alias `"almond"` sang lớp riêng `ALMONDS`.
+   - Cập nhật `EXTENDED_BEVERAGE_SNACK_CATALOG` trong [ai_food_yolo.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/app/services/ai_food_yolo.py) thêm dinh dưỡng chuẩn theo `100 ml` cho `DRINK_COCONUT_WATER`, `DRINK_YOGURT_PROBIOTIC`, `DRINK_BEER`; cập nhật unit test trong [test_ai_api.py](file:///C:/Users/ASUS/Downloads/VigorAI/backend/tests/test_ai_api.py).
+2. **Làm sạch dữ liệu và build dataset `model_b_v8` (`13.648` ảnh, `69/69` lớp hoạt động):**
+   - Sau vòng thử nghiệm đầu phát hiện một số lớp bổ sung từ `FoodSeg103` (`hanamaki baozi`, `pork`, `avocado`, `tomato`, `cucumber`) và ảnh tìm kiếm tự do gây giảm `BANH_BAO` / `GRILLED_CHICKEN_BREAST` / Kirin Latte nền sáng, đã tinh chỉnh [fetch_open_datasets.py](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/model_b_food_yolo/fetch_open_datasets.py): loại bỏ 5 lớp `FoodSeg103` gây nhiễu (`3.099` ảnh sạch còn lại) và dùng hoàn toàn các bộ chuẩn HuggingFace (`TeeA/nutrition5k-food-name-gemini`, `henningheyen/LVIS_Fruits_And_Vegetables`, `SunnyAgarwal4274/Food_Ingredients`, `ethz/food101 pork_chop`, `c2p-cmd/hass_avocado`, `stperez/beverages Beer`, `Open Food Facts Search v3`, Wikimedia `Category:Oatmeal` → `3.052` ảnh sạch).
+   - Build và xác thực [model_b_v8_dataset_report.json](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/evaluation_reports/model_b_v8_dataset_report.json): **`10.275` train / `2.251` val / `1.122` test** (`13.648` ảnh), **`69/69` lớp có dữ liệu**, `0` lỗi bbox, `0` rò rỉ dữ liệu giữa các tập.
+3. **Train Colab T4 GPU, đánh giá ONNX CPU & kiểm thử an toàn đồ uống:**
+   - Fine-tune `20 epochs` trên Google Colab **Tesla T4 GPU** (warm-start từ checkpoint `nc=69`, không reset head), xuất `best.pt` (`sha256: 1c18a18f...`) và `best.onnx` (`sha256: bafffc3a...`, `44.85 MB`).
+   - Đánh giá ONNX Runtime (CPU) trên toàn bộ **`1.122` ảnh `test`** ([model_b_v1_6_onnx_eval.json](file:///C:/Users/ASUS/Downloads/VigorAI/ai_research/evaluation_reports/model_b_v1_6_69classes/model_b_v1_6_onnx_eval.json)):
+     - **`mAP@0.5 = 0.8738`**, **`Precision = 0.8369`**, **`Recall = 0.7951`**, **`F1 = 0.8154`** (`conf=0.3`), **`CPU infer mean = 88.82 ms`** (`p50 = 88.0 ms`, `p95 = 98.0 ms`) — đạt toàn bộ KPI.
+     - Các lớp phục hồi & bật mới nổi bật: `BANH_BAO` (`0.995`), `BROWN_RICE` (`0.895`), `DRINK_CITRUS_SODA` (`0.995`), `DRINK_COLA` (`0.993`), `DRINK_ENERGY` (`0.992`), `GREEK_YOGURT` (`0.969`), `DRINK_COCONUT_WATER` (`0.925`), `WHEY_SHAKE` (`0.919`), `DRINK_YOGURT_PROBIOTIC` (`0.909`), `DRINK_BEER` (`0.906`), `ALMONDS` (`0.837`), `OATMEAL` (`0.810`), `GRILLED_CHICKEN_BREAST` (`0.804`), `LEAN_PORK` (`0.798`).
+   - `pytest backend/tests/test_ai_api.py -v`: **`35 passed`**.
+   - Kiểm thử 5 ảnh nước uống thực tế + Revive: `OVERALL_BEVERAGE_SAFETY_PASS: True` (`0` miss `0 kcal` / `0` nhầm sang `CHOCOLATE_CANDY`).
+4. **Triển khai Railway Production & xác minh trực tiếp HTTPS:**
+   - Upload `food_yolo_v1.onnx` lên S3 `gym3d-assets-5d0aytya2fro`, cập nhật `VIGOR_FOOD_MODEL_SHA256`, deploy deployment `b85b55f1-1b91-46d6-a24f-c4a52c4b9941` trạng thái **`SUCCESS`**.
+   - Kiểm tra live `https://vigorai-api-production.up.railway.app`: `GET /api/v1/ai/food-model/info` trả `yolov8s-gymfood-v1.6`, `69` classes, `77` catalog, `stub_fallback_enabled: false`; `POST /api/v1/ai/food-analyze` qua HTTPS nhận chuẩn cả 5 ảnh nước uống (`Kirin img1 78.8%`, `7Up img2 54.3%`, `Kirin img3 50.2%`, `Cola img4 81.2%`, `Sting img5 72.5%`) lẫn các món mới (`SWEET_POTATO 92.3%`, `GREEK_YOGURT 89.8%`, `DRINK_COCONUT_WATER 89.5%`, `WHEY_SHAKE 89.5%`, `AVOCADO 88.4%`, `BROWN_RICE 85.3%`, `DRINK_BEER 83.8%`).
+
+### Kiểm tra sau sửa đổi
+- `prepare_dataset.py --validate-only`: pass (`69/69` lớp, 0 lỗi).
+- `pytest backend/tests/test_ai_api.py -v`: `35 passed in 3.29s`.
+- Live HTTPS `GET /api/v1/ai/food-model/info` & `POST /api/v1/ai/food-analyze`: pass.
+
+---
+
+## Phiên M4-07 (gốc: Phiên 46) — 2026-11-27 15:35 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10` (`[x]`)
+- **Mục tiêu phiên:** Xử lý triệt để hiện tượng bỏ sót chai nước đơn trên nền trắng thương mại điện tử (Coca-Cola `0 kcal`) và nhận nhầm nước đóng chai/lon (Sting đỏ, Kirin Latte) thành `Sô-cô-la / Kẹo ngọt` (`CHOCOLATE_CANDY`) từ 5 ảnh test thực tế của người dùng; nâng cấp AI Model B lên **`yolov8s-gymfood-v1.5` (`58` lớp / `56` lớp hoạt động)** đạt toàn bộ **6/6 KPI**, deploy nóng lên Railway Production và build lại `VigorAI-test-ai.apk`.
+- **Những file đã tạo / chỉnh sửa (`0` file `[LOCKED STUB]` và `0` file `M3` bị chạm):**
+  - `ai_research/model_b_food_yolo/{food_classes.py,fetch_open_datasets.py,prepare_dataset.py}`, `ai_research/SOURCES.md`:
+    - Mở rộng `CORE_CLASSES_V1` lên **58 lớp** (`50..57`: `DRINK_COLA`, `DRINK_CITRUS_SODA`, `DRINK_ENERGY`, `DRINK_SPORTS_ISOTONIC`, `DRINK_BOTTLED_TEA`, `DRINK_BOTTLED_COFFEE`, `DRINK_MILK_CARTON`, `DRINK_MINERAL_WATER`), tăng `MAX_CLASSES = 70` trong `prepare_dataset.py`, giữ nguyên alias `"tea"` ở `COFFEE_MILK_TEA` để không lẫn ly trà nóng với trà đóng chai.
+    - Nâng cấp `fetch_soda_bottles` giữ nguyên 4 nhãn gốc (`soda-bottles`, `coca-cola`, `fanta`, `sprite`) + trích `420` crop chai đơn góc thực tế; bổ sung `estimate_beverage_bbox()` + `fetch_branded_beverages` (`stperez/beverages` MIT + Open Food Facts Search v3 CC-BY-SA-3.0 kèm biến thể nền trắng TMĐT & nền phòng thiếu sáng); dựng `model_b_v7` (**11.919 ảnh**: `9.034 train / 1.926 val / 959 test`, `56/58` lớp hoạt động, `0` lỗi bbox, `0` rò rỉ augment).
+  - `backend/app/services/ai_food_yolo.py`: Bổ sung `8` mục đồ uống nhãn hiệu vào `EXTENDED_BEVERAGE_SNACK_CATALOG` (trong đó `DRINK_MINERAL_WATER` trả `0 kcal`), nâng tổng catalog lên **74 mục**.
+  - `mobile/lib/features/health/food_scan/{data/food_scan_repository.dart,presentation/food_scan_screen.dart}`: Cập nhật `isBeverage` nhận mọi mã `DRINK_*` và sửa tiêu đề bữa lưu dùng `${e.unitLabel}` (`ml` cho đồ uống thay vì `g`).
+  - `backend/ai_models/model_b_manifest.json`, `backend/tests/test_ai_api.py`, `ai_research/evaluation_reports/{model_b_v7_dataset_report.json,model_b_v1_5_56classes/}`: Huấn luyện 2 nhịp trên Colab T4 (`v1_4_best.pt` 30 epochs → `mAP@0.5 = 0.8517`; boost dữ liệu cà phê chai/sữa hộp + fine-tune ấm 12 epochs → `v1.5_r2`), tích hợp `best.onnx` (`44,835,874 B`, `sha256: 9915ca567fceb166d7ea6952b8a6d45a8db21bcfd1c003da2402b8d156a48a4b`, shape `[1, 62, 8400]`) & `best.pt`.
+  - `docs/taskboard.md`, `session_log.md`: Đóng **`[x]` `T-M4-10`** (`M4: 7 / 14 Done (50.0%)`, `Tổng: 38 / 63 Done (60.3%)`).
+- **Kiểm tra / Kết quả chạy thử:**
+  - **Colab T4 (`v1.5_r2`):** **`mAP@0.5 = 0.9025`**, **`mAP@0.5:0.95 = 0.7435`**, **`Precision = 0.8912`**, **`Recall = 0.8553`**, **`F1 = 0.8729`**, `T4 infer = 8.46 ms`.
+  - **`evaluate_model.py` (`food_yolo_v1.onnx` CPU trên `959` ảnh `test`, `conf=0.30`):** Đạt **6/6 KPI** (`mAP@0.5 = 0.9023 >= 0.80`, `Precision = 0.8342 >= 0.82`, `Recall = 0.8348 >= 0.78`, `F1 = 0.8345 >= 0.80`, `infer mean = 93.83 ms < 150 ms`, `p95 = 102.0 ms`, `e2e mean = 98.73 ms`).
+  - **Kiểm thử trên 5 ảnh thực tế & TMĐT của người dùng + Revive (`verify_user_beverages_v15.py`):** Pass 100% (`0` `CHOCOLATE_CANDY` / `BANANA`, `0` ca `0 kcal`): `Coca-Cola` nền trắng `DRINK_COLA 84.0%`, `Sting` nền trắng `DRINK_ENERGY 86.1%`, `Kirin Latte` cầm tay `DRINK_BOTTLED_COFFEE 66.9%`, `Kirin Latte` nền sáng `44%–53%`, `7Up` lon xanh `65%–68%`, `Revive` `DRINK_SPORTS_ISOTONIC 64.4%`.
+  - `pytest backend/tests/test_ai_api.py -v`: **35 / 35 PASS** (thêm test `test_branded_beverages_and_zero_calorie_mineral_water`).
+- **Việc cần làm ở phiên kế tiếp:**
+  - Bổ sung ảnh thực tế cho 2 lớp còn thiếu (`BROWN_RICE`, `SWEET_POTATO`) và tiếp tục **AI Model C** (`T-M4-05`, `T-M4-07`, `T-M4-08`).
+
+---
+
+## Phiên M4-06 (gốc: Phiên 44) — 2026-11-26 21:16 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-09` (`[x]`), `T-M4-10` (`[~]`)
+- **Mục tiêu phiên:** Tải thêm dữ liệu món ăn Việt Nam còn thiếu từ `jeandeanny/vn-food-combined-2026`, nâng cấp AI Model B từ `40` lên đủ **`50` lớp (`yolov8s-gymfood-v1.4`, `48/50` lớp hoạt động, `9.286` ảnh)** — vừa tăng gấp 5 lần ảnh cho `GOI_CUON_NEM`, `BANH_CUON`, `BANH_GIO`, vừa bật thêm **10 món Việt phổ biến** (`Canh chua cá lóc`, `Bánh xèo`, `Bún riêu`, `Hủ tiếu`, `Bánh bao`, `Bánh chưng/tét`, `Thịt kho tàu`, `Cá kho tộ`, `Mì Quảng/Cao lầu`, `Cơm gà xối mỡ`) rồi deploy nóng lên Railway Production.
+- **Những file đã tạo / chỉnh sửa (`0` file `[LOCKED STUB]` và `0` file `M3` bị chạm):**
+  - `ai_research/model_b_food_yolo/fetch_open_datasets.py`, `food_classes.py`, `ai_research/SOURCES.md`: Bổ sung `fetch_vn_food_combined` + `estimate_dish_bbox()` (saliency màu + Sobel trích `3.070` ảnh từ `12.128` mẫu `jeandeanny/vn-food-combined-2026`, tự xóa từng parquet shard sau xử lý); mở rộng `CORE_CLASSES_V1` lên **50 lớp** (`40..49`: `CANH_CHUA_CA`, `BANH_XEO`, `BUN_RIEU`, `HU_TIEU`, `BANH_BAO`, `BANH_CHUNG_TET`, `THIT_KHO_TRUNG`, `CA_KHO_TO`, `MI_QUANG_XAO`, `COM_GA_XOI_MO`); dựng `model_b_v6` (**9.286 ảnh**: `7.179 train / 1.406 val / 701 test`, `48/50` lớp hoạt động, `0` lỗi bbox, `0` rò rỉ augment).
+  - `backend/app/services/ai_food_yolo.py`: Bổ sung `9` mục món Việt mới vào `EXTENDED_BEVERAGE_SNACK_CATALOG` (`CANH_CHUA_CA` dùng sẵn trong `FOOD_CATALOG_SEED`), nâng tổng catalog API lên **66 món** với khoảng calo `~min – max kcal`.
+  - `backend/ai_models/model_b_manifest.json`, `backend/tests/test_ai_api.py`, `ai_research/evaluation_reports/model_b_v6_dataset_report.json`, `ai_research/evaluation_reports/model_b_v1_4_48classes/`: Fine-tune `30 epochs` trên Colab T4 (`v1_3_best.pt` → `v1.4`), tích hợp `best.onnx` (`44,823,290 B`, `sha256: 0258abaed54cf0670b520cf2d951ec640696fcd3e921885bb86aeb2c85d12a32`, output shape `[1, 54, 8400]`) & `best.pt` (backup bản `v1.3` tại `food_yolo_v1_3_40cls_backup.onnx`).
+  - `docs/taskboard.md`, `session_log.md`: Cập nhật số liệu `v1.4` trên `T-M4-09` (`[x]`) và `T-M4-10` (`[~]`).
+- **Kiểm tra / Kết quả chạy thử:**
+  - **Colab T4 (`30 epochs`):** `mAP@0.5 = 0.7897`, **`mAP@0.5:0.95 = 0.6181 >= 0.58`**, `Precision = 0.8146`, `Recall = 0.7397`, `F1 = 0.7753`, `T4 infer = 8.55 ms`.
+  - **`evaluate_model.py` (`food_yolo_v1.onnx` trên `701` ảnh `test`, `conf=0.30`):** **`mAP@0.5 = 0.7987`** (tăng **`+10.83%`** so với `v1.3`), **`Precision = 0.8129`**, **`Recall = 0.7388`**, **`F1 = 0.7740`** (tại `conf=0.40`: `P = 0.838`, `F1 = 0.7769`). Nổi bật trên ONNX: `GOI_CUON_NEM 98.4%`, `BANH_XEO 98.0%`, `BOTTLED_DRINK 95.8%`, `RAU_MUONG_XAO 95.6%`, `BANH_CHUNG_TET 94.9%`, `BANH_BAO 94.8%`, `BANH_GIO 94.0%`, `CA_KHO_TO 93.7%`, `COM_GA_XOI_MO 91.2%`, `BUN_BO_HUE 90.4%`, `THIT_KHO_TRUNG 90.3%`, `BUN_RIEU 89.4%`, `BANH_CUON 84.2%`, `CANH_CHUA_CA 79.3%`, `MI_QUANG_XAO 74.9%`, `HU_TIEU 67.3%`.
+  - `python -m pytest backend/tests/test_ai_api.py -v`: **34 / 34 PASS** với trọng số `v1.4` thật.
+  - **Live Railway (`1a927ccd-b0ae-4daa-92b0-e62e7c7b411a` `[SUCCESS]`):** `/food-model/info` trả `model_version: "yolov8s-gymfood-v1.4"`, `50` classes, `catalog_size: 66`, `stub_fallback_enabled: false`; smoke-test HTTPS **8 / 8 PASS** (`BANH_XEO 91.5%`, `BUN_RIEU 86.3%`, `HU_TIEU 97.9%`, `CANH_CHUA_CA 49.2%`, `THIT_KHO_TRUNG 98.4%`, `BANH_CUON 96.6%`, `GOI_CUON_NEM 69.4%`, `BOTTLED_DRINK 88.6%`).
+- **Việc cần làm ở phiên kế tiếp:**
+  - Chụp thêm vài chục ảnh thật cho 2 lớp `0` ảnh còn lại (`BROWN_RICE` Cơm gạo lứt, `SWEET_POTATO` Khoai lang luộc) và đẩy nhẹ `mAP@0.5` từ `0.7987` lên `>= 0.80` để đóng `[x]` `T-M4-10`.
+  - Triển khai **AI Model C** (`T-M4-05`, `T-M4-07`, `T-M4-08`).
+
+---
+
+## Phiên M4-05 (gốc: Phiên 43 (M4) — Model B v1.3 40 lớp) — 2026-11-26 17:05 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-09` (`[x]`), `T-M4-10` (`[~]`)
+- **Mục tiêu phiên:** Hoàn tất mở rộng Dataset Đợt 2 (`model_b_v5` — **40 lớp / 38 lớp hoạt động, 7.656 ảnh**) bằng cách bật toàn bộ nhóm món Việt có sẵn (`Bún bò Huế`, `Cơm chiên`, `Xôi`, `Gỏi cuốn / Chả giò`, `Bún đậu`, `Cháo lòng / Cháo thịt`, `Bánh cuốn`, `Bánh giò`, `Cốm`, `Rau muống xào`), đóng `[x]` `T-M4-09`, fine-tune **`yolov8s-gymfood-v1.3`** trên Colab T4, đánh giá ONNX CPU và deploy nóng lên Railway Production (tự động tương thích bản APK `v1.2` đang chạy trên điện thoại).
+- **Những file đã tạo / chỉnh sửa (`0` file `[LOCKED STUB]` và `0` file `M3` bị chạm):**
+  - `ai_research/model_b_food_yolo/food_classes.py`, `ai_research/SOURCES.md`: Mở rộng `CORE_CLASSES_V1` từ `30` lên **40 lớp** (`30..39`: `RAU_MUONG_XAO`, `BUN_BO_HUE`, `COM_CHIEN`, `XOI_MAN`, `GOI_CUON_NEM`, `BUN_DAU`, `CHAO_THIT`, `BANH_CUON`, `BANH_GIO`, `COM_XANH`) + gộp thêm alias cho `FRIED_EGG` (`telur-dadar`) và `BUN_CHA` (`Grilled Pork Vermicelli`); dựng `model_b_v5` (**7.656 ảnh**: `6.104 train / 1.034 val / 518 test`, `38/40` lớp hoạt động, `0` lỗi bbox, `0` rò rỉ augment).
+  - `backend/app/services/ai_food_yolo.py`: Bổ sung `9` mục món Việt mới vào `EXTENDED_BEVERAGE_SNACK_CATALOG` (`RAU_MUONG_XAO` dùng sẵn trong `FOOD_CATALOG_SEED`), nâng tổng catalog API lên **57 món** với khoảng calo `~min – max kcal`.
+  - `backend/ai_models/model_b_manifest.json`, `backend/tests/test_ai_api.py`, `ai_research/evaluation_reports/model_b_v5_dataset_report.json`, `ai_research/evaluation_reports/model_b_v1_3_38classes/`: Tích hợp trọng số `best.onnx` (`44,807,625 B`, `sha256: 0a0e3a9a2e16ced96ed463768f0a7323ff13c6f8d3ed1b75b01a2a92adf7f386`, output shape `[1, 44, 8400]`) & `best.pt` (backup bản `v1.2` tại `food_yolo_v1_2_30cls_backup.onnx`); lưu đầy đủ báo cáo Colab + ONNX CPU.
+  - `docs/taskboard.md`, `session_log.md`: Đóng **`[x]` `T-M4-09`** (`M4: 6 / 14 Done (42.9%)`, `Tổng: 37 / 63 Done (58.7%)`), cập nhật thông số `v1.3` cho `T-M4-10` (`[~]`).
+- **Kiểm tra / Kết quả chạy thử:**
+  - `evaluate_model.py` (`food_yolo_v1.onnx` trên CPU, `518` ảnh `test` của `model_b_v5`, `conf=0.30`): **`mAP@0.5 = 0.6904`** (tăng `+9.26%` so với `v1.2`), **`Precision = 0.7979`**, **`Recall = 0.7443`**, **`F1 = 0.7702`** (ở `conf=0.35` đạt `F1 = 0.7711`, `P = 0.8189`), **`CPU inference mean = 90.36 ms`** (`p50 = 88.0 ms`, `p95 = 120.0 ms < 150 ms`), `e2e mean = 95.86 ms`. Nổi bật: `BOILED_EGG 99.5%`, `BOTTLED_DRINK 96.8%`, `COM_TAM_SUON 96.7%`, `RAU_MUONG_XAO 96.2%`, `BUN_CHA 94.1%`, `SALMON_FILLET 92.8%`, `COM_XANH 89.5%`, `FRENCH_FRIES 86.3%`, `TOFU 83.8%`, `BEEF_PHO 78.3%`, `BUN_DAU 77.8%`, `COFFEE_MILK_TEA 77.1%`, `COM_CHIEN 74.7%`, `XOI_MAN 73.6%`, `BUN_BO_HUE 70.2%`.
+  - `python -m pytest backend/tests/test_ai_api.py -v`: **34 / 34 PASS** với trọng số `v1.3` thật.
+  - **Live Railway (`26853a72-4c9f-4f0a-87c4-a32932cac3cc` `[SUCCESS]`):** `GET /api/v1/ai/food-model/info` trả `model_version: "yolov8s-gymfood-v1.3"`, `40` classes, `catalog_size: 57`, `stub_fallback_enabled: false`; `POST /api/v1/ai/food-analyze` nhận diện chính xác `BUN_DAU` (`94.6%`), `RAU_MUONG_XAO` (`94.8%`), `COM_CHIEN` (`59.6%`), `XOI_MAN` (`48.0%`), `BOTTLED_DRINK` kèm `~min – max kcal`.
+- **Việc cần làm ở phiên kế tiếp:**
+  - Chụp/gom thêm dữ liệu thật cho 2 lớp `0` ảnh (`BROWN_RICE`, `SWEET_POTATO`), 3 lớp ít ảnh (`GOI_CUON_NEM`, `BANH_CUON`, `BANH_GIO`) và chai nước/snack thương hiệu VN để đẩy `mAP@0.5 >= 0.80` chốt `T-M4-10`.
+  - Triển khai **AI Model C** (`T-M4-05`, `T-M4-07`, `T-M4-08`).
+
+---
+
+## Phiên M4-04 (gốc: Phiên 41) — 2026-11-25 20:35 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-06` (`[x]`)
+- **Mục tiêu phiên:** Tích hợp trọng số **Model B v1.1 (`yolov8s-gymfood-v1.1`, 16/18 lớp)** train từ Google Colab T4 vào FastAPI backend, benchmark thực tế bằng ONNX Runtime CPU trên toàn bộ 245 ảnh test, kiểm tra bounding box trực quan trên món ăn Việt Nam và đóng `[x]` `T-M4-06`.
+- **Những file đã tạo / chỉnh sửa (`0` file `[LOCKED STUB]` bị chạm):**
+  - `backend/ai_models/weights/food_yolo_v1.onnx` (`44.77 MB`, `sha256: 5407422aa1f62a266e9398fd983e13f77558e1188890d1a723f73d9c8bc46637`) & `food_yolo_v1.pt` *(không commit Git; bản 6 lớp cũ backup tại `food_yolo_v1_6cls_backup.onnx`; đã upload lên Railway Storage Bucket `gym3d-assets` tại key `ai_models/food_yolo_v1.onnx`)*.
+  - `backend/app/services/ai_food_yolo.py` & `backend/ai_models/README.md`: Bổ sung `_download_s3_uri` hỗ trợ tải trực tiếp từ Private S3 / Railway Storage Bucket (`VIGOR_FOOD_MODEL_URL=s3://...`) qua `boto3` kèm xác minh SHA-256.
+  - `ai_research/evaluation_reports/model_b_v1_1_16classes/`: Lưu trọn bộ báo cáo Colab (`model_b_v3_train_report.json`, `model_b_manifest_generated.json`, `results.png`, `confusion_matrix.png`, `confusion_matrix_normalized.png`) và báo cáo benchmark CPU (`model_b_v1_1_onnx_eval.json`).
+  - `backend/ai_models/model_b_manifest.json`: Nâng cấp lên `yolov8s-gymfood-v1.1`, cập nhật `sha256`, toàn bộ `16` lớp trong `trained_classes` và các chỉ số benchmark Colab T4 + ONNX CPU.
+  - `backend/tests/test_ai_api.py`: Cập nhật `test_real_onnx_inference_end_to_end` đọc động `model_version` từ `model_b_manifest.json` trên `8` ảnh `model_b_v3/images/test`, và bổ sung `test_service_s3_download_verifies_sha256` (`34/34 PASS`).
+  - `docs/taskboard.md`, `session_log.md`: Đóng `[x]` `T-M4-06` (`M4: 5 / 14 Done (35.7%)`, `Tổng: 35 / 63 Done (55.6%)`).
+- **Quyết định kỹ thuật / Lưu ý quan trọng:**
+  - Giữ ngưỡng `conf_threshold = 0.30` (thay vì `0.45`) vì chênh lệch F1 chỉ `+0.0021` (`0.7069` vs `0.7048`) nhưng `0.30` giữ Recall tốt hơn (`0.6448` vs `0.6131`) trên camera điện thoại.
+  - Hỗ trợ `s3://<bucket>/<key>` bằng `boto3` (`signature_version="s3v4"`, `addressing_style="virtual"`) để Railway container tải trực tiếp trọng số từ Bucket private mà không cần mở public bucket hay dùng presigned URL hết hạn.
+  - Shape ngõ ra ONNX xác nhận `[1, 22, 8400]` khớp 100% với 18 class slots của `FoodYoloService`; hai lớp ít dữ liệu (`BROWN_RICE`, `SWEET_POTATO`) và cải thiện các lớp yếu như `TOFU` sẽ xử lý trong đợt mở rộng dataset `T-M4-09`.
+- **Kiểm tra / Kết quả chạy thử:**
+  - `evaluate_model.py` (`food_yolo_v1.onnx` trên CPU, `245` ảnh `test` của `model_b_v3`, `conf=0.30`): **`mAP@0.5 = 0.7656`**, `Precision = 0.7771`, `Recall = 0.6448`, `F1 = 0.7048`; **`CPU inference mean = 82.84 ms`** (`p50 = 77.0 ms`, `p95 = 115.0 ms` `< 150 ms`), **`e2e mean = 91.13 ms`** (`p95 = 157.96 ms` `< 3.0 s`). Các món chủ lực: `BANH_MI_THIT 0.995`, `BEEF_PHO 0.995`, `BUN_CHA 0.995`, `BOILED_EGG 0.9879`, `BROCCOLI 0.9469`, `COM_TAM_SUON 0.9277`, `SALMON_FILLET 0.918`, `FRIED_EGG 0.8791`.
+  - `python -m pytest backend/tests/test_ai_api.py -v`: **34 / 34 PASS** (`2.58s`).
+  - `test_camera_local.py` trực quan hóa 3 ảnh món Việt (`BEEF_PHO` `87.2%` / `613.4 kcal` / `77ms`, `COM_TAM_SUON` `83.3%` / `1470.0 kcal` / `86ms`, `BANH_MI_THIT` `91.4%` / `1057.5 kcal` / `82ms`): bounding box ôm sát món ăn chính xác.
+  - **Live Railway Production (`https://vigorai-api-production.up.railway.app`, project `vigorai-production-ai`, Bucket `gym3d-assets`, `INSTALL_AI_DEPS=true`, `VIGOR_FOOD_ALLOW_STUB=0`):**
+    - `GET /healthz`: `200 OK` (`{"status":"ok","service":"VigorAI API"}`).
+    - `GET /api/v1/ai/food-model/info`: `200 OK` (`available: true`, `backend: "onnxruntime"`, `model_version: "yolov8s-gymfood-v1.1"`, `catalog_size: 36`, `stub_fallback_enabled: false` — container tự tải `food_yolo_v1.onnx` từ S3 Bucket private và xác minh SHA-256 thành công).
+    - `POST /api/v1/ai/food-analyze`: `BEEF_PHO` (`200 OK`, `Phở bò tái` `87.1%`, `646.3g`, `614.0 kcal`, `748 ms`), `COM_TAM_SUON` (`200 OK`, `Cơm tấm sườn nướng` `83.1%`, `875.0g`, `1470.0 kcal`, `867 ms`).
+- **Việc cần làm ở phiên kế tiếp:**
+  - Khi `M3` merge nhánh `vu` vào `main`, đồng bộ các biến `INSTALL_AI_DEPS=true`, `S3_ADDRESSING_STYLE=virtual`, `VIGOR_FOOD_MODEL_URL=s3://${{gym3d-assets.BUCKET}}/ai_models/food_yolo_v1.onnx`, `VIGOR_FOOD_MODEL_SHA256=5407422aa1f62a266e9398fd983e13f77558e1188890d1a723f73d9c8bc46637`, `VIGOR_FOOD_ALLOW_STUB=0` sang project chính `vigorai-production` (nếu dùng chung).
+  - Triển khai **AI Model C** (`T-M4-07`, `T-M4-08`) và mở rộng dataset `T-M4-09` lên 35–50 món cho `v1.2.0` (bổ sung `BROWN_RICE`, `SWEET_POTATO`, `TOFU`).
+
+---
+
+## Phiên M4-03 (gốc: Phiên 40 (M4-Model B v1.0 & Dataset v3)) — 2026-11-25 17:55 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-01` (`[x]`), `T-M4-03` (`[x]`), `T-M4-06` (`[~]`)
+- **Mục tiêu phiên:** Hoàn thiện trọn vẹn luồng Camera Quét Đồ ăn AI (`F19` / Model B): nâng cấp backend suy luận ONNX Runtime thuần không phụ thuộc PyTorch, đánh giá thực nghiệm `food_yolo_v1.onnx`, mở rộng tập dữ liệu sạch đạt 16/18 món cốt lõi (`model_b_v3`) và chuẩn bị sẵn notebook Colab train nâng cấp lên 16 lớp.
+- **Những file đã tạo / chỉnh sửa (`0` file `[LOCKED STUB]` bị chạm):**
+  - `backend/app/services/ai_food_yolo.py`: Cài đặt suy luận **ONNX Runtime thuần** (`onnxruntime + numpy + pillow`) với letterbox đúng chuẩn YOLOv8, class-aware NMS, khử trùng lặp chéo lớp (`suppress_cross_class_duplicates`, `IoU >= 0.75`), xử lý xoay ảnh EXIF điện thoại, giới hạn decompression bomb (`40 MP`), đọc `model_b_manifest.json` và tự động tải trọng số kèm xác minh SHA-256 từ `VIGOR_FOOD_MODEL_URL`.
+  - `backend/app/routers/ai.py` & `backend/app/schemas/ai_schema.py`: Bổ sung `GET /api/v1/ai/food-model/info` (`FoodModelInfoResponse`), chuẩn hóa `meal_type`, ghi log inference latency trên `POST /api/v1/ai/food-analyze`.
+  - `backend/ai_models/model_b_manifest.json` & `backend/ai_models/README.md`: Chốt manifest cho `food_yolo_v1.onnx` (`sha256: dad4c2e7...`) kèm hướng dẫn triển khai Railway/Docker.
+  - `backend/tests/test_ai_api.py`: Mở rộng lên **33 unit + ONNX + API tests** (letterbox, decode YOLOv8, cross-class suppression, EXIF rotation, remote SHA-256 verification, `/food-model/info`, end-to-end `food_yolo_v1.onnx`, `/readiness-and-overload` contract).
+  - `ai_research/model_b_food_yolo/fetch_open_datasets.py` *(mới)*, `food_classes.py`, `prepare_dataset.py` (`--max-images-per-class`), `ai_research/SOURCES.md`: Tự động tải & chuyển đổi `HoagMin/Vietnamese_StreetFood_Dataset` (CC BY 4.0) và `EduardoPacheco/FoodSeg103` (Apache 2.0) sang YOLO bbox; gộp cùng `pork-rice`, `food-detection`, `chicken` thành **`model_b_v3` (`3.048` ảnh: `2.315 train / 488 val / 245 test`, `16/18` lớp cốt lõi)** và đóng gói `ai_research/datasets/model_b_v3.zip` (`378.7 MB`).
+  - `ai_research/model_b_food_yolo/evaluate_model.py` *(mới)*, `test_camera_local.py` *(mới)*, `train_yolo.py`, `train_model_b_colab.ipynb` *(mới)*, `README.md`: Công cụ benchmark ONNX CPU, test trực quan ảnh thật, notebook Colab T4 1-click và lưu vết báo cáo tại `ai_research/evaluation_reports/model_b_v1/` & `model_b_v3_dataset_report.json`.
+  - `docs/taskboard.md`, `session_log.md`: Đóng `[x]` `T-M4-01` & `T-M4-03`, cập nhật `[~]` `T-M4-06` (`M4: 4/14 Done`, `Tổng: 34/63 Done`).
+- **Quyết định kỹ thuật / Lưu ý quan trọng:**
+  - Dùng **ONNX Runtime thuần** trên CPU cho FastAPI Production để tránh kéo PyTorch/Ultralytics nặng RAM khi deploy Railway (`Dockerfile.railway` chỉ cần `onnxruntime`, `numpy`, `pillow`), đồng thời vẫn giữ fallback `.pt` khi chạy local có `ultralytics`.
+  - Phát hiện khi `evaluate_model.py` tạo 2 `InferenceSession` song song bị tranh chấp threadpool CPU (`262 ms`), đổi về 1 session dùng chung giúp đo đúng tốc độ thực tế **`74.9 ms/ảnh`** (`p50 = 74.0 ms`, `p95 = 80.0 ms`, end-to-end **`80.13 ms`**).
+  - Không commit file trọng số `food_yolo_v1.onnx` (`44.77 MB`) và dataset lên Git (đã được `.gitignore` chặn); để chạy trên Railway Production, upload `food_yolo_v1.onnx` lên S3/Bucket rồi điền `VIGOR_FOOD_MODEL_URL` + `VIGOR_FOOD_ALLOW_STUB=0`.
+- **Kiểm tra / Kết quả chạy thử:**
+  - `python -m py_compile` toàn bộ 11 file Python M4: Exit `0`.
+  - `python -m pytest backend/tests/test_ai_api.py -v`: **33 / 33 PASS** (bao gồm `test_real_onnx_inference_end_to_end` trên ảnh thật).
+  - `evaluate_model.py` trên `food_yolo_v1.onnx` (42 ảnh `test` của `model_b_v2`): `mAP@0.5 = 0.8146`, `Precision = 0.8302`, `Recall = 0.8000`, `F1 = 0.8148`, `CPU mean = 74.9 ms`, `e2e mean = 80.13 ms` — **6/6 KPI PASS**.
+  - `prepare_dataset.py` trên `model_b_v3` (16/18 lớp): `[OK] data.yaml hop le, khong co bbox rong/lech chuan, khong ro ri giua cac tap`.
+  - Live FastAPI `uvicorn` HTTP (`VIGOR_FOOD_ALLOW_STUB=0`): `GET /openapi.json` (`200 OK`), `GET /api/v1/ai/food-model/info` (`200 OK`, `backend=onnxruntime`, `catalog=36`), `POST /api/v1/ai/food-analyze` (`200 OK`, trả về `Xà lách trộn 250.0g 50.0kcal` trong `83ms`), `GET /api/v1/ai/readiness-and-overload` (`200 OK`).
+- **Việc cần làm ở phiên kế tiếp:**
+  - Upload `ai_research/datasets/model_b_v3.zip` lên Google Drive và chạy `ai_research/model_b_food_yolo/train_model_b_colab.ipynb` (Colab T4) để nâng trọng số `food_yolo_v1.onnx` từ 6 lớp lên đủ **16/18 lớp** rồi đóng `[x]` `T-M4-06`; đồng thời triển khai `T-M4-05` & `T-M4-07` cho **Model C**.
+
+---
+
+## Phiên M4-02 (gốc: Phiên 33) — 2026-11-23 11:20 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-01` (`[~]`)
+- **Mục tiêu phiên:** Chuẩn bị pipeline dataset Model B cho dữ liệu Roboflow thật (bộ Pork rice, CC BY 4.0, 181 ảnh, `egg` = 161 khung).
+- **Những file đã tạo / chỉnh sửa (`0` file `[LOCKED STUB]` bị chạm):**
+  - `ai_research/model_b_food_yolo/prepare_dataset.py`: thêm `--map "nguồn:nhãn=CLASS"` (gán nhãn riêng từng bộ), gom bản augment Roboflow (`.rf.`) về ảnh gốc khi chia, val/test chỉ giữ 1 ảnh mỗi nhóm, validator bắt rò rỉ nhóm, báo cáo `source_class_mapping`; tên file đầu ra đổi thành `<nguồn>__<hash12>__<mã-nhóm>` (ngắn, ~40 ký tự) kèm `manifest.csv` tra ngược tên gốc. Sửa lỗi đường dẫn > 260 ký tự trên Windows (tên file Roboflow rất dài làm `FileNotFoundError`): mọi thao tác đọc file nguồn đi qua `fs()` thêm tiền tố `\\?\`. Phần Windows chưa được chạy thử trên máy Windows thật.
+  - `ai_research/model_b_food_yolo/food_classes.py`: thêm alias `plain rice`, `nasi putih` cho `WHITE_RICE` (không thêm `egg` vào alias chung vì mơ hồ giữa trứng luộc/ốp la).
+  - `ai_research/model_b_food_yolo/README.md`, `ai_research/SOURCES.md` (mới): hướng dẫn và nhật ký nguồn/giấy phép dữ liệu.
+- **Quyết định kỹ thuật / Lưu ý quan trọng:**
+  - Nhãn nguồn chung chung (`egg`) chỉ gán qua `--map` sau khi xem ảnh; bộ Pork rice là trứng hầm kiểu Thái nên chỉ là nguồn bổ sung cho `BOILED_EGG`.
+  - Bộ có augment (ví dụ foodvn: 3 bản/ảnh, xoay ±35°) có số ảnh thật chỉ ~1/3 và bbox xoay bị nới rộng; ưu tiên bộ không augment hoặc tạo version không augment qua Fork.
+  - Giải nén dataset vào `ai_research/datasets/raw/<tên>/` (bị `.gitignore` chặn), không giải nén ở gốc repo.
+- **Kiểm tra / Kết quả chạy thử:** Chạy trên 3 bộ giả kiểu Roboflow (có augment ×3): 105 nhóm ảnh gốc, 0 nhóm nằm ở nhiều tập, val/test tối đa 1 ảnh/nhóm; `--map` sai class/sai nguồn/sai định dạng đều báo lỗi rõ; chủ động chép 1 bản augment từ train sang val thì validator báo cả rò rỉ nội dung lẫn rò rỉ augment. Chưa chạy trên dữ liệu thật của nhóm.
+- **Việc cần làm ở phiên kế tiếp:** Tải thêm bộ cơm trắng và các món còn thiếu (trứng luộc, trứng ốp la, ức gà...), ghi vào `SOURCES.md`, chạy `prepare_dataset.py` với các `--map` tương ứng, đạt 8–10 lớp đủ ảnh để train `v1.0` (`T-M4-04`); song song làm `T-M4-05` (benchmark Model C).
+
+---
+
+## Phiên M4-01 (gốc: Phiên 31) — 2026-11-22 20:30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-02` (`[x]`), `T-M4-01` (`[~]`)
+- **Mục tiêu phiên:** Khởi động phần AI của M4: sinh dữ liệu Banister cho Model C và chuẩn bị pipeline dataset cho Model B.
+- **Những file đã tạo / chỉnh sửa (`0` file `[LOCKED STUB]` bị chạm):**
+  - `ai_research/model_c_readiness_ml/generate_banister_data.py`: viết lại đầy đủ (mô phỏng lịch tập 35 ngày, 12 đặc trưng, nhãn `readiness_score` + 11 nhãn `fatigue_Mat_Muscle_*`, sanity check, CLI `--check`).
+  - `ai_research/model_c_readiness_ml/README.md`, `ai_research/model_b_food_yolo/README.md`: hướng dẫn chạy.
+  - `ai_research/model_b_food_yolo/food_classes.py`: 18 lớp cốt lõi v1.0 khớp `class_code` của `food_nutrition_catalog` + bảng alias.
+  - `ai_research/model_b_food_yolo/prepare_dataset.py`: gộp nhãn, lọc bbox lỗi, khử ảnh trùng, chia 70/20/10 phân tầng, ghi `data.yaml`, kiểm tra hợp lệ.
+  - `ai_research/evaluation_reports/banister_data_report.json`: báo cáo sanity check.
+  - `docs/taskboard.md`, `session_log.md`: cập nhật tiến độ.
+- **Quyết định kỹ thuật / Lưu ý quan trọng:**
+  - **Spec mục 5.2.3 có công thức ngược chiều:** `exp(-Δt / (τ · RF))` với RF < 1 làm hồi phục NHANH hơn khi thiếu ngủ/đạm. Code dùng `exp(-Δt / (τ / RF))` đúng yêu cầu DoD "thiếu ngủ/thiếu đạm làm chậm hồi phục". Khi viết `ai_readiness_ml.py`/`feature_extractor.py` phải dùng cùng chiều này. Cần M3/nhóm sửa lại câu chữ spec.
+  - `compute_recovery_factor` chặn `protein_compliance` ở `[0, 1]` (ăn dư đạm không làm phục hồi nhanh hơn).
+  - Nhãn readiness là hàm quy tắc sinh lý + nhiễu Gauss (σ=1.5): R² rất cao trong kiểm tra nhanh chỉ chứng minh dữ liệu học được, chưa phản ánh sai số trên người thật. Cần tinh chỉnh bằng RPE thực ở `T-M4-11`.
+  - CSV sinh ra nằm ở `ai_research/datasets/model_c/` (đã bị `.gitignore` chặn); chạy lại lệnh bên dưới để tái tạo.
+  - Không tải được dataset Roboflow/Kaggle từ môi trường này (mạng bị chặn); `T-M4-01` giữ `[~]`.
+- **Kiểm tra / Kết quả chạy thử:**
+  - `python generate_banister_data.py --n-samples 15000 --seed 42 --check`: PASS; 0 vi phạm chiều phục hồi trên 2.760 ca; readiness trung bình ~75,5; tỉ lệ READY ~56% / MODERATE ~41% / REST_RECOMMENDED ~3%.
+  - `prepare_dataset.py` đã chạy thử trên dataset giả có lỗi cố ý (bbox tràn biên, quá nhỏ, polygon, ảnh trùng, lớp lạ, thiếu nhãn): lọc đúng và validator bắt được nhãn bị phá.
+- **Việc cần làm ở phiên kế tiếp:**
+  - Tải dataset thật từ Roboflow Universe/Kaggle về `ai_research/datasets/raw/`, chạy `prepare_dataset.py`, bổ sung alias theo `unmapped_source_classes`, đạt `data.yaml` 15–20 lớp rồi đóng `T-M4-01`.
+  - `T-M4-05`: viết `benchmark_models.py` (XGBoost vs LightGBM vs MLP) trên CSV Banister.
+  - `T-M4-03`: rà lại stub `ai.py`/`ai_schema.py` rồi đóng task.
+
+---
+
+### Tham chiếu các phiên phối hợp đa thành viên (giữ trong [session_log.md](./session_log.md))
+
+| Phiên trong `session_log.md` | Thành viên | Nội dung liên quan đến AI / M4 |
+| :--- | :--- | :--- |
+| `Phiên 52` (2026-11-28) | M1 + M3 + M4 | Xử lý xung đột & hợp nhất PR #24 (`vu` → `main`) — AI Model B `v1.8` + cầu nối Railway |
+| `Phiên 49` (nhánh main: Phiên 48, 2026-11-28) | M1 + M3 + M4 | Khắc phục bản `.aab` CH Play trả stub trên `vigorai-production.up.railway.app` (`T-M1-10`) |
+| `Phiên 45` (2026-11-26) | M3 + M4 | Xử lý xung đột PR #21 (`vu` → `main`), merge AI Model B `v1.4` & redeploy Railway |
+| `Phiên 42` (2026-11-26) | M4 + M1 (UI F19) | Tích hợp UI quét món ăn F19 với Model B `v1.2` (`T-M4-09`, `T-M4-10`, `T-M1-10`) |
+| `Phiên 39` (2026-11-25) | M1 + M2 + M4 | Nộp Closed Testing Play Console & merge PR #19 (`T-M4-01`) |

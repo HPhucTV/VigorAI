@@ -102,11 +102,11 @@ class _OnboardingDisclaimerScreenState
                   Icons.health_and_safety_outlined,
                   color: Colors.deepOrange,
                 ),
-                SizedBox(width: 8),
+                SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     'Xác nhận trước khi Đăng nhập',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -117,23 +117,23 @@ class _OnboardingDisclaimerScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       color: AppColors.tintedSurface(ctx, Colors.amber),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
                           OnboardingDisclaimerScreen.medicalDisclaimerText,
-                          style: TextStyle(fontSize: 12.5, height: 1.4),
+                          style: TextStyle(fontSize: AppTypography.label, height: 1.4),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpacing.sm),
                         Text(
                           OnboardingDisclaimerScreen.formulaCitationText,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: AppTypography.micro,
                             fontStyle: FontStyle.italic,
                             color: AppColors.secondaryText(ctx),
                           ),
@@ -141,7 +141,7 @@ class _OnboardingDisclaimerScreenState
                       ],
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   CheckboxListTile(
                     value: dialogAccepted,
                     contentPadding: EdgeInsets.zero,
@@ -150,7 +150,7 @@ class _OnboardingDisclaimerScreenState
                         setDialogState(() => dialogAccepted = v ?? false),
                     title: const Text(
                       'Tôi đã đọc, hiểu rõ và đồng ý với Miễn trừ Trách nhiệm Y tế.',
-                      style: TextStyle(fontSize: 13),
+                      style: TextStyle(fontSize: AppTypography.body),
                     ),
                   ),
                 ],
@@ -269,7 +269,7 @@ class _OnboardingDisclaimerScreenState
           children: [
             // Thanh dau trang tinh gon chong be layout 360dp + 1.3x
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
               child: Row(
                 children: [
                   if (_step > 0 || widget.isReconfigureMode)
@@ -287,7 +287,7 @@ class _OnboardingDisclaimerScreenState
                         child: Text(
                           'Bước ${_step + 1}/$_totalSteps',
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: AppTypography.subtitle,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -307,11 +307,11 @@ class _OnboardingDisclaimerScreenState
                       size: 20,
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xs),
                   if (!widget.isReconfigureMode)
                     TextButton(
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                         visualDensity: VisualDensity.compact,
                       ),
                       onPressed: _openQuickLoginDialog,
@@ -323,7 +323,7 @@ class _OnboardingDisclaimerScreenState
                   else
                     TextButton(
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                         visualDensity: VisualDensity.compact,
                       ),
                       onPressed: () => context.pop(),
@@ -334,13 +334,13 @@ class _OnboardingDisclaimerScreenState
             ),
             // Thanh tien do muot
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(end: (_step + 1) / _totalSteps),
                 duration: const Duration(milliseconds: 280),
                 curve: Curves.easeOutCubic,
                 builder: (_, val, __) => ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: LinearProgressIndicator(
                     value: val,
                     minHeight: 6,
@@ -350,7 +350,7 @@ class _OnboardingDisclaimerScreenState
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
 
             // Noi dung tung buoc voi hieu ung truot muot 280ms
             Expanded(
@@ -370,7 +370,7 @@ class _OnboardingDisclaimerScreenState
                 child: KeyedSubtree(
                   key: ValueKey<int>(_step),
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
                     child: _buildCurrentStepContent(context),
                   ),
                 ),
@@ -379,7 +379,7 @@ class _OnboardingDisclaimerScreenState
 
             // Thanh dieu huong duoi
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 border: Border(
@@ -398,8 +398,8 @@ class _OnboardingDisclaimerScreenState
                           : null,
                       icon: _isSaving
                           ? const SizedBox(
-                              width: 18,
-                              height: 18,
+                              width: AppSpacing.md,
+                              height: AppSpacing.md,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.check_circle_outline, size: 18),
@@ -473,19 +473,19 @@ class _OnboardingDisclaimerScreenState
       children: [
         const Text(
           'Hồ sơ Cơ thể & Avatar 3D của bạn',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Chọn giới tính và chỉ số hiện tại để hệ thống chọn Avatar 3D & tính BMR chính xác.',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppTypography.body,
             color: AppColors.secondaryText(context),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         _buildAvatarPreviewCard(context, highlightPriorityMuscles: false),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Row(
           children: [
             Expanded(
@@ -504,7 +504,7 @@ class _OnboardingDisclaimerScreenState
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: _SelectableOptionCard(
                 selected: _draft.gender == 'FEMALE',
@@ -523,10 +523,10 @@ class _OnboardingDisclaimerScreenState
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               children: [
                 _RulerSliderRow(
@@ -583,11 +583,11 @@ class _OnboardingDisclaimerScreenState
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.sm),
         Card(
           color: AppColors.tintedSurface(context, bmiColor),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Wrap(
               spacing: 10,
               runSpacing: 6,
@@ -604,7 +604,7 @@ class _OnboardingDisclaimerScreenState
                   visualDensity: VisualDensity.compact,
                   label: Text(
                     'Định hướng: ${_draft.fitnessGoalLabelVi}',
-                    style: const TextStyle(fontSize: 12),
+                    style: const TextStyle(fontSize: AppTypography.label),
                   ),
                 ),
               ],
@@ -621,24 +621,24 @@ class _OnboardingDisclaimerScreenState
       children: [
         const Text(
           'Vóc dáng & Ước lượng Tỷ lệ Mỡ',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Không cần đo máy — chỉ cần chọn dáng người gần giống bạn nhất.',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppTypography.body,
             color: AppColors.secondaryText(context),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         _buildAvatarPreviewCard(context, highlightPriorityMuscles: false),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         const Text(
           '1. Chọn tỷ lệ mỡ cơ thể ước lượng',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
@@ -670,16 +670,16 @@ class _OnboardingDisclaimerScreenState
             );
           }).toList(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
         const Text(
           '2. Tạng người (Somatotype)',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         ...Somatotype.values.map((soma) {
           final selected = _draft.somatotype == soma;
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: _SelectableOptionCard(
               selected: selected,
               icon: Icons.straighten_rounded,
@@ -699,25 +699,25 @@ class _OnboardingDisclaimerScreenState
       children: [
         const Text(
           'Kinh nghiệm & Địa điểm Tập luyện',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Hệ thống sẽ tự lọc bài tập & điều chỉnh số hiệp phù hợp với dụng cụ bạn có.',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppTypography.body,
             color: AppColors.secondaryText(context),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
         const Text(
           '1. Kinh nghiệm tập luyện',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         ...ExperienceLevel.values.map((exp) {
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: _SelectableOptionCard(
               selected: _draft.experienceLevel == exp,
               icon: Icons.military_tech_outlined,
@@ -727,15 +727,15 @@ class _OnboardingDisclaimerScreenState
             ),
           );
         }),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
         const Text(
           '2. Nơi bạn tập luyện chính',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         ...TrainingLocation.values.map((loc) {
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: _SelectableOptionCard(
               selected: _draft.trainingLocation == loc,
               icon: loc == TrainingLocation.fullGym
@@ -769,24 +769,24 @@ class _OnboardingDisclaimerScreenState
       children: [
         const Text(
           'Quỹ Thời gian & Nhóm cơ Ưu tiên',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Chạm chọn nhóm cơ muốn tập trung — bó cơ 3D sẽ phát sáng ngay lập tức.',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppTypography.body,
             color: AppColors.secondaryText(context),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.sm),
         _buildAvatarPreviewCard(context, highlightPriorityMuscles: true),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         const Text(
           '1. Số buổi / tuần & Các ngày tập',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -803,7 +803,7 @@ class _OnboardingDisclaimerScreenState
             );
           }).toList(),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: 6,
           runSpacing: 6,
@@ -831,12 +831,12 @@ class _OnboardingDisclaimerScreenState
             );
           }).toList(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
         const Text(
           '2. Thời lượng mỗi buổi',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -853,12 +853,12 @@ class _OnboardingDisclaimerScreenState
             );
           }).toList(),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpacing.md),
         const Text(
           '3. Nhóm cơ muốn ưu tiên (chọn nhiều)',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -896,35 +896,35 @@ class _OnboardingDisclaimerScreenState
       children: [
         const Text(
           'Chọn Phác đồ Tập luyện',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Tự tạo giáo án cá nhân hóa hoặc theo khung chương trình VĐV nổi tiếng.',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppTypography.body,
             color: AppColors.secondaryText(context),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         _SelectableOptionCard(
           selected: _draft.selectedProgram == ProgramChoiceType.aiCustom,
-          icon: Icons.auto_awesome,
+          icon: Icons.tune_rounded,
           title: ProgramChoiceType.aiCustom.labelVi,
           subtitle: ProgramChoiceType.aiCustom.subtitleVi,
           onTap: () => _updateDraft(
             _draft.copyWith(selectedProgram: ProgramChoiceType.aiCustom),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         const Text(
           'Hoặc chọn Chương trình Vận động viên',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         ...SmartRoutineGenerator.proProgramsCatalog.map((item) {
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: _SelectableOptionCard(
               selected: _draft.selectedProgram == item.type,
               icon: Icons.emoji_events_outlined,
@@ -951,22 +951,22 @@ class _OnboardingDisclaimerScreenState
       children: [
         const Text(
           'Phác đồ Của Riêng Bạn Đã Sẵn Sàng!',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Chương trình: ${_draft.selectedProgram.labelVi} · ${_draft.trainingLocation.shortLabelVi}',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppTypography.body,
             fontWeight: FontWeight.w600,
             color: primaryColor,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Card(
           color: AppColors.tintedSurface(context, primaryColor),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               children: [
                 Row(
@@ -979,7 +979,7 @@ class _OnboardingDisclaimerScreenState
                         color: AppColors.calorieOrange,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: _AnimatedCounterTile(
                         label: 'Đạm / ngày',
@@ -990,7 +990,7 @@ class _OnboardingDisclaimerScreenState
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
                     Expanded(
@@ -1001,7 +1001,7 @@ class _OnboardingDisclaimerScreenState
                         color: AppColors.hydrationBlue,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: _AnimatedCounterTile(
                         label: 'Ngày có tập',
@@ -1012,13 +1012,13 @@ class _OnboardingDisclaimerScreenState
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   'Carb ${macros.carbsG.round()}g · Fat ${macros.fatG.round()}g · '
                   'BMR ${_draft.bmrKcal.round()} kcal · Lịch: $dayNames (${_draft.sessionDurationMin}p)',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppTypography.label,
                     color: AppColors.secondaryText(context),
                   ),
                 ),
@@ -1026,11 +1026,11 @@ class _OnboardingDisclaimerScreenState
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Card(
           color: AppColors.tintedSurface(context, Colors.amber),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1040,7 +1040,7 @@ class _OnboardingDisclaimerScreenState
                       Icons.health_and_safety_outlined,
                       color: Colors.deepOrange,
                     ),
-                    SizedBox(width: 8),
+                    SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         'Miễn trừ Trách nhiệm Y tế',
@@ -1049,16 +1049,16 @@ class _OnboardingDisclaimerScreenState
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 const Text(
                   OnboardingDisclaimerScreen.medicalDisclaimerText,
-                  style: TextStyle(fontSize: 12.5, height: 1.4),
+                  style: TextStyle(fontSize: AppTypography.label, height: 1.4),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   OnboardingDisclaimerScreen.formulaCitationText,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: AppTypography.micro,
                     color: AppColors.secondaryText(context),
                     fontStyle: FontStyle.italic,
                   ),
@@ -1074,7 +1074,7 @@ class _OnboardingDisclaimerScreenState
           onChanged: (value) => setState(() => _accepted = value ?? false),
           title: const Text(
             'Tôi đã đọc, hiểu rõ và đồng ý với điều khoản Miễn trừ Trách nhiệm Y tế.',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            style: TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.w500),
           ),
         ),
       ],
@@ -1108,10 +1108,10 @@ class _SafeOnboarding3DStage extends StatelessWidget {
       return Container(
         height: 175,
         width: double.infinity,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: const Color(0xFF12161F),
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.stageCanvas,
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: AppColors.darkPrimary.withValues(alpha: 0.4),
           ),
@@ -1124,18 +1124,18 @@ class _SafeOnboarding3DStage extends StatelessWidget {
               size: 46,
               color: Colors.white,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'Mô hình 3D: ${avatarPreset.labelVi}',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
-                fontSize: 13.5,
+                fontSize: AppTypography.body,
               ),
               textAlign: TextAlign.center,
             ),
             if (showMuscleLegend && highlightedGroupLabels.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
@@ -1144,19 +1144,19 @@ class _SafeOnboarding3DStage extends StatelessWidget {
                     .map(
                       (label) => Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xs,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.musclePrimaryRed
                               .withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Text(
                           label,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: AppTypography.micro,
                           ),
                         ),
                       ),
@@ -1183,16 +1183,16 @@ class _SafeOnboarding3DStage extends StatelessWidget {
           top: 8,
           left: 8,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Text(
               statusBadgeText,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 11,
+                fontSize: AppTypography.micro,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1230,17 +1230,17 @@ class _SelectableOptionCard extends StatelessWidget {
             ? AppColors.tintedSurface(context, primary, lightAlpha: 0.1, darkAlpha: 0.2)
             : null,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(
             color: selected ? primary : AppColors.subtleBorder(context),
             width: selected ? 1.6 : 1.0,
           ),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1249,7 +1249,7 @@ class _SelectableOptionCard extends StatelessWidget {
                   color: selected ? primary : AppColors.secondaryText(context),
                   size: 22,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1261,17 +1261,17 @@ class _SelectableOptionCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 13.5,
+                          fontSize: AppTypography.body,
                           color: selected ? primary : null,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         subtitle,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppTypography.micro,
                           color: AppColors.secondaryText(context),
                         ),
                       ),
@@ -1328,7 +1328,7 @@ class _RulerSliderRow extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: primary,
-                fontSize: 15,
+                fontSize: AppTypography.subtitle,
               ),
             ),
           ],
@@ -1361,10 +1361,10 @@ class _AnimatedCounterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.subtleBorder(context)),
       ),
       child: Column(
@@ -1375,11 +1375,11 @@ class _AnimatedCounterTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: AppTypography.micro,
               color: AppColors.secondaryText(context),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           TweenAnimationBuilder<int>(
             tween: IntTween(begin: 0, end: targetValue),
             duration: const Duration(milliseconds: 600),
@@ -1390,7 +1390,7 @@ class _AnimatedCounterTile extends StatelessWidget {
               child: Text(
                 '$val$suffix',
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: AppTypography.title,
                   fontWeight: FontWeight.bold,
                   color: color,
                 ),

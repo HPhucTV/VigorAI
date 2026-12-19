@@ -425,22 +425,22 @@ void main() {
     });
 
     test('deduplicates duplicate exercise codes and prefers server UUID with non-stale URL', () {
-      const mockRow = ExerciseModel(
-        id: 'ex-incline_dumbbell_press',
-        code: 'INCLINE_DUMBBELL_PRESS',
-        nameVi: 'Đẩy ngực trên với tạ đơn',
-        equipmentType: 'DUMBBELL',
-        model3dGlbUrl: 'assets/3d_bundled/incline_dumbbell_press.glb',
+      const remoteMockRow = ExerciseModel(
+        id: 'ex-custom_remote_exercise',
+        code: 'CUSTOM_REMOTE_EXERCISE',
+        nameVi: 'Bài tập mở rộng từ server',
+        equipmentType: 'CABLE',
+        model3dGlbUrl: 'assets/3d_bundled/custom_remote_exercise.glb',
         assetChecksum: 'old-sha',
         primaryMuscles: [MuscleMaterialIds.chest],
       );
-      const serverRow = ExerciseModel(
+      const remoteServerRow = ExerciseModel(
         id: '11111111-2222-4333-8444-555555555555',
-        code: 'incline_dumbbell_press',
-        nameVi: 'Đẩy ngực trên với tạ đơn',
-        equipmentType: 'DUMBBELL',
+        code: 'custom_remote_exercise',
+        nameVi: 'Bài tập mở rộng từ server',
+        equipmentType: 'CABLE',
         model3dGlbUrl:
-            'https://vigorai-production.up.railway.app/api/v1/exercises/INCLINE_DUMBBELL_PRESS/glb',
+            'https://vigorai-production.up.railway.app/api/v1/exercises/CUSTOM_REMOTE_EXERCISE/glb',
         assetChecksum: 'new-sha',
         primaryMuscles: [MuscleMaterialIds.chest],
       );
@@ -449,7 +449,7 @@ void main() {
         code: 'BARBELL_BENCH_PRESS',
         nameVi: 'Đẩy ngực ngang với tạ đòn',
         equipmentType: 'BARBELL',
-        model3dGlbUrl: 'assets/3d_bundled/barbell_bench_press.glb',
+        model3dGlbUrl: 'assets/3d_bundled/clips/barbell_bench_press.glb',
         assetChecksum: 'bench-sha',
         primaryMuscles: [MuscleMaterialIds.chest],
       );
@@ -458,24 +458,24 @@ void main() {
         code: 'BARBELL_BENCH_PRESS',
         nameVi: 'Đẩy ngực ngang với tạ đòn',
         equipmentType: 'BARBELL',
-        model3dGlbUrl: 'assets/3d_bundled/barbell_bench_press.glb',
+        model3dGlbUrl: 'assets/3d_bundled/clips/barbell_bench_press.glb',
         assetChecksum: 'bench-sha',
         primaryMuscles: [MuscleMaterialIds.chest],
       );
 
       final deduped = ExerciseRepository.deduplicateByCode<ExerciseModel>(
-        const [mockRow, serverRow, benchMock, benchServer],
+        const [remoteMockRow, remoteServerRow, benchMock, benchServer],
         idOf: (e) => e.id,
         codeOf: (e) => e.code,
         urlOf: (e) => e.model3dGlbUrl,
       );
 
       expect(deduped.length, 2);
-      final incline = deduped.firstWhere(
-        (e) => e.code.toUpperCase() == 'INCLINE_DUMBBELL_PRESS',
+      final customEx = deduped.firstWhere(
+        (e) => e.code.toUpperCase() == 'CUSTOM_REMOTE_EXERCISE',
       );
-      expect(incline.id, serverRow.id);
-      expect(incline.model3dGlbUrl, serverRow.model3dGlbUrl);
+      expect(customEx.id, remoteServerRow.id);
+      expect(customEx.model3dGlbUrl, remoteServerRow.model3dGlbUrl);
 
       final bench = deduped.firstWhere(
         (e) => e.code.toUpperCase() == 'BARBELL_BENCH_PRESS',
@@ -496,11 +496,11 @@ void main() {
         b.insert(
           db.exercisesTable,
           ExercisesTableCompanion.insert(
-            id: 'ex-incline_dumbbell_press',
-            code: 'INCLINE_DUMBBELL_PRESS',
-            nameVi: 'Đẩy ngực trên với tạ đơn',
-            equipmentType: 'DUMBBELL',
-            model3dGlbUrl: 'assets/3d_bundled/incline_dumbbell_press.glb',
+            id: 'ex-custom_remote_exercise',
+            code: 'CUSTOM_REMOTE_EXERCISE',
+            nameVi: 'Bài tập mở rộng từ server',
+            equipmentType: 'CABLE',
+            model3dGlbUrl: 'assets/3d_bundled/custom_remote_exercise.glb',
             assetChecksum: 'stale-sha',
             primaryMusclesJson: '["Mat_Muscle_Chest"]',
           ),
@@ -509,11 +509,11 @@ void main() {
           db.exercisesTable,
           ExercisesTableCompanion.insert(
             id: '22222222-2222-4222-8222-222222222222',
-            code: 'INCLINE_DUMBBELL_PRESS',
-            nameVi: 'Đẩy ngực trên với tạ đơn',
-            equipmentType: 'DUMBBELL',
+            code: 'CUSTOM_REMOTE_EXERCISE',
+            nameVi: 'Bài tập mở rộng từ server',
+            equipmentType: 'CABLE',
             model3dGlbUrl:
-                'https://vigorai-production.up.railway.app/api/v1/exercises/INCLINE_DUMBBELL_PRESS/glb',
+                'https://vigorai-production.up.railway.app/api/v1/exercises/CUSTOM_REMOTE_EXERCISE/glb',
             assetChecksum: 'real-sha',
             primaryMusclesJson: '["Mat_Muscle_Chest"]',
           ),
@@ -525,7 +525,7 @@ void main() {
             code: 'BARBELL_BENCH_PRESS',
             nameVi: 'Đẩy ngực ngang với tạ đòn',
             equipmentType: 'BARBELL',
-            model3dGlbUrl: 'assets/3d_bundled/barbell_bench_press.glb',
+            model3dGlbUrl: 'assets/3d_bundled/clips/barbell_bench_press.glb',
             assetChecksum: 'bench-sha',
             primaryMusclesJson: '["Mat_Muscle_Chest"]',
           ),
@@ -537,22 +537,22 @@ void main() {
             code: 'BARBELL_BENCH_PRESS',
             nameVi: 'Đẩy ngực ngang với tạ đòn',
             equipmentType: 'BARBELL',
-            model3dGlbUrl: 'assets/3d_bundled/barbell_bench_press.glb',
+            model3dGlbUrl: 'assets/3d_bundled/clips/barbell_bench_press.glb',
             assetChecksum: 'bench-sha',
             primaryMusclesJson: '["Mat_Muscle_Chest"]',
           ),
         );
       });
 
-      final incline = await repo.getExerciseByCode('INCLINE_DUMBBELL_PRESS');
-      expect(incline, isNotNull);
-      expect(incline!.id, '22222222-2222-4222-8222-222222222222');
-      expect(incline.model3dGlbUrl, startsWith('https://'));
+      final customEx = await repo.getExerciseByCode('CUSTOM_REMOTE_EXERCISE');
+      expect(customEx, isNotNull);
+      expect(customEx!.id, '22222222-2222-4222-8222-222222222222');
+      expect(customEx.model3dGlbUrl, startsWith('https://'));
 
-      final afterIncline = await (db.select(db.exercisesTable)
-            ..where((t) => t.code.equals('INCLINE_DUMBBELL_PRESS')))
+      final afterCustom = await (db.select(db.exercisesTable)
+            ..where((t) => t.code.equals('CUSTOM_REMOTE_EXERCISE')))
           .get();
-      expect(afterIncline.length, 1);
+      expect(afterCustom.length, 1);
 
       // Simulate offline so loadExercises cleans remaining duplicate in SQLite and falls back cleanly
       dio.interceptors.add(
@@ -742,7 +742,7 @@ void main() {
       expect(WorkoutRepository.pickTodayRoutine(loadedRoutines), isNotNull);
     });
 
-    test('provides complete 4-part Vietnamese Coaching Guide for all 39 exercises', () async {
+    test('provides complete 4-part Vietnamese Coaching Guide for all 100 exercises', () async {
       final rawMock = jsonDecode(
         await rootBundle.loadString('assets/mock_json/mock_m2_exercises.json'),
       ) as Map<String, dynamic>;
@@ -751,8 +751,14 @@ void main() {
           .map(ExerciseModel.fromJson)
           .toList();
 
-      expect(allExercises.length, 39);
+      expect(allExercises.length, 100);
+      final categoryCounts = <String, int>{};
       for (final ex in allExercises) {
+        expect(
+          ExerciseCoachingGuide.hasCuratedGuide(ex.code),
+          isTrue,
+          reason: '${ex.code} missing curated Coaching Guide',
+        );
         final guide = ExerciseCoachingGuide.forExercise(ex);
         expect(guide.setupSteps, isNotEmpty, reason: ex.code);
         expect(guide.eccentricDetail.isNotEmpty, isTrue, reason: ex.code);
@@ -760,10 +766,17 @@ void main() {
         expect(guide.concentricDetail.isNotEmpty, isTrue, reason: ex.code);
         expect(guide.mindMuscleCue.isNotEmpty, isTrue, reason: ex.code);
         expect(guide.badFormDetails, isNotEmpty, reason: ex.code);
+        final cat = ExerciseRepository.categoryOf(ex);
+        categoryCounts[cat] = (categoryCounts[cat] ?? 0) + 1;
       }
+      expect(categoryCounts['GYM'], greaterThanOrEqualTo(50));
+      expect(categoryCounts['CALISTHENICS'], greaterThanOrEqualTo(20));
+      expect(categoryCounts['CARDIO'], 10);
+      expect(categoryCounts['BAND'], 2);
+      expect(ExerciseRepository.equipmentLabelVi('CARDIO'), 'Cardio / HIIT');
     });
 
-    test('all 39 mock exercises use dedicated animated 3D GLBs and upgrade cached base_mannequin rows', () async {
+    test('all 100 mock exercises bundle Hybrid clips offline and upgrade legacy SQLite rows', () async {
       final rawMock = jsonDecode(
         await rootBundle.loadString('assets/mock_json/mock_m2_exercises.json'),
       ) as Map<String, dynamic>;
@@ -772,21 +785,39 @@ void main() {
           .map(ExerciseModel.fromJson)
           .toList();
 
-      expect(allExercises.length, 39);
+      expect(allExercises.length, 100);
       for (final ex in allExercises) {
-        expect(
-          ex.model3dGlbUrl.contains('base_mannequin.glb'),
-          isFalse,
-          reason: '${ex.code} still points to static base_mannequin.glb',
-        );
+        final expectedPath = 'assets/3d_bundled/clips/${ex.code.toLowerCase()}.glb';
+        expect(ex.model3dGlbUrl, expectedPath, reason: ex.code);
+        expect(ex.isBundled, isTrue, reason: ex.code);
         expect(
           ex.clips,
           containsAll(const ['Anim_GoodForm', 'Anim_BadForm']),
           reason: '${ex.code} missing required Good/Bad animation clips',
         );
+        final assetBytes = await rootBundle.load(expectedPath);
+        expect(assetBytes.lengthInBytes, greaterThan(1024), reason: expectedPath);
+      }
+
+      // Verify both master mannequins & Three.js viewer bundle assets load cleanly
+      for (final assetPath in const [
+        'assets/3d_bundled/base_mannequin.glb',
+        'assets/3d_bundled/base_mannequin_female.glb',
+        'assets/3d_viewer/viewer.html',
+        'assets/3d_viewer/three.module.min.js',
+        'assets/3d_viewer/GLTFLoader.js',
+        'assets/3d_viewer/BufferGeometryUtils.js',
+        'assets/3d_viewer/OrbitControls.js',
+        'assets/3d_viewer/RoomEnvironment.js',
+      ]) {
+        final data = await rootBundle.load(assetPath);
+        expect(data.lengthInBytes, greaterThan(0), reason: assetPath);
       }
 
       const upgradedCodes = [
+        'BARBELL_BENCH_PRESS',
+        'BARBELL_SQUAT',
+        'PUSH_UP',
         'BARBELL_OVERHEAD_PRESS',
         'ONE_ARM_DUMBBELL_ROW',
         'GOBLET_SQUAT',
@@ -798,12 +829,12 @@ void main() {
       ];
       final byCode = {for (final ex in allExercises) ex.code.toUpperCase(): ex};
 
-      // Simulate existing device SQLite cache still holding old base_mannequin.glb rows
+      // Simulate existing device SQLite cache still holding old base_mannequin or Railway URLs
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
       await db.batch((b) {
         for (final ex in allExercises) {
-          final isOldStatic = upgradedCodes.contains(ex.code.toUpperCase());
+          final isLegacy = upgradedCodes.contains(ex.code.toUpperCase());
           b.insert(
             db.exercisesTable,
             ExercisesTableCompanion.insert(
@@ -811,12 +842,10 @@ void main() {
               code: ex.code.toUpperCase(),
               nameVi: ex.nameVi,
               equipmentType: ex.equipmentType,
-              model3dGlbUrl: isOldStatic
-                  ? 'assets/3d_bundled/base_mannequin.glb'
+              model3dGlbUrl: isLegacy
+                  ? 'https://vigorai-production.up.railway.app/api/v1/exercises/${ex.code}/glb'
                   : ex.model3dGlbUrl,
-              assetChecksum: isOldStatic
-                  ? '70ba0dbd3549311b54db5f8dcc468dc3a178f263dc801a3416e89705d44e1f18'
-                  : ex.assetChecksum,
+              assetChecksum: isLegacy ? 'legacy-sha' : ex.assetChecksum,
               primaryMusclesJson: jsonEncode(ex.primaryMuscles),
             ),
           );
@@ -850,7 +879,8 @@ void main() {
       };
       for (final code in upgradedCodes) {
         final item = refreshedByCode[code]!;
-        expect(item.model3dGlbUrl, endsWith('/api/v1/exercises/$code/glb'));
+        expect(item.model3dGlbUrl, 'assets/3d_bundled/clips/${code.toLowerCase()}.glb');
+        expect(item.isBundled, isTrue);
         expect(item.assetChecksum, byCode[code]!.assetChecksum);
         expect(item.clips, containsAll(const ['Anim_GoodForm', 'Anim_BadForm']));
       }

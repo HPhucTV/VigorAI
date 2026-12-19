@@ -1338,6 +1338,7 @@ def _aim_bone_world(
     bone_name: str,
     target_y_dir_world: Vector,
     roll_reference_z_world: Vector | None = None,
+    max_wrist_bend_deg: float = 25.0,
 ) -> None:
     import bpy  # type: ignore
 
@@ -1348,31 +1349,63 @@ def _aim_bone_world(
     rest_y = rest_rot3.col[1].to_3d().normalized()
     tgt_y = target_y_dir_world.normalized()
 
-    # Clamp wrist deviation vs Forearm so wrist never kinks sharply
+    # Clamp wrist deviation vs Forearm (allow higher bend for flat floor/dip pushups)
     if bone_name in ("Hand_L", "Hand_R"):
         cross_y = rest_y.cross(tgt_y)
         if cross_y.length > 1e-6:
             ang_y = math.acos(max(-1.0, min(1.0, rest_y.dot(tgt_y))))
-            max_bend = math.radians(14.0)
+            max_bend = math.radians(max_wrist_bend_deg)
             if ang_y > max_bend:
                 tgt_y = (Quaternion(cross_y.normalized(), max_bend) @ rest_y).normalized()
 
     rot_delta = rest_y.rotation_difference(tgt_y)
     swing_rot3 = rot_delta.to_matrix() @ rest_rot3
     new_rot3 = swing_rot3
+    effective_hand_z = roll_reference_z_world
 
     if roll_reference_z_world is not None:
-        # When orienting Hand_L/R, align parent Forearm_L/R Z smoothly to roll_reference_z_world
-        # without singular atan2 wraparound, then clamp Hand deviation <= 14 deg from Forearm
+        # Distribute forearm pronation/supination anatomically across Forearm (55%) & Wrist (45%)
+        # relative to UpperArm.Z (parallel-transported onto fore_y) so elbows & wrists never twist 140-180 deg.
         if bone_name in ("Hand_L", "Hand_R"):
             side = bone_name.split("_")[1]
+            pb_upper = arm_obj.pose.bones.get(f"UpperArm_{side}")
             pb_fore = arm_obj.pose.bones.get(f"Forearm_{side}")
             if pb_fore is not None:
                 fore_mat = arm_obj.matrix_world @ pb_fore.matrix
                 fore_y = fore_mat.col[1].to_3d().normalized()
+                ua_proj = None
+                if pb_upper is not None:
+                    ua_mat = arm_obj.matrix_world @ pb_upper.matrix
+                    ua_y = ua_mat.col[1].to_3d().normalized()
+                    ua_z = ua_mat.col[2].to_3d().normalized()
+                    q_swing = ua_y.rotation_difference(fore_y)
+                    ua_z_tr = (q_swing @ ua_z).normalized()
+                    u_p = ua_z_tr - fore_y * ua_z_tr.dot(fore_y)
+                    if u_p.length > 1e-4:
+                        ua_proj = u_p.normalized()
+
                 fref = roll_reference_z_world - fore_y * roll_reference_z_world.dot(fore_y)
-                if fref.length > 0.15:
-                    fnew_z = fref.normalized()
+                hand_z_on_fore = None
+                fnew_z = None
+                if fref.length > 0.12:
+                    ref_proj = fref.normalized()
+                    if ua_proj is not None:
+                        sin_t = fore_y.dot(ua_proj.cross(ref_proj))
+                        cos_t = max(-1.0, min(1.0, ua_proj.dot(ref_proj)))
+                        theta = math.atan2(sin_t, cos_t)
+                        max_pron = math.radians(125.0)
+                        theta_clamped = max(-max_pron, min(max_pron, theta))
+                        fnew_z = (Quaternion(fore_y, 0.55 * theta_clamped) @ ua_proj).normalized()
+                        hand_z_on_fore = (Quaternion(fore_y, theta_clamped) @ ua_proj).normalized()
+                    else:
+                        fnew_z = ref_proj
+                        hand_z_on_fore = ref_proj
+                elif ua_proj is not None:
+                    # roll_reference_z_world gan song song fore_y (vd Bicycle Crunch): can giu thang Forearm & Hand theo UpperArm
+                    fnew_z = ua_proj
+                    hand_z_on_fore = ua_proj
+
+                if fnew_z is not None:
                     fnew_x = fore_y.cross(fnew_z).normalized()
                     fnew_z = fnew_x.cross(fore_y).normalized()
                     frot3 = Matrix((fnew_x, fore_y, fnew_z)).transposed()
@@ -1386,10 +1419,14 @@ def _aim_bone_world(
                     cy2 = rest_y.cross(tgt_y)
                     if cy2.length > 1e-6:
                         ay2 = math.acos(max(-1.0, min(1.0, rest_y.dot(tgt_y))))
-                        if ay2 > math.radians(14.0):
-                            tgt_y = (Quaternion(cy2.normalized(), math.radians(14.0)) @ rest_y).normalized()
+                        max_bend2 = math.radians(max_wrist_bend_deg)
+                        if ay2 > max_bend2:
+                            tgt_y = (Quaternion(cy2.normalized(), max_bend2) @ rest_y).normalized()
+                    if hand_z_on_fore is not None:
+                        effective_hand_z = (fore_y.rotation_difference(tgt_y) @ hand_z_on_fore).normalized()
 
-        ref = roll_reference_z_world - tgt_y * roll_reference_z_world.dot(tgt_y)
+        z_src = effective_hand_z if effective_hand_z is not None else roll_reference_z_world
+        ref = z_src - tgt_y * z_src.dot(tgt_y)
         if ref.length > 1e-4:
             new_z = ref.normalized()
             new_x = tgt_y.cross(new_z).normalized()
@@ -1442,6 +1479,7 @@ def _solve_arm_grip_ik(
     elbow_pole: Vector,
     roll_z_upper: Vector,
     roll_z_lower: Vector,
+    max_wrist_bend_deg: float = 25.0,
 ) -> Vector:
     """Giai 2-bone IK + tinh chinh 1 buoc de tam nam tay om khit muc tieu (< 3 mm)."""
     wrist_target = target_grip_pos - finger_dir.normalized() * 0.050
@@ -1454,7 +1492,13 @@ def _solve_arm_grip_ik(
         roll_z_upper,
         roll_z_lower,
     )
-    _aim_bone_world(arm_obj, f"Hand_{side}", finger_dir, roll_z_hand)
+    _aim_bone_world(
+        arm_obj,
+        f"Hand_{side}",
+        finger_dir,
+        roll_z_hand,
+        max_wrist_bend_deg=max_wrist_bend_deg,
+    )
     fist_center, _, _ = _get_posed_fist_center(arm_obj, side)
     delta = target_grip_pos - fist_center
     if delta.length > 0.002:
@@ -1467,7 +1511,13 @@ def _solve_arm_grip_ik(
             roll_z_upper,
             roll_z_lower,
         )
-        _aim_bone_world(arm_obj, f"Hand_{side}", finger_dir, roll_z_hand)
+        _aim_bone_world(
+            arm_obj,
+            f"Hand_{side}",
+            finger_dir,
+            roll_z_hand,
+            max_wrist_bend_deg=max_wrist_bend_deg,
+        )
         fist_center, _, _ = _get_posed_fist_center(arm_obj, side)
     return fist_center
 
@@ -1527,8 +1577,59 @@ def _solve_two_bone_ik_world(
     joint_pos = root_pos + upper_dir * len1
     lower_dir = (target_world - joint_pos).normalized()
 
-    _aim_bone_world(arm_obj, upper_name, upper_dir, roll_z_upper)
-    _aim_bone_world(arm_obj, lower_name, lower_dir, roll_z_lower)
+    eff_roll_upper = roll_z_upper
+    eff_roll_lower = roll_z_lower
+    if upper_name in ("UpperArm_L", "UpperArm_R"):
+        # Anatomical hinge constraint: biceps/crease (+Z_local) ALWAYS faces opposite to elbow tip (+bend_dir).
+        elbow_deg = math.degrees(math.acos(max(-1.0, min(1.0, -upper_dir.dot(lower_dir)))))
+        crease_proj = (-bend_dir) - upper_dir * (-bend_dir).dot(upper_dir)
+        crease_z = crease_proj.normalized() if crease_proj.length > 1e-4 else Vector((0.0, -1.0, 0.0))
+
+        clav_z_ortho = None
+        clav_y_cur = None
+        pb_clav_ref = arm_obj.pose.bones.get(f"Clavicle_{upper_name.split('_')[1]}")
+        if pb_clav_ref is not None:
+            cm_cur = arm_obj.matrix_world @ pb_clav_ref.matrix
+            clav_y_cur = cm_cur.col[1].to_3d().normalized()
+            cz_cur = cm_cur.col[2].to_3d().normalized()
+            q_cl = clav_y_cur.rotation_difference(upper_dir)
+            cz_tr = (q_cl @ cz_cur).normalized()
+            cp = cz_tr - upper_dir * cz_tr.dot(upper_dir)
+            if cp.length > 1e-4:
+                clav_z_ortho = cp.normalized()
+
+        if elbow_deg <= 145.0 or clav_z_ortho is None:
+            auto_upper_z = crease_z
+        else:
+            t_s = max(0.0, min(1.0, (elbow_deg - 145.0) / 30.0))
+            sm = t_s * t_s * (3.0 - 2.0 * t_s)
+            ang_diff = math.atan2(
+                upper_dir.dot(crease_z.cross(clav_z_ortho)),
+                max(-1.0, min(1.0, crease_z.dot(clav_z_ortho))),
+            )
+            auto_upper_z = (Quaternion(upper_dir, ang_diff * sm) @ crease_z).normalized()
+
+        # Share subtle natural scapular roll onto Clavicle (strictly capped +-16 deg so Chest/Traps never twist!)
+        if pb_clav_ref is not None and clav_y_cur is not None and clav_z_ortho is not None:
+            sin_sh = upper_dir.dot(clav_z_ortho.cross(auto_upper_z))
+            cos_sh = max(-1.0, min(1.0, clav_z_ortho.dot(auto_upper_z)))
+            sh_ang = math.atan2(sin_sh, cos_sh)
+            if abs(sh_ang) > math.radians(172.0):
+                sx_side = 1.0 if upper_name.endswith("_L") else -1.0
+                sh_ang = math.copysign(abs(sh_ang), sx_side)
+            if abs(sh_ang) > math.radians(30.0):
+                share = max(-math.radians(20.0), min(math.radians(20.0), 0.25 * sh_ang))
+                clav_z_cur = (arm_obj.matrix_world @ pb_clav_ref.matrix).col[2].to_3d().normalized()
+                rolled_cz = (Quaternion(clav_y_cur, share) @ clav_z_cur).normalized()
+                _aim_bone_world(arm_obj, pb_clav_ref.name, clav_y_cur, rolled_cz)
+                # Refresh root_pos and upper_dir in case clavicle origin shifted slightly (clavicle head doesn't move)
+
+        eff_roll_upper = auto_upper_z
+        q_lo = upper_dir.rotation_difference(lower_dir)
+        eff_roll_lower = (q_lo @ auto_upper_z).normalized()
+
+    _aim_bone_world(arm_obj, upper_name, upper_dir, eff_roll_upper)
+    _aim_bone_world(arm_obj, lower_name, lower_dir, eff_roll_lower)
 
 
 _LAST_KEYED_QUAT: dict[str, Quaternion] = {}
@@ -3846,7 +3947,7 @@ def _pose_overhead_dumbbell_tricep_ext(arm_obj, depth: float, bad_form: bool) ->
         palm_pos = db_pos + Vector((sx * 0.048, 0.0, 0.065))
         finger_dir = Vector((-sx * 0.35, 0.15 + 0.35 * depth, 0.92 - 0.30 * depth)).normalized()
         wrist_target = palm_pos - finger_dir * 0.045
-        side_pole = Vector((sx * (0.96 if bad_form else 0.24), elbow_pole_base.y, elbow_pole_base.z)).normalized()
+        side_pole = Vector((sx * (0.96 if bad_form else 0.36), elbow_pole_base.y, elbow_pole_base.z)).normalized()
         roll_arm = Vector((0.0, -0.82, 0.57)).normalized()
         _solve_two_bone_ik_world(
             arm_obj,

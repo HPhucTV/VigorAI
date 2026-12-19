@@ -20,8 +20,17 @@ class Gym3DLibraryScreen extends ConsumerStatefulWidget {
 
 class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
   String _searchQuery = '';
+  String _selectedCategory = 'ALL';
   String _selectedEquipment = 'ALL';
   String _selectedMuscle = 'ALL';
+
+  static const _categoryFilters = <String, String>{
+    'ALL': 'Tất cả',
+    'GYM': 'Gym',
+    'CALISTHENICS': 'Calisthenics',
+    'CARDIO': 'Cardio / HIIT',
+    'BAND': 'Dây kháng lực',
+  };
 
   static const _muscleFilters = <String, String>{
     'ALL': 'Tất cả cơ',
@@ -34,6 +43,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
     MuscleMaterialIds.quads: 'Đùi trước',
     MuscleMaterialIds.hamstrings: 'Đùi sau',
     MuscleMaterialIds.glutes: 'Mông',
+    MuscleMaterialIds.calves: 'Bắp chân',
     MuscleMaterialIds.absCore: 'Bụng & Lõi',
   };
 
@@ -45,6 +55,8 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
     'CABLE': 'Máy cáp',
     'MACHINE': 'Máy tập',
     'KETTLEBELL': 'Tạ ấm',
+    'BAND': 'Dây kháng lực',
+    'CARDIO': 'Cardio / HIIT',
   };
 
   @override
@@ -72,7 +84,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                         size: 18,
                         color: primaryColor,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Text(preset.labelVi),
                     ],
                   ),
@@ -83,7 +95,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
             avatar: Icon(Icons.accessibility_new, size: 16, color: primaryColor),
             label: Text(
               avatarPreset.shortLabelVi,
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: AppTypography.label),
             ),
             visualDensity: VisualDensity.compact,
           ),
@@ -93,15 +105,15 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(Icons.error_outline,
                   size: 42, color: AppColors.warningRed),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               Text('Không thể tải kho bài tập 3D: $err'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               FilledButton(
                 onPressed: () => ref.invalidate(exercisesListProvider),
                 child: const Text('Thử lại'),
@@ -116,6 +128,10 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
             : allExercises;
 
         final filtered = visiblePool.where((e) {
+          if (_selectedCategory != 'ALL' &&
+              ExerciseRepository.categoryOf(e) != _selectedCategory) {
+            return false;
+          }
           if (_selectedMuscle != 'ALL') {
             final hitsMuscle = e.primaryMuscles.contains(_selectedMuscle) ||
                 e.secondaryMuscles.contains(_selectedMuscle);
@@ -138,7 +154,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
           children: [
             if (widget.embedded)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs),
                 child: Row(
                   children: [
                     Expanded(
@@ -148,30 +164,30 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: AppTypography.body,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     buildAvatarMenuButton(),
                   ],
                 ),
               )
             else if (FeatureFlags.isMvpClosedTesting)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
                 child: Card(
                   color: AppColors.tintedSurface(context, primaryColor),
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     child: Row(
                       children: [
                         Icon(Icons.view_in_ar, color: primaryColor),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             'Đã có sẵn ${visiblePool.length} bài tập 3D — xoay 360°, Đúng/Sai & Bản đồ cơ.',
-                            style: const TextStyle(fontSize: 13),
+                            style: const TextStyle(fontSize: AppTypography.body),
                           ),
                         ),
                       ],
@@ -180,7 +196,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
               child: Row(
                 children: [
                   Expanded(
@@ -193,7 +209,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                       onChanged: (v) => setState(() => _searchQuery = v),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   PopupMenuButton<String>(
                     tooltip: 'Lọc theo dụng cụ',
                     initialValue: _selectedEquipment,
@@ -208,8 +224,8 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                         .toList(),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 11,
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
                       ),
                       decoration: BoxDecoration(
                         color: _selectedEquipment == 'ALL'
@@ -218,7 +234,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                                 context,
                                 AppColors.telemetryCyan(context),
                               ),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(
                           color: _selectedEquipment == 'ALL'
                               ? AppColors.subtleBorder(context)
@@ -235,14 +251,14 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                                 ? AppColors.secondaryText(context)
                                 : AppColors.telemetryCyan(context),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: AppSpacing.xs),
                           Text(
                             _selectedEquipment == 'ALL'
                                 ? 'Dụng cụ'
                                 : (_equipmentFilters[_selectedEquipment] ??
                                     _selectedEquipment),
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: AppTypography.label,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -253,15 +269,34 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                 ],
               ),
             ),
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                children: _categoryFilters.entries.map((entry) {
+                  final selected = _selectedCategory == entry.key;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: ChoiceChip(
+                      label: Text(entry.value),
+                      selected: selected,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) =>
+                          setState(() => _selectedCategory = entry.key),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
                 children: _muscleFilters.entries.map((entry) {
                   final selected = _selectedMuscle == entry.key;
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
                     child: FilterChip(
                       label: Text(entry.value),
                       selected: selected,
@@ -273,7 +308,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                 }).toList(),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () async {
@@ -294,9 +329,9 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
                       )
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.lg),
                         itemCount: filtered.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
                         itemBuilder: (context, index) =>
                             _Exercise3DCard(exercise: filtered[index]),
                       ),
@@ -316,7 +351,7 @@ class _Gym3DLibraryScreenState extends ConsumerState<Gym3DLibraryScreen> {
         title: const Text('Phòng tập 3D Tương tác'),
         actions: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
             child: buildAvatarMenuButton(),
           ),
         ],
@@ -350,10 +385,10 @@ class _Exercise3DCard extends StatelessWidget {
     final cyan = AppColors.telemetryCyan(context);
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: () => context.push('/gym3d/exercise/${exercise.code}'),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
               Container(
@@ -361,14 +396,14 @@ class _Exercise3DCard extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: cyan.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
                   _iconForEquipment(exercise.equipmentType),
                   color: cyan,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,7 +411,7 @@ class _Exercise3DCard extends StatelessWidget {
                     Text(
                       exercise.nameVi,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppTypography.subtitle,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -385,7 +420,7 @@ class _Exercise3DCard extends StatelessWidget {
                         '${exercise.nameEn} · ${exercise.equipmentType}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
@@ -393,18 +428,18 @@ class _Exercise3DCard extends StatelessWidget {
                         ...exercise.primaryMuscles.map(
                           (m) => Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xs,
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.musclePrimaryRed
                                   .withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                             ),
                             child: Text(
                               MuscleMaterialIds.labelVi(m).split(' (').first,
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: AppTypography.micro,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.musclePrimaryRed,
                               ),
@@ -414,17 +449,17 @@ class _Exercise3DCard extends StatelessWidget {
                         if (exercise.hasBadFormClip)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xs,
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.primary.withValues(alpha: 0.10),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(AppRadius.md),
                             ),
                             child: const Text(
                               'Đúng / Sai 3D',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppTypography.micro,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.primary,
                               ),

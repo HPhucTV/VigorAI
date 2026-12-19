@@ -34,7 +34,7 @@ services:
   api:
     build: .
     container_name: gym3d_fastapi
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: sh -c "python -m app.db.startup && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     ports:
       - "8000:8000"
     environment:

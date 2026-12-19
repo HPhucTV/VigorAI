@@ -1,5 +1,6 @@
 // [OWNER: M1] Man hinh Quet Mon an AI Model B + Ve BBox + Thanh keo Gram + Disclaimer (T-M1-10 / F19)
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,9 @@ import '../../data/health_repository.dart';
 import '../data/food_scan_repository.dart';
 
 class FoodScanScreen extends ConsumerStatefulWidget {
-  const FoodScanScreen({super.key});
+  final FoodAnalyzeResultModel? initialResult;
+
+  const FoodScanScreen({super.key, this.initialResult});
 
   @override
   ConsumerState<FoodScanScreen> createState() => _FoodScanScreenState();
@@ -25,6 +28,12 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
   String _mealType = 'LUNCH';
   String? _errorMessage;
   FoodAnalyzeResultModel? _result;
+
+  @override
+  void initState() {
+    super.initState();
+    _result = widget.initialResult;
+  }
 
   Future<void> _pickAndAnalyze({required bool fromCamera}) async {
     setState(() {
@@ -119,7 +128,7 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
         title: const Text('Quét Món ăn AI'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
         children: [
           // Chon anh bang Android Photo Picker API (khong xin READ_MEDIA_IMAGES)
           Row(
@@ -133,7 +142,7 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                   label: const Text('Chụp món ăn'),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: FilledButton.tonalIcon(
                   onPressed: _isAnalyzing
@@ -145,7 +154,7 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
 
           // Chon bua an
           Wrap(
@@ -165,12 +174,12 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                 )
                 .toList(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Hinh anh + Bounding Box Overlay
           if (_selectedImage != null)
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: AspectRatio(
                 aspectRatio: _imageAspectRatio,
                 child: Stack(
@@ -189,7 +198,7 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               CircularProgressIndicator(color: Colors.white),
-                              SizedBox(height: 10),
+                              SizedBox(height: AppSpacing.sm),
                               Text(
                                 'AI đang nhận diện món ăn...',
                                 style: TextStyle(color: Colors.white),
@@ -207,12 +216,12 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
               constraints: const BoxConstraints(minHeight: 160),
               decoration: BoxDecoration(
                 color: AppColors.subtleSurface(context),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: AppColors.subtleBorder(context)),
               ),
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -221,7 +230,7 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                         size: 42,
                         color: AppColors.secondaryText(context),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Chụp hoặc chọn ảnh bữa ăn để AI nhận diện và ước tính dinh dưỡng.',
                         textAlign: TextAlign.center,
@@ -236,34 +245,34 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
             ),
 
           if (_errorMessage != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             Card(
               color: AppColors.tintedSurface(context, AppColors.warningRed),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Text(_errorMessage!),
               ),
             ),
           ],
 
           if (res != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             Card(
               color: AppColors.tintedSurface(context, AppColors.calorieOrange),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Ước tính: ${res.totalCaloriesRangeText}',
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: AppTypography.title,
                         fontWeight: FontWeight.bold,
                         color: AppColors.calorieOrange,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       'Đạm: ${res.totalProteinG.toStringAsFixed(1)}g · '
                       'Tinh bột: ${res.totalCarbsG.toStringAsFixed(1)}g · '
@@ -274,15 +283,41 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
 
             ...List.generate(res.detectedItems.length, (idx) {
               final item = res.detectedItems[idx];
-              final sliderMax = item.isBeverage ? 1000.0 : 600.0;
+              final sliderMin = item.isBeverage
+                  ? 10.0
+                  : (item.baseEstimatedGrams < 20.0 || item.adjustedGrams < 20.0
+                      ? 1.0
+                      : 10.0);
+              final baseMax = item.isBeverage
+                  ? 1000.0
+                  : (item.baseEstimatedGrams < 25.0 ? 200.0 : 600.0);
+              final sliderMax = math.max(
+                baseMax,
+                ((item.adjustedGrams / 50.0).ceil() * 50.0)
+                    .toDouble()
+                    .clamp(baseMax, 1500.0),
+              );
+              final span = sliderMax - sliderMin;
+              final int divisions;
+              if (sliderMin == 1.0 && sliderMax <= 200.0) {
+                divisions = span.round().clamp(1, 200);
+              } else {
+                final step = span <= 600.0 ? 5.0 : 10.0;
+                divisions = (span / step).round().clamp(1, 200);
+              }
               return Card(
-                margin: const EdgeInsets.only(bottom: 8),
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.xs,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -295,7 +330,7 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                               style: const TextStyle(fontWeight: FontWeight.bold),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           Text(
                             item.caloriesRangeText,
                             style: const TextStyle(
@@ -305,17 +340,17 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         'Ước lượng: ~${item.adjustedGrams.round()} ${item.unitLabel} · '
                         'P ${item.proteinG}g · C ${item.carbsG}g · F ${item.fatG}g',
-                        style: const TextStyle(fontSize: 13),
+                        style: const TextStyle(fontSize: AppTypography.body),
                       ),
                       Slider(
-                        value: item.adjustedGrams.clamp(20.0, sliderMax),
-                        min: 20,
+                        value: item.adjustedGrams.clamp(sliderMin, sliderMax),
+                        min: sliderMin,
                         max: sliderMax,
-                        divisions: item.isBeverage ? 49 : 58,
+                        divisions: divisions,
                         label: '${item.adjustedGrams.round()} ${item.unitLabel}',
                         onChanged: (grams) {
                           setState(() {
@@ -333,7 +368,7 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
             Card(
               color: AppColors.subtleSurface(context),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -342,12 +377,12 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                       size: 18,
                       color: AppColors.secondaryText(context),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         res.disclaimer,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppTypography.label,
                           color: AppColors.secondaryText(context),
                         ),
                       ),
@@ -356,7 +391,7 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
 
             FilledButton.icon(
               onPressed: _isSaving ? null : _saveToMealLog,
@@ -381,12 +416,7 @@ class _FoodBboxPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const palette = [
-      Color(0xFFE53935),
-      Color(0xFF00BFA5),
-      Color(0xFFFB8C00),
-      Color(0xFF1565C0),
-    ];
+    const palette = AppColors.bboxPalette;
 
     for (var i = 0; i < items.length; i++) {
       final item = items[i];
@@ -410,7 +440,7 @@ class _FoodBboxPainter extends CustomPainter {
           text: ' ${item.nameVi} ${(item.confidence * 100).round()}% ',
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 11,
+            fontSize: AppTypography.micro,
             fontWeight: FontWeight.bold,
           ),
         ),

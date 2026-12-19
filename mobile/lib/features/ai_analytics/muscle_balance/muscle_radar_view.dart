@@ -64,11 +64,11 @@ class MuscleRadarView extends ConsumerWidget {
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(analyticsSummaryProvider(30)),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
             children: [
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -76,15 +76,15 @@ class MuscleRadarView extends ConsumerWidget {
                         'Biểu đồ Radar Cân bằng 6 Nhóm cơ (30 ngày)',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                          fontSize: AppTypography.subtitle,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         'Tính theo số hiệp hiệu dụng (RPE ≥ 6.0, loại trừ Warmup)',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: AppSpacing.lg),
                       SizedBox(
                         height: 270,
                         child: RadarChart(
@@ -92,7 +92,7 @@ class MuscleRadarView extends ConsumerWidget {
                             radarShape: RadarShape.polygon,
                             tickCount: 4,
                             ticksTextStyle: TextStyle(
-                              fontSize: 10,
+                              fontSize: AppTypography.micro,
                               color: AppColors.secondaryText(context),
                             ),
                             tickBorderData: BorderSide(
@@ -107,7 +107,7 @@ class MuscleRadarView extends ConsumerWidget {
                             ),
                             titlePositionPercentageOffset: 0.20,
                             titleTextStyle: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppTypography.label,
                               fontWeight: FontWeight.w600,
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
@@ -143,7 +143,7 @@ class MuscleRadarView extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
 
               // Pull / Push Balance & Weak Muscle Advice
               Card(
@@ -175,7 +175,7 @@ class MuscleRadarView extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.sm),
               Card(
                 color: AppColors.tintedSurface(context, AppColors.calorieOrange),
                 child: ListTile(

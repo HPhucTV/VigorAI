@@ -42,7 +42,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
         title: const Text('Theo dõi Giấc ngủ'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
         children: [
           if (daily != null)
             Card(
@@ -65,20 +65,20 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                 ),
               ),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           // Nhap tay 2 cham
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Ghi nhận giấc ngủ (2 chạm)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   Row(
                     children: [
                       Expanded(
@@ -96,7 +96,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                           label: Text('Ngủ: ${_bedTime.format(context)}'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () async {
@@ -114,12 +114,12 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Tổng thời lượng: $previewHours giờ (${DailyHealthModel.classifySleepStatus(previewHours)})',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
@@ -144,7 +144,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                       }),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   FilledButton(
                     onPressed: () async {
                       await controller.logSleep(
@@ -167,20 +167,20 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Bieu do cot 7 ngay
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Biểu đồ Giấc ngủ 7 ngày gần nhất',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.subtitle),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.md),
                   if (history.isEmpty)
                     const SizedBox(
                       height: 120,
@@ -219,10 +219,10 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                                       ? iso.substring(5)
                                       : iso;
                                   return Padding(
-                                    padding: const EdgeInsets.only(top: 6),
+                                    padding: const EdgeInsets.only(top: AppSpacing.sm),
                                     child: Text(
                                       short,
-                                      style: const TextStyle(fontSize: 10),
+                                      style: const TextStyle(fontSize: AppTypography.micro),
                                     ),
                                   );
                                 },
@@ -236,8 +236,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                                 barRods: [
                                   BarChartRodData(
                                     toY: history[i].sleepHours,
-                                    width: 18,
-                                    borderRadius: BorderRadius.circular(6),
+                                    width: AppSpacing.md,
+                                    borderRadius: BorderRadius.circular(AppRadius.sm),
                                     color: history[i].sleepHours < 6.5
                                         ? AppColors.warningRed
                                         : AppColors.sleepPurple,
@@ -253,7 +253,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
             ),
           ),
           if (FeatureFlags.enableHealthConnect) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Card(
               color: AppColors.subtleSurface(context),
               child: const ListTile(

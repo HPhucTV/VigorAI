@@ -1,11 +1,14 @@
-// [OWNER: M2] Widget 3D dung chung cho Phong tap 3D (F07-F13) va Ban do Phuc hoi 3D (F23)
+// [OWNER: M2] Widget 3D Hybrid glTF-Native (Three.js Offline) dung chung cho Phong tap 3D (F07-F13) va Ban do Phuc hoi 3D (F23)
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:model_viewer_plus/model_viewer_plus.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../data/local_3d_asset_server.dart';
 
 /// 11 dinh danh Material co bap bat buoc khop 1-1 voi Blender MCP & AI Model C
 class MuscleMaterialIds {
@@ -94,7 +97,7 @@ enum BodyAvatarPreset {
     labelVi: 'Nam - Thon gầy',
     shortLabelVi: 'Nam Gầy',
     isFemale: false,
-    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_male_slim.glb',
+    mannequinAssetPath: 'assets/3d_bundled/base_mannequin.glb',
     defaultMorph: BodyMorphWeights(slim: 0.85),
     scaleX: 0.94,
     scaleY: 1.0,
@@ -116,7 +119,7 @@ enum BodyAvatarPreset {
     labelVi: 'Nam - Cơ bắp V-Taper',
     shortLabelVi: 'Nam Cơ bắp',
     isFemale: false,
-    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_male_muscular.glb',
+    mannequinAssetPath: 'assets/3d_bundled/base_mannequin.glb',
     defaultMorph: BodyMorphWeights(bodyFat: 0.05, muscleMass: 0.92),
     scaleX: 1.06,
     scaleY: 1.01,
@@ -127,7 +130,7 @@ enum BodyAvatarPreset {
     labelVi: 'Nam - Đầy đặn',
     shortLabelVi: 'Nam Đầy đặn',
     isFemale: false,
-    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_male_heavy.glb',
+    mannequinAssetPath: 'assets/3d_bundled/base_mannequin.glb',
     defaultMorph: BodyMorphWeights(bodyFat: 0.88, muscleMass: 0.22),
     scaleX: 1.09,
     scaleY: 1.0,
@@ -138,7 +141,7 @@ enum BodyAvatarPreset {
     labelVi: 'Nữ - Thon mảnh',
     shortLabelVi: 'Nữ Mảnh',
     isFemale: true,
-    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_female_slim.glb',
+    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_female.glb',
     defaultMorph: BodyMorphWeights(slim: 0.82),
     scaleX: 0.88,
     scaleY: 0.94,
@@ -160,7 +163,7 @@ enum BodyAvatarPreset {
     labelVi: 'Nữ - Mông & Đùi săn',
     shortLabelVi: 'Nữ Săn chắc',
     isFemale: true,
-    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_female_toned.glb',
+    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_female.glb',
     defaultMorph: BodyMorphWeights(slim: 0.15, muscleMass: 0.90),
     scaleX: 0.93,
     scaleY: 0.94,
@@ -171,7 +174,7 @@ enum BodyAvatarPreset {
     labelVi: 'Nữ - Đầy đặn',
     shortLabelVi: 'Nữ Đầy đặn',
     isFemale: true,
-    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_female_curvy.glb',
+    mannequinAssetPath: 'assets/3d_bundled/base_mannequin_female.glb',
     defaultMorph: BodyMorphWeights(bodyFat: 0.85, muscleMass: 0.15),
     scaleX: 0.98,
     scaleY: 0.94,
@@ -267,22 +270,88 @@ class Muscle3DViewerWidget extends StatefulWidget {
 }
 
 class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
-  dynamic _webController;
+  static const String _maleMannequinAsset = 'assets/3d_bundled/base_mannequin.glb';
+  static const String _femaleMannequinAsset =
+      'assets/3d_bundled/base_mannequin_female.glb';
+
+  late final WebViewController _webController;
+  bool _isPageReady = false;
   bool _isModelLoaded = false;
+  bool _disposed = false;
   String? _errorMessage;
-  int _reloadNonce = 0;
   Timer? _loadTimeoutTimer;
 
   @override
   void initState() {
     super.initState();
+    _webController = WebViewController()
+      ..setBackgroundColor(AppColors.stageCanvas)
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onNavigationRequest: (request) {
+            final uri = Uri.tryParse(request.url);
+            if (uri != null &&
+                (uri.host == '127.0.0.1' || uri.host == 'localhost')) {
+              return NavigationDecision.navigate;
+            }
+            return NavigationDecision.prevent;
+          },
+        ),
+      )
+      ..addJavaScriptChannel(
+        'VigorMuscleChannel',
+        onMessageReceived: (message) {
+          widget.onMuscleTap?.call(message.message);
+        },
+      )
+      ..addJavaScriptChannel(
+        'VigorStatusChannel',
+        onMessageReceived: (message) {
+          if (!mounted || _disposed) return;
+          if (message.message == 'ready') {
+            _isPageReady = true;
+            _pushStateToViewer();
+          } else if (message.message == 'loaded') {
+            _loadTimeoutTimer?.cancel();
+            setState(() {
+              _isModelLoaded = true;
+              _errorMessage = null;
+            });
+            widget.onModelLoaded?.call();
+          } else if (message.message.startsWith('error')) {
+            _loadTimeoutTimer?.cancel();
+            setState(() {
+              _errorMessage = 'Không thể tải mô hình 3D.';
+            });
+          }
+        },
+      );
+
     _startLoadWatchdog();
+    _initServerAndLoad();
+  }
+
+  Future<void> _initServerAndLoad() async {
+    try {
+      await Local3DAssetServer.instance.ensureStarted();
+      if (!mounted || _disposed) return;
+      await _webController.loadRequest(
+        Uri.parse(Local3DAssetServer.instance.resolveViewerPageUrl()),
+      );
+    } catch (_) {
+      if (!mounted || _disposed) return;
+      _loadTimeoutTimer?.cancel();
+      setState(() {
+        _errorMessage = 'Không thể khởi tạo máy chủ đồ họa 3D cục bộ.';
+      });
+    }
   }
 
   void _startLoadWatchdog() {
     _loadTimeoutTimer?.cancel();
     _loadTimeoutTimer = Timer(const Duration(seconds: 15), () {
-      if (!mounted || _isModelLoaded) return;
+      if (!mounted || _disposed || _isModelLoaded) return;
       setState(() {
         _errorMessage = 'Không thể dựng mô hình 3D. Vui lòng thử tải lại.';
       });
@@ -293,9 +362,13 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
     setState(() {
       _isModelLoaded = false;
       _errorMessage = null;
-      _reloadNonce++;
     });
     _startLoadWatchdog();
+    if (_isPageReady && Local3DAssetServer.instance.baseUri != null) {
+      _pushStateToViewer();
+    } else {
+      _initServerAndLoad();
+    }
   }
 
   static double _srgbToLinear(double c) {
@@ -303,18 +376,21 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
     return math.pow((c + 0.055) / 1.055, 2.4).toDouble();
   }
 
-  static String _orbitForPreset(CameraPreset3D preset) {
+  static String _cameraPresetName(CameraPreset3D preset) {
     switch (preset) {
       case CameraPreset3D.front:
-        return '0deg 78deg auto';
+        return 'front';
       case CameraPreset3D.side:
-        return '90deg 78deg auto';
+        return 'side';
       case CameraPreset3D.back:
-        return '180deg 78deg auto';
+        return 'back';
       case CameraPreset3D.top:
-        return '0deg 14deg auto';
+        return 'top';
     }
   }
+
+  BodyMorphWeights get _effectiveMorph =>
+      widget.bodyMorph ?? widget.avatarPreset.defaultMorph;
 
   Map<String, List<double>> _buildFullLinearColorPayload(
     Map<String, Color> overrides,
@@ -337,163 +413,40 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
     return payload;
   }
 
-  String _buildBridgeJs() {
-    final initialColors = jsonEncode(
-      _buildFullLinearColorPayload(widget.muscleColorsMap),
-    );
-    final initialAnim = jsonEncode(widget.animationName);
-    final initialSpeed = widget.playbackSpeed;
-    final initialPlaying = widget.isPlaying;
-    final initialProgress = widget.normalizedProgress;
-    final scale = Muscle3DViewerWidget.effectiveScaleFor(
-      widget.avatarPreset,
-      widget.glbAssetOrUrl,
-    );
-    final morph = widget.bodyMorph ?? BodyMorphWeights.zero;
+  Map<String, dynamic> _buildFullStatePayload() {
+    final server = Local3DAssetServer.instance;
+    final target = widget.glbAssetOrUrl.trim();
+    final isMannequinMode = target.contains('base_mannequin');
+    final isFemale = target.contains('base_mannequin_female') ||
+        (!isMannequinMode && widget.avatarPreset.isFemale);
+    final morph = _effectiveMorph;
 
-    return '''
-(function() {
-  const getMv = () => document.getElementById('vigor-mv');
-  let pendingMorph = [${morph.slim}, ${morph.bodyFat}, ${morph.muscleMass}];
-
-  window.vigorApplyColors = function(colorMap) {
-    try {
-      const mv = getMv();
-      if (!mv || !mv.model) return;
-      for (const [matName, rgba] of Object.entries(colorMap)) {
-        const mat = mv.model.getMaterialByName(matName);
-        if (!mat || !mat.pbrMetallicRoughness) continue;
-        mat.pbrMetallicRoughness.setBaseColorFactor(rgba);
-        const isNeutral = Math.abs(rgba[0] - 0.341) < 0.01 &&
-                          Math.abs(rgba[1] - 0.341) < 0.01 &&
-                          Math.abs(rgba[2] - 0.341) < 0.01;
-        if (typeof mat.setEmissiveFactor === 'function') {
-          mat.setEmissiveFactor(isNeutral ? [0, 0, 0] : [rgba[0] * 0.14, rgba[1] * 0.14, rgba[2] * 0.14]);
-        }
-      }
-    } catch (e) {}
-  };
-
-  window.vigorSetCamera = function(orbit) {
-    try {
-      const mv = getMv();
-      if (mv) mv.cameraOrbit = orbit;
-    } catch (e) {}
-  };
-
-  window.vigorSetAnim = function(animName, speed, playing) {
-    try {
-      const mv = getMv();
-      if (!mv) return;
-      mv.timeScale = speed;
-      if (animName && mv.animationName !== animName) {
-        mv.animationName = animName;
-      }
-      if (playing) {
-        if (typeof mv.play === 'function') mv.play();
-      } else {
-        if (typeof mv.pause === 'function') mv.pause();
-      }
-    } catch (e) {}
-  };
-
-  window.vigorSeekNormalized = function(norm) {
-    try {
-      const mv = getMv();
-      if (!mv) return;
-      const dur = mv.duration || 3.33;
-      const clamped = Math.max(0.0, Math.min(1.0, norm));
-      mv.currentTime = clamped * dur;
-    } catch (e) {}
-  };
-
-  window.vigorSetAvatarPreset = function(sx, sy, sz) {
-    try {
-      const mv = getMv();
-      if (!mv) return;
-      mv.scale = sx + ' ' + sy + ' ' + sz;
-    } catch (e) {}
-  };
-
-  window.vigorSetBodyMorph = function(slim, fat, muscle) {
-    pendingMorph = [slim, fat, muscle];
-    try {
-      const mv = getMv();
-      if (!mv || !mv.loaded) return;
-      const syms = Object.getOwnPropertySymbols(mv);
-      const symScene = syms.find(s => s.description === 'scene');
-      const symNeedsRender = syms.find(s => s.description === 'needsRender');
-      const scene = symScene ? mv[symScene] : null;
-      if (!scene || typeof scene.traverse !== 'function') return;
-      scene.traverse(function(node) {
-        if (!node || !node.isMesh || !Array.isArray(node.morphTargetInfluences)) return;
-        const inf = node.morphTargetInfluences;
-        if (inf.length === 0) return;
-        const dict = node.morphTargetDictionary || {};
-        const idxSlim = dict['Morph_Slim'] !== undefined ? dict['Morph_Slim'] : 0;
-        const idxFat = dict['Morph_BodyFat'] !== undefined ? dict['Morph_BodyFat'] : 1;
-        const idxMus = dict['Morph_MuscleMass'] !== undefined ? dict['Morph_MuscleMass'] : 2;
-        if (idxSlim < inf.length) inf[idxSlim] = slim;
-        if (idxFat < inf.length) inf[idxFat] = fat;
-        if (idxMus < inf.length) inf[idxMus] = muscle;
-      });
-      if (typeof scene.queueRender === 'function') scene.queueRender();
-      if (symNeedsRender) mv[symNeedsRender] = true;
-    } catch (e) {}
-  };
-
-  function bindViewer() {
-    const mv = getMv();
-    if (!mv) {
-      setTimeout(bindViewer, 100);
-      return;
-    }
-    const onLoaded = function() {
-      if (window.VigorStatusChannel) {
-        window.VigorStatusChannel.postMessage('loaded');
-      }
-      window.vigorApplyColors($initialColors);
-      window.vigorSetAvatarPreset(${scale.x}, ${scale.y}, ${scale.z});
-      window.vigorSetBodyMorph(pendingMorph[0], pendingMorph[1], pendingMorph[2]);
-      window.vigorSetAnim($initialAnim, $initialSpeed, $initialPlaying);
-      ${initialProgress != null ? 'window.vigorSeekNormalized($initialProgress);' : ''}
+    return {
+      'mode': isMannequinMode ? 'mannequin' : 'hybrid',
+      'targetUrl': isMannequinMode ? '' : server.resolveGlbHttpUrl(target),
+      'maleMannequinUrl': server.resolveGlbHttpUrl(_maleMannequinAsset),
+      'femaleMannequinUrl': server.resolveGlbHttpUrl(_femaleMannequinAsset),
+      'isFemale': isFemale,
+      'morph': [morph.slim, morph.bodyFat, morph.muscleMass],
+      'colors': _buildFullLinearColorPayload(widget.muscleColorsMap),
+      'cameraPreset': _cameraPresetName(widget.cameraPreset),
+      'animationName': widget.animationName,
+      'playbackSpeed': widget.playbackSpeed,
+      'isPlaying': isMannequinMode ? false : widget.isPlaying,
+      'normalizedProgress': widget.normalizedProgress,
     };
-    if (mv.loaded) onLoaded();
-    mv.addEventListener('load', onLoaded);
-    mv.addEventListener('error', function() {
-      if (window.VigorStatusChannel) {
-        window.VigorStatusChannel.postMessage('error');
-      }
-    });
-
-    let downX = 0, downY = 0;
-    mv.addEventListener('pointerdown', function(e) {
-      downX = e.clientX;
-      downY = e.clientY;
-    });
-    mv.addEventListener('pointerup', function(e) {
-      try {
-        const dx = e.clientX - downX;
-        const dy = e.clientY - downY;
-        if (dx * dx + dy * dy > 64) return;
-        if (typeof mv.materialFromPoint !== 'function') return;
-        const mat = mv.materialFromPoint(e.clientX, e.clientY);
-        if (mat && mat.name && mat.name.startsWith('Mat_Muscle_') && window.VigorMuscleChannel) {
-          window.VigorMuscleChannel.postMessage(mat.name);
-        }
-      } catch (_) {}
-    });
   }
-  bindViewer();
-})();
-''';
+
+  void _pushStateToViewer() {
+    if (!_isPageReady || Local3DAssetServer.instance.baseUri == null) return;
+    final payload = jsonEncode(_buildFullStatePayload());
+    _runJs('window.vigorSetState && window.vigorSetState($payload);');
   }
 
   Future<void> _runJs(String script) async {
-    final ctrl = _webController;
-    if (ctrl == null) return;
+    if (_disposed) return;
     try {
-      await ctrl.runJavaScript(script);
+      await _webController.runJavaScript(script);
     } catch (_) {
       // Ignore transient calls before WebView finishes mounting
     }
@@ -509,8 +462,11 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
         _errorMessage = null;
       });
       _startLoadWatchdog();
+      _pushStateToViewer();
       return;
     }
+
+    if (!_isPageReady) return;
 
     if (!mapEquals(oldWidget.muscleColorsMap, widget.muscleColorsMap)) {
       final payload = jsonEncode(
@@ -520,8 +476,8 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
     }
 
     if (oldWidget.cameraPreset != widget.cameraPreset) {
-      final orbit = jsonEncode(_orbitForPreset(widget.cameraPreset));
-      _runJs('window.vigorSetCamera && window.vigorSetCamera($orbit);');
+      final presetName = jsonEncode(_cameraPresetName(widget.cameraPreset));
+      _runJs('window.vigorSetCamera && window.vigorSetCamera($presetName);');
     }
 
     if (oldWidget.animationName != widget.animationName ||
@@ -540,37 +496,29 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
       );
     }
 
+    final oldMorph = oldWidget.bodyMorph ?? oldWidget.avatarPreset.defaultMorph;
+    final nextMorph = _effectiveMorph;
     if (oldWidget.avatarPreset != widget.avatarPreset) {
-      final scale = Muscle3DViewerWidget.effectiveScaleFor(
-        widget.avatarPreset,
-        widget.glbAssetOrUrl,
-      );
       _runJs(
-        'window.vigorSetAvatarPreset && window.vigorSetAvatarPreset(${scale.x}, ${scale.y}, ${scale.z});',
+        'window.vigorSetAvatar && window.vigorSetAvatar(${widget.avatarPreset.isFemale}, ${nextMorph.slim}, ${nextMorph.bodyFat}, ${nextMorph.muscleMass});',
       );
-    }
-
-    if (oldWidget.bodyMorph != widget.bodyMorph) {
-      final morph = widget.bodyMorph ?? BodyMorphWeights.zero;
+    } else if (oldMorph != nextMorph) {
       _runJs(
-        'window.vigorSetBodyMorph && window.vigorSetBodyMorph(${morph.slim}, ${morph.bodyFat}, ${morph.muscleMass});',
+        'window.vigorSetBodyMorph && window.vigorSetBodyMorph(${nextMorph.slim}, ${nextMorph.bodyFat}, ${nextMorph.muscleMass});',
       );
     }
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _loadTimeoutTimer?.cancel();
     _loadTimeoutTimer = null;
-    final ctrl = _webController;
-    _webController = null;
-    if (ctrl != null) {
-      try {
-        ctrl.runJavaScript(
-          "try{const mv=document.getElementById('vigor-mv');if(mv){mv.pause();mv.src='';}}catch(_){}",
-        );
-      } catch (_) {}
-    }
+    try {
+      _webController.runJavaScript(
+        'try{window.vigorDispose&&window.vigorDispose();}catch(_){}',
+      );
+    } catch (_) {}
     super.dispose();
   }
 
@@ -580,69 +528,20 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
       height: widget.height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: const Color(0xFF12161F),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.stageCanvas,
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Stack(
         children: [
-          ModelViewer(
-            key: ValueKey<String>('${widget.glbAssetOrUrl}#$_reloadNonce'),
-            id: 'vigor-mv',
-            src: widget.glbAssetOrUrl,
-            alt: 'Mô hình giải phẫu cơ bắp 3D VigorAI',
-            loading: Loading.eager,
-            backgroundColor: const Color(0xFF12161F),
-            cameraControls: true,
-            disablePan: true,
-            autoRotate: false,
-            interactionPrompt: InteractionPrompt.none,
-            cameraOrbit: _orbitForPreset(widget.cameraPreset),
-            interpolationDecay: 120,
-            exposure: 1.05,
-            animationName: widget.animationName,
-            autoPlay: widget.isPlaying,
-            ar: false,
-            debugLogging: false,
-            relatedJs: _buildBridgeJs(),
-            javascriptChannels: {
-              JavascriptChannel(
-                'VigorMuscleChannel',
-                onMessageReceived: (message) {
-                  widget.onMuscleTap?.call(message.message);
-                },
-              ),
-              JavascriptChannel(
-                'VigorStatusChannel',
-                onMessageReceived: (message) {
-                  if (!mounted) return;
-                  if (message.message == 'loaded') {
-                    _loadTimeoutTimer?.cancel();
-                    setState(() {
-                      _isModelLoaded = true;
-                      _errorMessage = null;
-                    });
-                    widget.onModelLoaded?.call();
-                  } else if (message.message.startsWith('error')) {
-                    _loadTimeoutTimer?.cancel();
-                    setState(() {
-                      _errorMessage = 'Không thể tải mô hình 3D.';
-                    });
-                  }
-                },
-              ),
-            },
-            onWebViewCreated: (controller) {
-              _webController = controller;
-            },
-          ),
+          WebViewWidget(controller: _webController),
           if (!_isModelLoaded)
             Positioned.fill(
               child: ColoredBox(
-                color: const Color(0xFF12161F),
+                color: AppColors.stageCanvas,
                 child: Center(
                   child: _errorMessage != null
                       ? Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -651,16 +550,16 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
                                 color: Colors.amber,
                                 size: 32,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.sm),
                               Text(
                                 _errorMessage!,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white70,
-                                  fontSize: 13,
+                                  fontSize: AppTypography.body,
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: AppSpacing.md),
                               OutlinedButton.icon(
                                 onPressed: _retryLoad,
                                 icon: const Icon(
@@ -683,12 +582,12 @@ class _Muscle3DViewerWidgetState extends State<Muscle3DViewerWidget> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             CircularProgressIndicator(strokeWidth: 2.5),
-                            SizedBox(height: 10),
+                            SizedBox(height: AppSpacing.sm),
                             Text(
                               'Đang dựng mô hình 3D...',
                               style: TextStyle(
                                 color: Colors.white70,
-                                fontSize: 12,
+                                fontSize: AppTypography.label,
                               ),
                             ),
                           ],

@@ -481,6 +481,11 @@ async def create_meal_log(
                 )
             )
         ).scalar_one_or_none()
+        if cat_item is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Món ăn trong danh mục không tồn tại.",
+            )
     elif payload.class_code:
         cat_item = (
             await db.execute(
@@ -514,22 +519,48 @@ async def create_meal_log(
         else round((cat_item.fat_per_100g if cat_item else 0.0) * factor, 1)
     )
 
-    meal = MealLog(
-        id=payload.id or uuid.uuid4(),
-        user_id=current_user.id,
-        catalog_food_id=cat_item.id if cat_item else payload.catalog_food_id,
-        meal_type=payload.meal_type.strip().upper(),
-        image_url=payload.image_url,
-        ai_detected_items=payload.ai_detected_items,
-        total_calories=total_calories,
-        protein_g=protein_g,
-        carbs_g=carbs_g,
-        fat_g=fat_g,
-        logged_at=logged_at,
-        updated_at=now_utc,
-        deleted_at=payload.deleted_at,
-    )
-    db.add(meal)
+    resolved_catalog_id = cat_item.id if cat_item else None
+    meal: MealLog | None = None
+    if payload.id is not None:
+        existing_meal = (
+            await db.execute(select(MealLog).where(MealLog.id == payload.id))
+        ).scalar_one_or_none()
+        if existing_meal is not None:
+            if existing_meal.user_id != current_user.id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Không có quyền cập nhật bữa ăn này.",
+                )
+            existing_meal.catalog_food_id = resolved_catalog_id
+            existing_meal.meal_type = payload.meal_type.strip().upper()
+            existing_meal.image_url = payload.image_url
+            existing_meal.ai_detected_items = payload.ai_detected_items
+            existing_meal.total_calories = total_calories
+            existing_meal.protein_g = protein_g
+            existing_meal.carbs_g = carbs_g
+            existing_meal.fat_g = fat_g
+            existing_meal.logged_at = logged_at
+            existing_meal.updated_at = now_utc
+            existing_meal.deleted_at = payload.deleted_at
+            meal = existing_meal
+
+    if meal is None:
+        meal = MealLog(
+            id=payload.id or uuid.uuid4(),
+            user_id=current_user.id,
+            catalog_food_id=resolved_catalog_id,
+            meal_type=payload.meal_type.strip().upper(),
+            image_url=payload.image_url,
+            ai_detected_items=payload.ai_detected_items,
+            total_calories=total_calories,
+            protein_g=protein_g,
+            carbs_g=carbs_g,
+            fat_g=fat_g,
+            logged_at=logged_at,
+            updated_at=now_utc,
+            deleted_at=payload.deleted_at,
+        )
+        db.add(meal)
     await db.commit()
     await db.refresh(meal)
     return {
@@ -595,19 +626,42 @@ async def create_supplement(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, Any]:
     now_utc = payload.updated_at or datetime.now(timezone.utc)
-    rec_id = payload.id or uuid.uuid4()
-    supp = SupplementSchedule(
-        id=rec_id,
-        user_id=current_user.id,
-        supplement_name=payload.supplement_name.strip(),
-        dosage_label=payload.dosage_label.strip(),
-        reminder_time=parse_iso_time(payload.reminder_time),
-        workout_days_only=payload.workout_days_only,
-        is_active=payload.is_active,
-        updated_at=now_utc,
-        deleted_at=payload.deleted_at,
-    )
-    db.add(supp)
+    parsed_time = parse_iso_time(payload.reminder_time)
+    supp: SupplementSchedule | None = None
+    if payload.id is not None:
+        existing_supp = (
+            await db.execute(
+                select(SupplementSchedule).where(SupplementSchedule.id == payload.id)
+            )
+        ).scalar_one_or_none()
+        if existing_supp is not None:
+            if existing_supp.user_id != current_user.id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Không có quyền cập nhật lịch nhắc thực phẩm bổ sung này.",
+                )
+            existing_supp.supplement_name = payload.supplement_name.strip()
+            existing_supp.dosage_label = payload.dosage_label.strip()
+            existing_supp.reminder_time = parsed_time
+            existing_supp.workout_days_only = payload.workout_days_only
+            existing_supp.is_active = payload.is_active
+            existing_supp.updated_at = now_utc
+            existing_supp.deleted_at = payload.deleted_at
+            supp = existing_supp
+
+    if supp is None:
+        supp = SupplementSchedule(
+            id=payload.id or uuid.uuid4(),
+            user_id=current_user.id,
+            supplement_name=payload.supplement_name.strip(),
+            dosage_label=payload.dosage_label.strip(),
+            reminder_time=parsed_time,
+            workout_days_only=payload.workout_days_only,
+            is_active=payload.is_active,
+            updated_at=now_utc,
+            deleted_at=payload.deleted_at,
+        )
+        db.add(supp)
     await db.commit()
     await db.refresh(supp)
     return {

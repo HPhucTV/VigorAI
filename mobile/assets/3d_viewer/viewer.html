@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VigorAI 3D Hybrid Viewer</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #12161F;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <script type="module">
+    import * as THREE from './three.module.min.js';
+    import { GLTFLoader } from './GLTFLoader.js';
+    import { OrbitControls } from './OrbitControls.js';
+    import { RoomEnvironment } from './RoomEnvironment.js';
+
+    const FEMALE_SCALE = 1.66 / 1.78;
+    const DEG2RAD = Math.PI / 180;
+    const CAMERA_PRESETS = {
+      front: { az: 0 * DEG2RAD, pol: 78 * DEG2RAD },
+      side:  { az: 90 * DEG2RAD, pol: 78 * DEG2RAD },
+      back:  { az: 180 * DEG2RAD, pol: 78 * DEG2RAD },
+      top:   { az: 0 * DEG2RAD, pol: 14 * DEG2RAD },
+    };
+
+    const statusChannel = () => window.VigorStatusChannel;
+    const muscleChannel = () => window.VigorMuscleChannel;
+
+    function postStatus(msg) {
+      try {
+        const ch = statusChannel();
+        if (ch && typeof ch.postMessage === 'function') {
+          ch.postMessage(String(msg));
+        }
+      } catch (_) {}
+    }
+
+    function postMuscleTap(matName) {
+      try {
+        const ch = muscleChannel();
+        if (ch && typeof ch.postMessage === 'function') {
+          ch.postMessage(String(matName));
+        }
+      } catch (_) {}
+    }
+
+    // -----------------------------------------------------------------------
+    // Renderer, Scene, Environment & Lights
+    // -----------------------------------------------------------------------
+    let disposed = false;
+    let rafId = null;
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth || 300, window.innerHeight || 300, false);
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#12161F');
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+    scene.environment = envRenderTarget.texture;
+    roomEnv.dispose();
+    pmremGenerator.dispose();
+
+    const hemiLight = new THREE.HemisphereLight(0xdde6ff, 0x1a2030, 0.72);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(2.4, 4.2, 3.2);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x9bb8ff, 0.45);
+    rimLight.position.set(-2.5, 2.0, -2.5);
+    scene.add(rimLight);
+
+    const camera = new THREE.PerspectiveCamera(
+      38,
+      Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight),
+      0.05,
+      50,
+    );
+    camera.position.set(0, 1.15, 2.8);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = false;
+    controls.minDistance = 0.65;
+    controls.maxDistance = 8.0;
+    controls.minPolarAngle = 0.08;
+    controls.maxPolarAngle = Math.PI * 0.92;
+    controls.target.set(0, 0.95, 0);
+    controls.update();
+
+    let cameraLerp = null;
+    controls.addEventListener('start', () => {
+      cameraLerp = null;
+    });
+
+    function handleResize() {
+      if (disposed) return;
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', handleResize);
+
+    // -----------------------------------------------------------------------
+    // Asset Loader & Mannequin Cache
+    // -----------------------------------------------------------------------
+    const loader = new GLTFLoader();
+    const mannequinCache = new Map(); // url -> { root, bonesByName, boneList, restTransforms, muscleMaterials, meshes }
+    const mannequinInFlight = new Map();
+
+    async function loadMannequinAsset(url) {
+      if (mannequinCache.has(url)) return mannequinCache.get(url);
+      if (mannequinInFlight.has(url)) return mannequinInFlight.get(url);
+
+      const promise = loader.loadAsync(url).then((gltf) => {
+        const root = gltf.scene;
+        const bonesByName = new Map();
+        const boneList = [];
+        const restTransforms = new Map();
+        const muscleMaterials = new Map();
+        const meshes = [];
+
+        root.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.frustumCulled = false;
+            meshes.push(obj);
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            for (const mat of mats) {
+              if (mat && mat.name && mat.name.startsWith('Mat_Muscle_')) {
+                muscleMaterials.set(mat.name, mat);
+              }
+            }
+          }
+          if (obj.isBone || (obj.name && isHumanNodeName(obj.name))) {
+            if (!bonesByName.has(obj.name)) {
+              bonesByName.set(obj.name, obj);
+              boneList.push(obj);
+              restTransforms.set(obj, {
+                pos: obj.position.clone(),
+                quat: obj.quaternion.clone(),
+                scale: obj.scale.clone(),
+              });
+            }
+          }
+        });
+
+        const entry = { root, bonesByName, boneList, restTransforms, muscleMaterials, meshes };
+        mannequinCache.set(url, entry);
+        mannequinInFlight.delete(url);
+        return entry;
+      }).catch((err) => {
+        mannequinInFlight.delete(url);
+        throw err;
+      });
+
+      mannequinInFlight.set(url, promise);
+      return promise;
+    }
+
+    const HUMAN_BONE_NAMES = new Set([
+      'Root', 'Pelvis', 'Spine_01', 'Spine_02', 'Spine_03',
+      'Clavicle_L', 'UpperArm_L', 'Forearm_L', 'Hand_L',
+      'Clavicle_R', 'UpperArm_R', 'Forearm_R', 'Hand_R',
+      'Neck', 'Head',
+      'Thigh_L', 'Calf_L', 'Foot_L',
+      'Thigh_R', 'Calf_R', 'Foot_R',
+    ]);
+
+    function isHumanNodeName(name) {
+      return HUMAN_BONE_NAMES.has(name);
+    }
+
+    function restoreMannequinRestPose(entry) {
+      if (!entry) return;
+      for (const [obj, tr] of entry.restTransforms.entries()) {
+        obj.position.copy(tr.pos);
+        obj.quaternion.copy(tr.quat);
+        obj.scale.copy(tr.scale);
+      }
+      entry.root.updateMatrixWorld(true);
+    }
+
+    function disposeObjectResources(obj) {
+      if (!obj) return;
+      const seenGeom = new Set();
+      const seenMat = new Set();
+      obj.traverse((node) => {
+        if (node.geometry && !seenGeom.has(node.geometry)) {
+          seenGeom.add(node.geometry);
+          node.geometry.dispose();
+        }
+        if (node.material) {
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          for (const m of mats) {
+            if (m && !seenMat.has(m)) {
+              seenMat.add(m);
+              m.dispose();
+            }
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // Active Hybrid Runtime State
+    // -----------------------------------------------------------------------
+    let loadSeq = 0;
+    let activeState = {
+      mode: 'mannequin',
+      targetUrl: '',
+      maleMannequinUrl: '',
+      femaleMannequinUrl: '',
+      isFemale: false,
+      morph: [0, 0, 0],
+      handGrip: 0,
+      colors: {},
+      cameraPreset: 'front',
+      animationName: 'Anim_GoodForm',
+      playbackSpeed: 1.0,
+      isPlaying: false,
+      normalizedProgress: null,
+    };
+
+    let currentMannequinEntry = null;
+    let currentEquipRoot = null;
+    let currentClipGltf = null;
+    let mannequinMixer = null;
+    let equipMixer = null;
+    let mannequinAction = null;
+    let equipAction = null;
+    let currentClipDuration = 0;
+    let currentFittedRadius = 2.6;
+
+    function clearMixers() {
+      if (mannequinMixer) {
+        mannequinMixer.stopAllAction();
+        if (currentMannequinEntry) {
+          mannequinMixer.uncacheRoot(currentMannequinEntry.root);
+        }
+        mannequinMixer = null;
+      }
+      if (equipMixer) {
+        equipMixer.stopAllAction();
+        if (currentEquipRoot) {
+          equipMixer.uncacheRoot(currentEquipRoot);
+        }
+        equipMixer = null;
+      }
+      mannequinAction = null;
+      equipAction = null;
+      currentClipDuration = 0;
+    }
+
+    function clearActiveObjects() {
+      clearMixers();
+      if (currentMannequinEntry && currentMannequinEntry.root.parent === scene) {
+        scene.remove(currentMannequinEntry.root);
+      }
+      if (currentEquipRoot) {
+        if (currentEquipRoot.parent === scene) {
+          scene.remove(currentEquipRoot);
+        }
+        disposeObjectResources(currentEquipRoot);
+        currentEquipRoot = null;
+      }
+      currentClipGltf = null;
+    }
+
+    function buildRetargetedMannequinClip(sourceClip, bonesByName, posScale) {
+      const tracks = [];
+      for (const track of sourceClip.tracks) {
+        const dotIdx = track.name.lastIndexOf('.');
+        const nodeName = dotIdx >= 0 ? track.name.slice(0, dotIdx) : track.name;
+        const prop = dotIdx >= 0 ? track.name.slice(dotIdx + 1) : '';
+        if (!bonesByName.has(nodeName)) continue;
+
+        const cloned = track.clone();
+        if (prop === 'position' && Math.abs(posScale - 1.0) > 1e-6) {
+          const vals = cloned.values;
+          for (let i = 0; i < vals.length; i++) {
+            vals[i] *= posScale;
+          }
+        }
+        tracks.push(cloned);
+      }
+      return new THREE.AnimationClip(sourceClip.name, sourceClip.duration, tracks);
+    }
+
+    function bindAnimationsForActiveScene(seekNormalized) {
+      clearMixers();
+      if (!currentMannequinEntry || !currentClipGltf || activeState.mode !== 'hybrid') {
+        return;
+      }
+      const clips = currentClipGltf.animations || [];
+      if (clips.length === 0) return;
+
+      const wantedName = activeState.animationName || 'Anim_GoodForm';
+      const sourceClip =
+        clips.find((c) => c.name === wantedName) ||
+        clips.find((c) => c.name === 'Anim_GoodForm') ||
+        clips[0];
+
+      restoreMannequinRestPose(currentMannequinEntry);
+      const posScale = activeState.isFemale ? FEMALE_SCALE : 1.0;
+
+      if (currentEquipRoot) {
+        currentEquipRoot.scale.setScalar(posScale);
+        equipMixer = new THREE.AnimationMixer(currentEquipRoot);
+        equipAction = equipMixer.clipAction(sourceClip);
+        equipAction.setLoop(THREE.LoopRepeat, Infinity);
+        equipAction.play();
+      }
+
+      const retargetedClip = buildRetargetedMannequinClip(
+        sourceClip,
+        currentMannequinEntry.bonesByName,
+        posScale,
+      );
+      mannequinMixer = new THREE.AnimationMixer(currentMannequinEntry.root);
+      mannequinAction = mannequinMixer.clipAction(retargetedClip);
+      mannequinAction.setLoop(THREE.LoopRepeat, Infinity);
+      mannequinAction.play();
+
+      currentClipDuration = sourceClip.duration > 0 ? sourceClip.duration : 3.33;
+      const startTime =
+        seekNormalized != null
+          ? Math.max(0, Math.min(1, seekNormalized)) * currentClipDuration
+          : 0;
+      if (equipAction) equipAction.time = startTime;
+      if (mannequinAction) mannequinAction.time = startTime;
+      if (equipMixer) equipMixer.update(0);
+      if (mannequinMixer) mannequinMixer.update(0);
+    }
+
+    // -----------------------------------------------------------------------
+    // Colors, Morphs & Auto-Framing
+    // -----------------------------------------------------------------------
+    function applyMuscleColorsInternal(colorMap) {
+      if (!currentMannequinEntry || !colorMap) return;
+      for (const [matName, rgba] of Object.entries(colorMap)) {
+        const mat = currentMannequinEntry.muscleMaterials.get(matName);
+        if (!mat || !Array.isArray(rgba) || rgba.length < 3) continue;
+        const r = rgba[0];
+        const g = rgba[1];
+        const b = rgba[2];
+        mat.color.setRGB(r, g, b);
+        const isNeutral =
+          Math.abs(r - 0.341) < 0.01 &&
+          Math.abs(g - 0.341) < 0.01 &&
+          Math.abs(b - 0.341) < 0.01;
+        if (mat.emissive) {
+          if (isNeutral) {
+            mat.emissive.setRGB(0, 0, 0);
+          } else {
+            mat.emissive.setRGB(r * 0.14, g * 0.14, b * 0.14);
+          }
+        }
+        mat.needsUpdate = true;
+      }
+    }
+
+    function applyMorphInternal(slim, fat, muscle, handGrip) {
+      if (!currentMannequinEntry) return;
+      for (const mesh of currentMannequinEntry.meshes) {
+        const inf = mesh.morphTargetInfluences;
+        if (!Array.isArray(inf) || inf.length === 0) continue;
+        const dict = mesh.morphTargetDictionary || {};
+        const idxSlim = dict['Morph_Slim'] !== undefined ? dict['Morph_Slim'] : 0;
+        const idxFat = dict['Morph_BodyFat'] !== undefined ? dict['Morph_BodyFat'] : 1;
+        const idxMus = dict['Morph_MuscleMass'] !== undefined ? dict['Morph_MuscleMass'] : 2;
+        if (idxSlim < inf.length) inf[idxSlim] = slim;
+        if (idxFat < inf.length) inf[idxFat] = fat;
+        if (idxMus < inf.length) inf[idxMus] = muscle;
+        if (dict['Morph_HandGrip'] !== undefined && dict['Morph_HandGrip'] < inf.length) {
+          inf[dict['Morph_HandGrip']] = handGrip || 0;
+        }
+      }
+    }
+
+    function computeSceneFramingBox() {
+      const box = new THREE.Box3();
+      const tmp = new THREE.Vector3();
+
+      if (currentMannequinEntry) {
+        currentMannequinEntry.root.updateMatrixWorld(true);
+        if (activeState.mode === 'hybrid' && currentMannequinEntry.boneList.length > 0) {
+          for (const bone of currentMannequinEntry.boneList) {
+            bone.getWorldPosition(tmp);
+            box.expandByPoint(tmp);
+          }
+          box.expandByScalar(0.24);
+        } else {
+          box.expandByObject(currentMannequinEntry.root);
+        }
+      }
+
+      if (currentEquipRoot) {
+        currentEquipRoot.updateMatrixWorld(true);
+        box.expandByObject(currentEquipRoot);
+      }
+
+      if (box.isEmpty()) {
+        box.set(new THREE.Vector3(-0.6, 0, -0.6), new THREE.Vector3(0.6, 1.8, 0.6));
+      }
+      return box;
+    }
+
+    function applyCameraPresetInternal(presetName, immediate) {
+      const preset = CAMERA_PRESETS[presetName] || CAMERA_PRESETS.front;
+      const box = computeSceneFramingBox();
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      box.getCenter(center);
+      box.getSize(size);
+
+      const maxDim = Math.max(size.x, size.y, size.z, 1.2);
+      const fovRad = camera.fov * DEG2RAD;
+      const aspect = Math.max(0.4, camera.aspect || 1.0);
+      const fitHeight = (maxDim * 0.62) / Math.tan(fovRad / 2);
+      const fitWidth = (maxDim * 0.62) / (Math.tan(fovRad / 2) * aspect);
+      const radius = Math.max(1.5, Math.min(6.2, Math.max(fitHeight, fitWidth)));
+      currentFittedRadius = radius;
+
+      if (immediate) {
+        cameraLerp = null;
+        controls.target.copy(center);
+        const sph = new THREE.Spherical(radius, preset.pol, preset.az);
+        camera.position.copy(center).add(new THREE.Vector3().setFromSpherical(sph));
+        controls.update();
+        return;
+      }
+
+      const offset = camera.position.clone().sub(controls.target);
+      const curSph = new THREE.Spherical().setFromVector3(offset);
+      controls.target.copy(center);
+      cameraLerp = {
+        startAz: curSph.theta,
+        startPol: curSph.phi,
+        startR: curSph.radius > 0.1 ? curSph.radius : radius,
+        targetAz: preset.az,
+        targetPol: preset.pol,
+        targetR: currentFittedRadius,
+        startMs: performance.now(),
+        durationMs: 260,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // Muscle Raycast Tap Handling
+    // -----------------------------------------------------------------------
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let downX = 0;
+    let downY = 0;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (disposed || !currentMannequinEntry) return;
+      const dx = e.clientX - downX;
+      const dy = e.clientY - downY;
+      if (dx * dx + dy * dy > 64) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(currentMannequinEntry.meshes, false);
+      if (hits.length === 0) return;
+
+      const hit = hits[0];
+      const mat = Array.isArray(hit.object.material)
+        ? hit.object.material[hit.face ? hit.face.materialIndex : 0]
+        : hit.object.material;
+      if (mat && mat.name && mat.name.startsWith('Mat_Muscle_')) {
+        postMuscleTap(mat.name);
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // Public JS Bridge API
+    // -----------------------------------------------------------------------
+    window.vigorSetState = async function(stateObj) {
+      if (disposed || !stateObj) return;
+      const seq = ++loadSeq;
+      activeState = { ...activeState, ...stateObj };
+
+      try {
+        const manUrl = activeState.isFemale
+          ? activeState.femaleMannequinUrl
+          : activeState.maleMannequinUrl;
+
+        const mannequinPromise = loadMannequinAsset(manUrl);
+        const clipPromise =
+          activeState.mode === 'hybrid' && activeState.targetUrl
+            ? loader.loadAsync(activeState.targetUrl)
+            : Promise.resolve(null);
+
+        const [manEntry, clipGltf] = await Promise.all([mannequinPromise, clipPromise]);
+        if (disposed || seq !== loadSeq) {
+          if (clipGltf && clipGltf.scene) disposeObjectResources(clipGltf.scene);
+          return;
+        }
+
+        clearActiveObjects();
+        currentMannequinEntry = manEntry;
+        restoreMannequinRestPose(currentMannequinEntry);
+        scene.add(currentMannequinEntry.root);
+
+        if (activeState.mode === 'hybrid' && clipGltf) {
+          currentClipGltf = clipGltf;
+          currentEquipRoot = clipGltf.scene;
+          currentEquipRoot.traverse((obj) => {
+            if (obj.isMesh) obj.frustumCulled = false;
+          });
+          scene.add(currentEquipRoot);
+          bindAnimationsForActiveScene(activeState.normalizedProgress);
+        }
+
+        const morph = activeState.morph || [0, 0, 0];
+        const grip =
+          activeState.mode === 'hybrid' &&
+          currentClipGltf &&
+          currentClipGltf.scene &&
+          currentClipGltf.scene.userData &&
+          currentClipGltf.scene.userData.hand_grip != null
+            ? Number(currentClipGltf.scene.userData.hand_grip)
+            : 0;
+        activeState.handGrip = grip;
+        applyMorphInternal(morph[0] || 0, morph[1] || 0, morph[2] || 0, grip);
+        applyMuscleColorsInternal(activeState.colors || {});
+        applyCameraPresetInternal(activeState.cameraPreset || 'front', true);
+        renderer.render(scene, camera);
+        postStatus('loaded');
+      } catch (err) {
+        if (!disposed && seq === loadSeq) {
+          postStatus('error:' + (err && err.message ? err.message : String(err)));
+        }
+      }
+    };
+
+    window.vigorApplyColors = function(colorMap) {
+      activeState.colors = colorMap || {};
+      applyMuscleColorsInternal(activeState.colors);
+    };
+
+    window.vigorSetCamera = function(presetName) {
+      activeState.cameraPreset = presetName || 'front';
+      applyCameraPresetInternal(activeState.cameraPreset, false);
+    };
+
+    window.vigorSetAnim = function(animName, speed, playing) {
+      const prevName = activeState.animationName;
+      activeState.animationName = animName || 'Anim_GoodForm';
+      activeState.playbackSpeed = typeof speed === 'number' ? speed : 1.0;
+      activeState.isPlaying = Boolean(playing);
+
+      if (activeState.mode !== 'hybrid' || !currentClipGltf) return;
+      if (prevName !== activeState.animationName) {
+        const curNorm =
+          equipAction && currentClipDuration > 0
+            ? (equipAction.time % currentClipDuration) / currentClipDuration
+            : 0;
+        bindAnimationsForActiveScene(curNorm);
+      }
+    };
+
+    window.vigorSeekNormalized = function(norm) {
+      activeState.normalizedProgress = norm;
+      if (activeState.mode !== 'hybrid' || currentClipDuration <= 0) return;
+      const clamped = Math.max(0, Math.min(1, Number(norm) || 0));
+      const t = clamped * currentClipDuration;
+      if (equipAction) equipAction.time = t;
+      if (mannequinAction) mannequinAction.time = t;
+      if (equipMixer) equipMixer.update(0);
+      if (mannequinMixer) mannequinMixer.update(0);
+    };
+
+    window.vigorSetBodyMorph = function(slim, fat, muscle) {
+      activeState.morph = [slim || 0, fat || 0, muscle || 0];
+      applyMorphInternal(slim || 0, fat || 0, muscle || 0, activeState.handGrip || 0);
+    };
+
+    window.vigorSetAvatar = async function(isFemale, slim, fat, muscle) {
+      if (disposed) return;
+      const nextFemale = Boolean(isFemale);
+      activeState.morph = [slim || 0, fat || 0, muscle || 0];
+
+      if (nextFemale === Boolean(activeState.isFemale) && currentMannequinEntry) {
+        applyMorphInternal(slim || 0, fat || 0, muscle || 0, activeState.handGrip || 0);
+        return;
+      }
+
+      const seq = ++loadSeq;
+      activeState.isFemale = nextFemale;
+      try {
+        const manUrl = nextFemale
+          ? activeState.femaleMannequinUrl
+          : activeState.maleMannequinUrl;
+        const manEntry = await loadMannequinAsset(manUrl);
+        if (disposed || seq !== loadSeq) return;
+
+        const savedNorm =
+          equipAction && currentClipDuration > 0
+            ? (equipAction.time % currentClipDuration) / currentClipDuration
+            : activeState.normalizedProgress;
+
+        clearMixers();
+        if (currentMannequinEntry && currentMannequinEntry.root.parent === scene) {
+          scene.remove(currentMannequinEntry.root);
+        }
+        currentMannequinEntry = manEntry;
+        restoreMannequinRestPose(currentMannequinEntry);
+        scene.add(currentMannequinEntry.root);
+
+        if (activeState.mode === 'hybrid' && currentClipGltf) {
+          bindAnimationsForActiveScene(savedNorm);
+        }
+
+        applyMorphInternal(slim || 0, fat || 0, muscle || 0, activeState.handGrip || 0);
+        applyMuscleColorsInternal(activeState.colors || {});
+        applyCameraPresetInternal(activeState.cameraPreset || 'front', true);
+      } catch (err) {
+        if (!disposed && seq === loadSeq) {
+          postStatus('error:' + (err && err.message ? err.message : String(err)));
+        }
+      }
+    };
+
+    window.vigorDispose = function() {
+      if (disposed) return;
+      disposed = true;
+      loadSeq++;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener('resize', handleResize);
+      clearActiveObjects();
+      for (const entry of mannequinCache.values()) {
+        disposeObjectResources(entry.root);
+      }
+      mannequinCache.clear();
+      envRenderTarget.dispose();
+      controls.dispose();
+      try {
+        renderer.dispose();
+        renderer.forceContextLoss();
+      } catch (_) {}
+    };
+
+    // -----------------------------------------------------------------------
+    // Render Loop
+    // -----------------------------------------------------------------------
+    const clock = new THREE.Clock();
+
+    function animate() {
+      if (disposed) return;
+      rafId = requestAnimationFrame(animate);
+
+      const rawDt = clock.getDelta();
+      const dt = Math.min(rawDt, 0.05);
+
+      if (activeState.mode === 'hybrid' && activeState.isPlaying) {
+        const step = dt * (activeState.playbackSpeed || 1.0);
+        if (equipMixer) equipMixer.update(step);
+        if (mannequinMixer) mannequinMixer.update(step);
+      }
+
+      if (cameraLerp) {
+        const u = Math.min(1, (performance.now() - cameraLerp.startMs) / cameraLerp.durationMs);
+        const ease = u * (2 - u);
+        let dAz = cameraLerp.targetAz - cameraLerp.startAz;
+        dAz = ((dAz + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+        const az = cameraLerp.startAz + dAz * ease;
+        const pol = cameraLerp.startPol + (cameraLerp.targetPol - cameraLerp.startPol) * ease;
+        const r = cameraLerp.startR + (cameraLerp.targetR - cameraLerp.startR) * ease;
+        const sph = new THREE.Spherical(r, pol, az);
+        camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph));
+        if (u >= 1) cameraLerp = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+    postStatus('ready');
+  </script>
+</body>
+</html>

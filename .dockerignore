@@ -13,3 +13,4 @@ venv
 *.db
 *.sqlite*
 session_log.md
+session_log_m4.md

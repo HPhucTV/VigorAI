@@ -67,10 +67,10 @@ class _PlateCalculatorSheetContentState
 
     return Padding(
       padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        left: AppSpacing.md,
+        right: AppSpacing.md,
+        top: AppSpacing.md,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.md,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -82,7 +82,7 @@ class _PlateCalculatorSheetContentState
               children: [
                 const Text(
                   'Tính Bánh Tạ Trực quan',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close),
@@ -90,12 +90,12 @@ class _PlateCalculatorSheetContentState
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             const Text(
               'Chọn loại thanh đòn:',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: AppTypography.body, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: 8,
               children: [
@@ -116,7 +116,7 @@ class _PlateCalculatorSheetContentState
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Row(
               children: [
                 Expanded(
@@ -137,13 +137,13 @@ class _PlateCalculatorSheetContentState
                     },
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 IconButton.filledTonal(
                   tooltip: '-2.5 kg',
                   onPressed: () => _setTarget(_targetKg - 2.5),
                   icon: const Icon(Icons.remove),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 IconButton.filledTonal(
                   tooltip: '+2.5 kg',
                   onPressed: () => _setTarget(_targetKg + 2.5),
@@ -151,7 +151,7 @@ class _PlateCalculatorSheetContentState
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: 6,
               children: [40.0, 60.0, 80.0, 95.0, 100.0, 120.0]
@@ -164,15 +164,15 @@ class _PlateCalculatorSheetContentState
                   )
                   .toList(),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
             // 2D SVG-like CustomPainter visualization of loaded Olympic barbell
             Container(
               height: 128,
               width: double.infinity,
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: const Color(0xFF12161F),
-                borderRadius: BorderRadius.circular(14),
+                color: AppColors.stageCanvas,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: CustomPaint(
                 painter: _BarbellPlatesPainter(
@@ -180,11 +180,11 @@ class _PlateCalculatorSheetContentState
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             Card(
               color: AppColors.tintedSurface(context, AppColors.primary),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -193,7 +193,7 @@ class _PlateCalculatorSheetContentState
                       '(Tổng thực tế: ${result.achievedWeightKg} kg)',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     if (result.perSidePlates.isEmpty)
                       const Text('Chỉ dùng thanh đòn trống (chưa cần lắp bánh tạ).')
                     else
@@ -216,22 +216,22 @@ class _PlateCalculatorSheetContentState
               ),
             ),
             if (result.warningMessage != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Card(
                 color: AppColors.tintedSurface(context, AppColors.calorieOrange),
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.warning_amber_rounded,
                         color: AppColors.calorieOrange,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           result.warningMessage!,
-                          style: const TextStyle(fontSize: 13),
+                          style: const TextStyle(fontSize: AppTypography.body),
                         ),
                       ),
                     ],
@@ -239,7 +239,7 @@ class _PlateCalculatorSheetContentState
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             FilledButton.icon(
               onPressed: () =>
                   Navigator.of(context).pop(result.achievedWeightKg),
@@ -254,12 +254,12 @@ class _PlateCalculatorSheetContentState
 }
 
 Color _colorForPlate(double kg) {
-  if (kg >= 20.0) return const Color(0xFF1E88E5);
-  if (kg >= 15.0) return const Color(0xFFFDD835);
-  if (kg >= 10.0) return const Color(0xFF43A047);
-  if (kg >= 5.0) return const Color(0xFFB0BEC5);
-  if (kg >= 2.5) return const Color(0xFFE53935);
-  return const Color(0xFFFB8C00);
+  if (kg >= 20.0) return AppColors.plateBlue;
+  if (kg >= 15.0) return AppColors.plateYellow;
+  if (kg >= 10.0) return AppColors.plateGreen;
+  if (kg >= 5.0) return AppColors.plateSilver;
+  if (kg >= 2.5) return AppColors.plateRed;
+  return AppColors.plateOrange;
 }
 
 class _BarbellPlatesPainter extends CustomPainter {
@@ -287,8 +287,8 @@ class _BarbellPlatesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cy = size.height / 2;
-    final barPaint = Paint()..color = const Color(0xFF90A4AE);
-    final sleevePaint = Paint()..color = const Color(0xFFCFD8DC);
+    final barPaint = Paint()..color = AppColors.barbellSteel;
+    final sleevePaint = Paint()..color = AppColors.barbellSleeve;
 
     // Main shaft across center
     canvas.drawRRect(

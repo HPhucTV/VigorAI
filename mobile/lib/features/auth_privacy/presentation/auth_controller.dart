@@ -1,7 +1,10 @@
 // [OWNER: M1] Riverpod StateNotifier quan ly trang thai Onboarding Disclaimer & Auth (T-M1-04)
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../data/auth_repository.dart';
 
 class AuthState {
@@ -221,6 +224,35 @@ class AuthController extends StateNotifier<AuthState> {
     );
   }
 
+  void handleSessionExpired() {
+    state = state.copyWith(
+      isLoading: false,
+      isAuthenticated: false,
+      clearUser: true,
+      errorMessage: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.',
+    );
+  }
+
+  Future<File?> exportUserDataJson() async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final file = await _repository.exportUserDataToJsonFile();
+      state = state.copyWith(isLoading: false, clearError: true);
+      return file;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: mapAuthErrorMessage(
+          e,
+          isLogin: false,
+          fallback:
+              'Không thể xuất dữ liệu cá nhân lúc này. Vui lòng thử lại.',
+        ),
+      );
+      return null;
+    }
+  }
+
   Future<bool> deleteAccount() async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
@@ -250,5 +282,11 @@ class AuthController extends StateNotifier<AuthState> {
 final authControllerProvider =
     StateNotifierProvider<AuthController, AuthState>((ref) {
   final repo = ref.watch(authRepositoryProvider);
-  return AuthController(repo);
+  final controller = AuthController(repo);
+  ref.listen<int>(authSessionExpiredCounterProvider, (prev, next) {
+    if (next > 0 && next != prev) {
+      controller.handleSessionExpired();
+    }
+  });
+  return controller;
 });

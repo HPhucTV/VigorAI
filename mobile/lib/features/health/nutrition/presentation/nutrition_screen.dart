@@ -42,30 +42,30 @@ class NutritionScreen extends ConsumerWidget {
         label: const Text('Thêm món'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 88),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.navClearance),
         children: [
           // The BMR / TDEE / Muc tieu Macro
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     '${state.totalCaloriesConsumed.round()} / ${state.targetCaloriesKcal.round()} kcal',
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: AppTypography.headline,
                       fontWeight: FontWeight.bold,
                       color: AppColors.calorieOrange,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     remainingKcal >= 0
                         ? 'Còn lại: $remainingKcal kcal · BMR ${state.bmrKcal.round()} kcal'
                         : 'Vượt ${remainingKcal.abs()} kcal · BMR ${state.bmrKcal.round()} kcal',
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: 8,
                     children: ['CUT', 'MAINTAIN', 'BULK'].map((goal) {
@@ -82,32 +82,32 @@ class NutritionScreen extends ConsumerWidget {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpacing.md),
                   _MacroBar(
                     label: 'Protein (2.0 g/kg)',
                     consumed: state.totalProteinConsumed,
                     target: targets.proteinG,
                     color: AppColors.primary,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   _MacroBar(
                     label: 'Carbs',
                     consumed: state.totalCarbsConsumed,
                     target: targets.carbsG,
                     color: AppColors.stepTeal,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   _MacroBar(
                     label: 'Fat (25% kcal)',
                     consumed: state.totalFatConsumed,
                     target: targets.fatG,
                     color: AppColors.calorieOrange,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Nguồn công thức: Mifflin-St Jeor (1990) & hệ số hoạt động thể chất. Thông tin dinh dưỡng chỉ mang tính tham khảo.',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppTypography.micro,
                       color: AppColors.secondaryText(context),
                     ),
                   ),
@@ -115,7 +115,7 @@ class NutritionScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
 
           // Nut mo nhanh Quet mon an AI (F19)
           Card(
@@ -123,7 +123,7 @@ class NutritionScreen extends ConsumerWidget {
             child: ListTile(
               leading: const CircleAvatar(
                 backgroundColor: AppColors.calorieOrange,
-                child: Icon(Icons.auto_awesome, color: Colors.white),
+                child: Icon(Icons.center_focus_strong_rounded, color: Colors.white),
               ),
               title: const Text(
                 'Quét Món ăn bằng AI Camera',
@@ -136,7 +136,7 @@ class NutritionScreen extends ConsumerWidget {
               onTap: () => context.push('/health/food-scan'),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
 
           // Nhat ky chia 4 bua
           ..._mealSlots.map((slot) {
@@ -148,9 +148,9 @@ class NutritionScreen extends ConsumerWidget {
               (sum, m) => sum + m.totalCalories,
             );
             return Card(
-              margin: const EdgeInsets.only(bottom: 10),
+              margin: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -161,7 +161,7 @@ class NutritionScreen extends ConsumerWidget {
                           slot.label,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                            fontSize: AppTypography.subtitle,
                           ),
                         ),
                         Text(
@@ -173,12 +173,12 @@ class NutritionScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     if (slotMeals.isEmpty)
                       Text(
                         'Chưa có món nào trong bữa này.',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: AppTypography.body,
                           color: AppColors.secondaryText(context),
                         ),
                       )
@@ -264,10 +264,10 @@ class _AddMealSheetState extends State<_AddMealSheet> {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16,
-        16,
-        16,
-        MediaQuery.of(context).viewInsets.bottom + 16,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        MediaQuery.of(context).viewInsets.bottom + AppSpacing.md,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -276,9 +276,9 @@ class _AddMealSheetState extends State<_AddMealSheet> {
           children: [
             const Text(
               'Thêm món ăn vào Nhật ký Calo',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: AppTypography.title, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: 6,
               children: const [
@@ -296,7 +296,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                   )
                   .toList(),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Expanded(
@@ -306,7 +306,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                     onSelected: (_) => setState(() => _manualMode = false),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: ChoiceChip(
                     label: const Text('Nhập tay tự do'),
@@ -316,7 +316,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             if (!_manualMode) ...[
               TextField(
                 decoration: const InputDecoration(
@@ -325,7 +325,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               SizedBox(
                 height: 140,
                 child: ListView.builder(
@@ -369,7 +369,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                 'C: ${_selectedFood.carbsForGrams(_grams)}g · '
                 'F: ${_selectedFood.fatForGrams(_grams)}g',
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               FilledButton(
                 onPressed: () async {
                   await widget.controller.addMeal(
@@ -397,13 +397,13 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                 controller: _titleCtrl,
                 decoration: const InputDecoration(labelText: 'Tên món ăn *'),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: _kcalCtrl,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'Calories (kcal) *'),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(
@@ -413,7 +413,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                       decoration: const InputDecoration(labelText: 'Đạm (g)'),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: TextField(
                       controller: _carbsCtrl,
@@ -421,7 +421,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                       decoration: const InputDecoration(labelText: 'Tinh bột (g)'),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: TextField(
                       controller: _fatCtrl,
@@ -431,7 +431,7 @@ class _AddMealSheetState extends State<_AddMealSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               FilledButton(
                 onPressed: () async {
                   final title = _titleCtrl.text.trim();
@@ -484,10 +484,10 @@ class _MacroBar extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: AppTypography.body),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -496,7 +496,7 @@ class _MacroBar extends StatelessWidget {
                   '${consumed.toStringAsFixed(1)} / ${target.round()} g (${(ratio * 100).round()}%)',
                   maxLines: 1,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppTypography.body,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -504,13 +504,13 @@ class _MacroBar extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         LinearProgressIndicator(
           value: ratio,
           color: color,
           backgroundColor: color.withValues(alpha: 0.15),
           minHeight: 7,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
       ],
     );

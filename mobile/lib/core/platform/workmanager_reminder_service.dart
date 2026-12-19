@@ -181,6 +181,26 @@ class WorkmanagerReminderService {
     int currentMl = 0,
     int targetMl = 2450,
   }) async {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final scheduled = await _channel.invokeMethod<bool>(
+          'scheduleHydrationReminders',
+          <String, dynamic>{
+            'enabled': enabled,
+            'current_ml': currentMl,
+            'target_ml': targetMl,
+          },
+        );
+        if (scheduled == true) {
+          return;
+        }
+      } on MissingPluginException {
+        // Fallback ben duoi hoac bo qua trong moi truong unit test.
+      } on PlatformException {
+        // Fallback ben duoi.
+      } catch (_) {}
+    }
+
     await ensureInitialized();
     try {
       if (!enabled) {
@@ -206,6 +226,28 @@ class WorkmanagerReminderService {
     String? nextSupplementName,
     String? nextDosageLabel,
   }) async {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final scheduled = await _channel.invokeMethod<bool>(
+          'scheduleSupplementReminders',
+          <String, dynamic>{
+            'enabled': enabled,
+            if (nextSupplementId != null) 'supplement_id': nextSupplementId,
+            if (nextSupplementName != null)
+              'supplement_name': nextSupplementName,
+            if (nextDosageLabel != null) 'dosage_label': nextDosageLabel,
+          },
+        );
+        if (scheduled == true) {
+          return;
+        }
+      } on MissingPluginException {
+        // Fallback ben duoi hoac bo qua trong moi truong unit test.
+      } on PlatformException {
+        // Fallback ben duoi.
+      } catch (_) {}
+    }
+
     await ensureInitialized();
     try {
       if (!enabled) {

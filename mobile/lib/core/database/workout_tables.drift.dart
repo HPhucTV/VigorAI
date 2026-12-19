@@ -223,7 +223,7 @@ class ExerciseModel {
   factory ExerciseModel.fromJson(Map<String, dynamic> json) {
     final code = json['code'] as String;
     final glbUrl = (json['model_3d_glb_url'] as String?) ??
-        'assets/3d_bundled/${code.toLowerCase()}.glb';
+        'assets/3d_bundled/clips/${code.toLowerCase()}.glb';
     final bundled = (json['bundled'] as bool?) ?? glbUrl.startsWith('assets/');
     final rawClips = (json['clips'] as List?)?.cast<String>();
     return ExerciseModel(
