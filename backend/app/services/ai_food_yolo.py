@@ -77,7 +77,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "COFFEE_MILK_TEA",
-        "name_vi": "Cà phê sữa / Latte / Trà sữa",
+        "name_vi": "Cà phê sữa đá / Latte / Trà sữa ly",
         "kcal_per_100g": 54.0,
         "protein_per_100g": 1.8,
         "carbs_per_100g": 9.2,
@@ -177,7 +177,7 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
     },
     {
         "class_code": "BURGER_PIZZA_FASTFOOD",
-        "name_vi": "Hamburger / Pizza / Đồ ăn nhanh",
+        "name_vi": "Burger / Hamburger / Fastfood",
         "kcal_per_100g": 266.0,
         "protein_per_100g": 12.5,
         "carbs_per_100g": 30.0,
@@ -1002,6 +1002,77 @@ EXTENDED_BEVERAGE_SNACK_CATALOG: list[dict[str, Any]] = [
         "default_serving_g": 50.0,
         "kcal_spread_ratio": 0.20,
     },
+    # 7 lop moi 100% du lieu that cho v2.6 (129..135)
+    {
+        "class_code": "SKEWER_STREET_SNACK",
+        "name_vi": "Cá viên chiên / Xiên que / Thịt xiên nướng",
+        "kcal_per_100g": 225.0,
+        "protein_per_100g": 13.0,
+        "carbs_per_100g": 14.5,
+        "fat_per_100g": 12.5,
+        "default_serving_g": 120.0,
+        "kcal_spread_ratio": 0.25,
+    },
+    {
+        "class_code": "DIMSUM_DUMPLING",
+        "name_vi": "Há cảo / Sủi cảo / Gyoza / Dimsum",
+        "kcal_per_100g": 190.0,
+        "protein_per_100g": 8.5,
+        "carbs_per_100g": 24.0,
+        "fat_per_100g": 6.5,
+        "default_serving_g": 140.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "FLAN_PUDDING",
+        "name_vi": "Bánh flan / Caramel / Panna cotta / Tàu hũ",
+        "kcal_per_100g": 162.0,
+        "protein_per_100g": 4.2,
+        "carbs_per_100g": 21.5,
+        "fat_per_100g": 6.6,
+        "default_serving_g": 110.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "HOTPOT_LAU",
+        "name_vi": "Lẩu Thái / Lẩu bò / Lẩu gà (phần ăn)",
+        "kcal_per_100g": 98.0,
+        "protein_per_100g": 7.8,
+        "carbs_per_100g": 6.5,
+        "fat_per_100g": 4.6,
+        "default_serving_g": 420.0,
+        "kcal_spread_ratio": 0.30,
+    },
+    {
+        "class_code": "SANDWICH_TOAST",
+        "name_vi": "Bánh mì sandwich / Toast kẹp",
+        "kcal_per_100g": 255.0,
+        "protein_per_100g": 9.8,
+        "carbs_per_100g": 34.0,
+        "fat_per_100g": 8.6,
+        "default_serving_g": 140.0,
+        "kcal_spread_ratio": 0.22,
+    },
+    {
+        "class_code": "BBQ_GRILLED_MEAT",
+        "name_vi": "Thịt nướng BBQ / Ba chỉ nướng / Sườn cốt lết",
+        "kcal_per_100g": 268.0,
+        "protein_per_100g": 21.5,
+        "carbs_per_100g": 5.5,
+        "fat_per_100g": 17.8,
+        "default_serving_g": 150.0,
+        "kcal_spread_ratio": 0.24,
+    },
+    {
+        "class_code": "PIZZA_SLICE",
+        "name_vi": "Bánh pizza (miếng / ổ)",
+        "kcal_per_100g": 268.0,
+        "protein_per_100g": 11.4,
+        "carbs_per_100g": 33.2,
+        "fat_per_100g": 10.1,
+        "default_serving_g": 160.0,
+        "kcal_spread_ratio": 0.22,
+    },
 ]
 
 PACKAGED_SNACK_CODES = frozenset({
@@ -1088,7 +1159,25 @@ def suppress_cross_class_duplicates(
         area_det = bbox_area_ratio(det.bbox_norm)
         for idx, prev in enumerate(kept):
             if prev.class_code != det.class_code:
-                if cross_iou_threshold > 0.0 and bbox_iou(prev.bbox_norm, det.bbox_norm) >= cross_iou_threshold:
+                iou = bbox_iou(prev.bbox_norm, det.bbox_norm)
+                # Uu tien nhan cu the DRINK_* thay cho nhan chung BOTTLED_DRINK khi chong lap
+                if (
+                    prev.class_code == "BOTTLED_DRINK"
+                    and det.class_code.startswith("DRINK_")
+                    and iou >= 0.50
+                    and (prev.confidence - det.confidence) <= 0.15
+                ):
+                    kept[idx] = det
+                    duplicate = True
+                    break
+                if (
+                    prev.class_code.startswith("DRINK_")
+                    and det.class_code == "BOTTLED_DRINK"
+                    and iou >= 0.50
+                ):
+                    duplicate = True
+                    break
+                if cross_iou_threshold > 0.0 and iou >= cross_iou_threshold:
                     duplicate = True
                     break
                 continue

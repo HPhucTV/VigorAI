@@ -67,7 +67,6 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     (
         "BOTTLED_DRINK",
         (
-            "bottle",
             "bottled drink",
             "soda-bottles",
             "soda",
@@ -86,14 +85,19 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
             "milkshake",
             "milk",
             "tea",
-            "cup",
             "latte",
             "milk tea",
             "boba",
-            "ca phe",
+            "bubble tea",
             "tra sua",
-            "cà phê",
             "trà sữa",
+            "trà sữa trân châu",
+            "ca phe",
+            "ca phe sua da",
+            "bac xiu",
+            "cà phê",
+            "cà phê sữa đá",
+            "bạc xỉu",
         ),
     ),
     (
@@ -241,7 +245,7 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ),
     (
         "BURGER_PIZZA_FASTFOOD",
-        ("burger", "hamburg", "pizza", "fastfood", "hamburger"),
+        ("burger", "hamburg", "hamburger", "fastfood", "cheeseburger"),
     ),
     # Mon Viet pho bien bo sung cho v1.3 (30..39)
     (
@@ -442,6 +446,14 @@ CORE_CLASSES_V1: list[tuple[str, tuple[str, ...]]] = [
     ("KIMCHI_PICKLES", ("kimchi-pickles", "kimchi", "kim chi", "dua cai chua", "dưa cải muối", "dưa chua", "pickled cabbage")),
     ("BUN_THIT_NUONG", ("bun-thit-nuong", "bun thit nuong", "bún thịt nướng", "bún chả giò")),
     ("GRANOLA_CEREAL", ("granola-cereal", "granola", "breakfast cereal", "muesli", "ngũ cốc ăn sáng")),
+    # 7 lop moi 100% du lieu that (UECFOOD + Food-101) cho v2.6 (129..135)
+    ("SKEWER_STREET_SNACK", ("skewer-street-snack", "yakitori", "ca vien chien", "cá viên chiên", "xien que", "xiên que", "thịt xiên nướng", "fish ball skewer", "meat skewer")),
+    ("DIMSUM_DUMPLING", ("dimsum-dumpling", "dumplings", "dumpling", "gyoza", "jiaozi", "steamed meat dumpling", "ha cao", "há cảo", "sui cao", "sủi cảo", "dimsum", "dim sum", "xiu mai", "xíu mại")),
+    ("FLAN_PUDDING", ("flan-pudding", "banh flan", "bánh flan", "flan", "caramel flan", "creme caramel", "creme brulee", "panna cotta", "tau hu nuoc duong", "tàu hũ")),
+    ("HOTPOT_LAU", ("hotpot-lau", "hotpot", "hot pot", "sukiyaki", "lau", "lẩu", "lẩu thái", "lẩu bò", "lẩu gà")),
+    ("SANDWICH_TOAST", ("sandwich-toast", "sandwiches", "sandwich", "club sandwich", "grilled cheese sandwich", "toast", "banh mi sandwich", "bánh mì sandwich", "bánh mì kẹp")),
+    ("BBQ_GRILLED_MEAT", ("bbq-grilled-meat", "pork chop", "ginger pork saute", "sirloin cutlet", "korean bbq", "grilled pork belly", "ba chi nuong", "ba chỉ nướng", "thịt nướng bbq", "thịt nướng")),
+    ("PIZZA_SLICE", ("pizza-slice", "pizza", "pizza toast", "bánh pizza", "miếng pizza")),
 ]
 
 CLASS_CODES: list[str] = [code for code, _ in CORE_CLASSES_V1]
