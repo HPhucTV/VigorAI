@@ -19,6 +19,36 @@
 
 ---
 
+## Phiên M4-20 — 2026-12-21 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10`, `T-M4-12`, `T-M4-13` (`[x]`)
+- **Mục tiêu phiên:** Nâng cấp **AI Model B lên `yolov8s-gymfood-v2.6` (`136/136` lớp hoạt động)** xử lý dứt điểm theo thứ tự **Ưu tiên 1 → 2 → 3** (củng cố nhóm Gym/Eat-Clean & tăng khay cơm đa món, bổ sung `7` lớp Á/Việt sạch đã kiểm duyệt ảnh, xóa tận gốc các xung đột nhãn COCO/FoodSeg103), vượt trọn bộ gate hồi quy/holdout và triển khai live lên **Railway Production (`vigorai-api`)**.
+- **Những file đã tạo / chỉnh sửa:**
+  - `ai_research/model_b_food_yolo/food_classes.py`: Giữ nguyên ID `0..128`, gỡ ánh xạ nhiễu `"bottle"` khỏi `BOTTLED_DRINK` và `"cup"` khỏi `COFFEE_MILK_TEA`, tách `"pizza"` sang `PIZZA_SLICE` (`135`), bổ sung `7` lớp sạch (`129..135`: `SKEWER_STREET_SNACK`, `DIMSUM_DUMPLING`, `FLAN_PUDDING`, `HOTPOT_LAU`, `SANDWICH_TOAST`, `BBQ_GRILLED_MEAT`, `PIZZA_SLICE`) → **`136` lớp** (hoãn trung thực 5 lớp đặc thù VN do thiếu ảnh mở sạch).
+  - `ai_research/model_b_food_yolo/prepare_dataset.py`: Loại bỏ hoàn toàn `coco-val: bottle` (`424` box), `coco-val: cup` (`433` box), `foodseg103: chicken_duck` (`489` box) và box COCO `< 4%` (`856` box); thêm phân tầng `uecfood-v26`/`v26-`/`multi-item-v26` + sửa thứ tự bucket `take_pass` để `synth_multi` không làm hụt dữ liệu đồ uống/ăn vặt `v24/v23/v22/v21/v18`.
+  - `backend/app/services/ai_food_yolo.py`: Thêm catalog dinh dưỡng đủ **`136/136`** lớp, cập nhật `name_vi` cho `BURGER_PIZZA_FASTFOOD`, thêm luật phân cấp `DRINK_*` thắng `BOTTLED_DRINK` chồng lấn (`IoU >= 0.50`, chênh `conf <= 0.15`) trong `suppress_cross_class_duplicates()`.
+  - `backend/ai_models/model_b_manifest.json`: Làm mới sang **`yolov8s-gymfood-v2.6`** (`r3_soup75`, `136/136` lớp, `sha256: dfc93c00ae7248fadce10fe6fc4402305fb39f98e30de77658cc8a7635cd28a7`).
+  - `backend/tests/test_ai_api.py`: Cập nhật kiểm tra `136` lớp và bổ sung `test_v26_new_classes_and_drink_hierarchy_override()` (`60 passed`).
+  - `ai_research/evaluation_reports/model_b_v22_dataset_report.json` & `ai_research/evaluation_reports/model_b_v2_6_136classes/` (không commit `.csv`/`.onnx`/`.pt`/`.zip`).
+  - `docs/taskboard.md` (chỉ dòng `M4`), `session_log_m4.md` (không chạm `session_log.md`).
+- **Kết quả kiểm thử / KPI:**
+  - **Dataset `model_b_v22` + Replay R2/R3:** `42,836` ảnh (`31,097 train / 7,824 val / 3,915 test`, `multi_class = 23.7%` tăng từ `16.7%`, `0` lỗi box, `0` leak); bổ sung `3,798` ảnh zero-leak replay ở R2 (`34,895` train); tinh chỉnh cân bằng R3 cắt `multi-item-v26 BOTTLED_DRINK` `253 → 45` & `2x` oversample 8 lớp đồ uống/ăn vặt (`26,360` train, `22,602` unique + `3,758` symlinks).
+  - **Đánh giá ONNX CPU `v2.6` `r3_soup75` (`0.75 * r3_best + 0.25 * r2_a080`, `3,915` ảnh `test`, `136/136` lớp, `ir=8`, `44,958,291` bytes):**
+    - **`mAP@0.5 = 0.8752`**, **`P = 0.8239`**, **`R = 0.8374`**, **`F1 = 0.8306`** (Best-F1 **`0.8415`** @ `conf=0.50`).
+    - Nhảy vọt AP@0.5 so với `v2.5`: `BOTTLED_DRINK 0.421→0.995 (+0.573)`, `BROWN_RICE 0.455→0.995 (+0.540)`, `TOFU 0.538→0.836 (+0.298)`, `GRILLED_CHICKEN_BREAST 0.529→0.741 (+0.212)`, `DONUT 0.525→0.720 (+0.195)`, `CAKE 0.635→0.781 (+0.146)`, `CHERRY_TOMATO 0.725→0.853 (+0.128)`, `BROCCOLI 0.731→0.850 (+0.119)`, `BURGER 0.741→0.849 (+0.108)`.
+    - `7` lớp mới: `PIZZA_SLICE=0.9051`, `FLAN_PUDDING=0.8831`, `DIMSUM_DUMPLING=0.8308`, `SANDWICH_TOAST=0.7936`, `BBQ_GRILLED_MEAT=0.6696`, `HOTPOT_LAU=0.6664`, `SKEWER_STREET_SNACK=0.5519`.
+  - **Holdout & Hồi quy ảnh người dùng (`r3_soup75`):** **`user_25 = 21/25`** (`v24=3/3` JPEG&PNG, `v15=6/6`, `e5=5/5`, `v21=4/5`, `v22=2/4`, `v23=6/7` tăng từ `5/7`), **`h25 = 48/59 (81.4%, +4 ảnh)`**, **`h26 = 43/66 (65.2%)`**.
+  - **Pytest:** `pytest tests/test_ai_api.py -q` → **`60 passed, 0 failed` (`16.72s`)**.
+  - **S3 & Dọn dẹp:** Đã upload `ai_models/food_yolo_v1.onnx` (`44,958,291` bytes, khớp 100%), giữ nguyên `ai_models/readiness_model_c.onnx` (`49,617` bytes), xóa `14` key tạm trên S3 & `41` file tạm cục bộ.
+  - **Live Railway Production (`vigorai-api`, deployment `a84a5853-e7c7-4954-91e2-fa755fc4b44e`, `SUCCESS`):**
+    - `GET /api/v1/ai/food-model/info`: `available: true`, `yolov8s-gymfood-v2.6`, `136/136` lớp, `stub_fallback_enabled: false`.
+    - `GET /api/v1/ai/readiness-and-overload` (không JWT): `HTTP 401`.
+    - `POST /api/v1/ai/food-analyze` live: **`v24 = 3/3` (`182–206 ms`)**, **`v15 = 5/5` (`152–211 ms`)**, **3 khay cơm nhiều món `UECFOOD` nhận diện chuẩn `3–4 món/ảnh` (`181–185 ms`)**, xác nhận live các lớp mới (`PIZZA_SLICE 0.927`, `DIMSUM_DUMPLING 0.827`, `FLAN_PUDDING 0.771`, `SALMON_FILLET 0.949`, `BBQ_GRILLED_MEAT 0.459`, `TOFU 0.448`).
+- **Quyết định kỹ thuật / Lưu ý:**
+  - Không chạm file khóa (`session_log.md`, `backend/requirements.txt`, `backend/app/main.py`, `backend/Dockerfile.railway`, `backend/app/db/seed_catalog_and_exercises.py`, `.gitignore`, `mobile/`).
+  - Không commit `.onnx`/`.pt`/`.csv`/`.zip`/raw datasets.
+- **Bước tiếp theo:** Thu thập thêm ảnh tự chụp thực tế cho 5 lớp đặc thù VN còn hoãn (`YOGURT_CUP_VN`, `MILK_TEA_BOBA`, `VN_STREET_DRINK`, `BANH_TRANG_TRON`, `CHA_LUA_GIO`), tiếp tục `T-M4-11` & hoàn thiện báo cáo đồ án `T-M4-14`.
+
+---
+
 ## Phiên M4-19 — 2026-12-19 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`, `T-M4-10`, `T-M4-12`, `T-M4-13` (`[x]`)
 - **Mục tiêu phiên:** Nâng cấp **AI Model B lên `yolov8s-gymfood-v2.5` (`129/129` lớp sạch nguồn kiểm chứng)**, hoàn thiện **AI Model C cho `100/100` bài tập** (`BAND`/`CARDIO` khóa `0.0 kg`), triển khai live lên **Railway Production (`vigorai-api`)** và đẩy lên nhánh `vu`.
 - **Những file đã tạo / chỉnh sửa:**

@@ -360,7 +360,7 @@ def test_seed_catalog_covers_all_core_classes():
     seeded = {e["class_code"]: e for e in FOOD_CATALOG_SEED}
     for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG:
         seeded.setdefault(e["class_code"], e)
-    assert len(classes.CLASS_CODES) == 129
+    assert len(classes.CLASS_CODES) == 136
     for code in classes.CLASS_CODES:
         assert code in seeded, f"{code} thieu trong catalog"
         for key in ("name_vi", "kcal_per_100g", "protein_per_100g", "carbs_per_100g", "fat_per_100g", "default_serving_g"):
@@ -452,8 +452,46 @@ def test_manifest_json_is_valid_and_matches_core_classes():
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert data["model_version"]
     assert data["active_file"].endswith(".onnx")
-    assert len(data["classes"]) in (18, 30, 40, 50, 58, 69, 100, 112, 129)
+    assert len(data["classes"]) in (18, 30, 40, 50, 58, 69, 100, 112, 129, 136)
     assert data["imgsz"] == 640
+
+
+def test_v26_new_classes_and_drink_hierarchy_override():
+    seeded = {e["class_code"]: e for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG}
+    new_v26_codes = (
+        "SKEWER_STREET_SNACK",
+        "DIMSUM_DUMPLING",
+        "FLAN_PUDDING",
+        "HOTPOT_LAU",
+        "SANDWICH_TOAST",
+        "BBQ_GRILLED_MEAT",
+        "PIZZA_SLICE",
+    )
+    for code in new_v26_codes:
+        items = build_items([Detection(code, 0.88, (0.20, 0.20, 0.70, 0.70))], seeded)
+        assert len(items) == 1
+        item = items[0]
+        assert item["class_code"] == code
+        assert 0 < item["calories_min"] <= item["calories"] <= item["calories_max"]
+        assert item["estimated_grams"] > 0
+
+    # Nhan hang do uong cu the (DRINK_*) thang BOTTLED_DRINK khi chong lan (IoU>=0.50, chenh conf<=0.15)
+    kept_overlap = suppress_cross_class_duplicates(
+        [
+            Detection("BOTTLED_DRINK", 0.80, (0.20, 0.15, 0.60, 0.85)),
+            Detection("DRINK_MINERAL_WATER", 0.72, (0.22, 0.17, 0.59, 0.83)),
+        ]
+    )
+    assert [d.class_code for d in kept_overlap] == ["DRINK_MINERAL_WATER"]
+
+    # Khi hai chai tach biet (IoU < 0.50), giu nguyen ca hai
+    kept_sep = suppress_cross_class_duplicates(
+        [
+            Detection("BOTTLED_DRINK", 0.80, (0.05, 0.15, 0.35, 0.85)),
+            Detection("DRINK_MINERAL_WATER", 0.72, (0.60, 0.15, 0.90, 0.85)),
+        ]
+    )
+    assert {d.class_code for d in kept_sep} == {"BOTTLED_DRINK", "DRINK_MINERAL_WATER"}
 
 
 # --------------------------------------------------------------------------- #
