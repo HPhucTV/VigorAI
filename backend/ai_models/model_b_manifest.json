@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "model_version": "yolov8s-gymfood-v2.6",
+  "model_version": "yolov8s-gymfood-v2.7",
   "architecture": "YOLOv8s",
   "active_file": "food_yolo_v1.onnx",
   "fallback_file": "food_yolo_v1.pt",
-  "sha256": "dfc93c00ae7248fadce10fe6fc4402305fb39f98e30de77658cc8a7635cd28a7",
+  "sha256": "dd4ab00918fb282f5f0bb24983e66a6ac7109828259cc1cf9ce628583d80981d",
   "download_url": "",
   "imgsz": 640,
   "conf_threshold": 0.3,
@@ -287,34 +287,66 @@
     "PIZZA_SLICE"
   ],
   "metrics": {
-    "dataset": "model_b_v22 + r2_replay + r3_balanced (26,360 balanced train / 7824 val / 3915 test, 136/136 active classes)",
-    "winner_candidate": "r3_soup75",
-    "onnx_precision": 0.8239,
-    "onnx_recall": 0.8374,
-    "onnx_f1": 0.8306,
-    "onnx_map50": 0.8752,
-    "map50": 0.8752,
-    "precision": 0.8239,
-    "recall": 0.8374,
-    "f1_score": 0.8306,
+    "dataset": "model_b_v23_r3_polish (33111 balanced train incl. myfoodrepo-v27, vnfood-v27, takeaway-box-v27-clean & 2x/3x snack-drink replay / 9113 val / 4558 test, 136/136 active classes)",
+    "winner_candidate": "tri_55_35_10",
+    "onnx_precision": 0.8426,
+    "onnx_recall": 0.8086,
+    "onnx_f1": 0.8253,
+    "onnx_map50": 0.8482,
+    "map50": 0.8482,
+    "precision": 0.8426,
+    "recall": 0.8086,
+    "f1_score": 0.8253,
     "active_classes": 136,
     "onnx_ir_version": 8,
-    "onnx_bytes": 44958291,
-    "cpu_inference_mean_ms": 398.23,
-    "cpu_inference_p50_ms": 379.87,
-    "cpu_inference_p95_ms": 502.35,
-    "cpu_e2e_mean_ms": 386.67,
-    "user_25_regression": "21/25",
+    "onnx_bytes": 44958290,
+    "cpu_inference_mean_ms": 87.47,
+    "cpu_inference_p50_ms": 86.81,
+    "cpu_inference_p95_ms": 90.19,
+    "cpu_e2e_mean_ms": 119.9,
+    "user_foam_box_gate": "PASS",
+    "user_foam_box_details": [
+      {
+        "crop": "card_nopill",
+        "ok": true,
+        "dets": [
+          [
+            "WHITE_RICE",
+            0.753
+          ],
+          [
+            "GREEN_SALAD",
+            0.369
+          ],
+          [
+            "OMELETTE_EGG_ROLL",
+            0.307
+          ]
+        ]
+      },
+      {
+        "crop": "wide",
+        "ok": true,
+        "dets": [
+          [
+            "WHITE_RICE",
+            0.662
+          ],
+          [
+            "BBQ_GRILLED_MEAT",
+            0.4
+          ]
+        ]
+      }
+    ],
+    "real_world_total": "153/231",
+    "user_25_regression": "19/25",
+    "v15_safety": "6/6 (True)",
     "v15_exact5": "5/5",
-    "holdout_v25": "48/59",
-    "holdout_v26": "43/66",
-    "colab_val_epoch": 5,
-    "colab_val_map50": 0.85963,
-    "colab_val_map50_95": 0.75145,
-    "colab_val_precision": 0.8689,
-    "colab_val_recall": 0.78835,
-    "colab_val_f1": 0.8267
+    "holdout_v25": "47/59",
+    "holdout_v26": "47/66",
+    "holdout_v27": "39/80"
   },
-  "notes": "Trong so v2.6 (136/136 lop hoat dong — uu tien 1->2->3 + zero-leak R2 replay + balanced R3 polish): bo sung 3.545 anh khay da mon that UECFOODPIXCOMPLETE, 2.110 anh Food-101, 1.684 canh da mon multi-item-v26, va 3.798 anh replay do uong/an vat khong ro ri (v24/v23/v22/v21/v18); cat BOTTLED_DRINK multi-item-v26 (253->45) & 2x oversample 8 lop do uong/an vat; loai bo hoan toan coco-val bottle/cup (857 box), foodseg103 chicken_duck (489 box) & hop COCO <4%; tach PIZZA_SLICE; them 7 lop moi sach 100% (SKEWER_STREET_SNACK, DIMSUM_DUMPLING, FLAN_PUDDING, HOTPOT_LAU, SANDWICH_TOAST, BBQ_GRILLED_MEAT, PIZZA_SLICE); uu tien nhan DRINK_* de len BOTTLED_DRINK.",
+  "notes": "Trong so v2.7 (136/136 lop hoat dong — sua triet de loi hop xop com mang di + tang cuong 28 lop yeu + R2/R3 clean polish): bo sung 6.710 anh dien thoai that myfoodrepo-v27 (da sua toa do [y,x,h,w]->[x,y,w,h]), 2.727 mon Viet that vnfood-v27 (loc trung dHash), 1.500 canh hop xop sach takeaway-box-v27-clean (0% nen COCO, 0% hop xop rong, com trang phu kin long hop + thit lon), 1.054 anh replay khong ro ri v21-v24 va 3 epoch polish khong mosaic. Da vuot cong hoi quy hop xop (WHITE_RICE + thit), v24=3/3, v15_e5=5/5, h27~2x.",
   "num_classes": 136
 }

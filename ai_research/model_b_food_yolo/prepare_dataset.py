@@ -369,7 +369,21 @@ BOOSTED_SWEET_IDS = frozenset(
         "PROTEIN_ENERGY_BAR",
     )
 )
-TIER0_PREFIXES = ("uecfood-v26", "v26-", "multi-item-v26", "v25-", "multi-item-v25", "v24-", "multi-item-v24", "v23-", "multi-item-v23", "v22-", "multi-item-v22", "v21-snacks-")
+WEAK_FOOD_V27_IDS = {
+    CLASS_CODES.index(c)
+    for c in (
+        "SUSHI_ROLL", "ALMONDS", "BEEF_STEAK", "SKEWER_STREET_SNACK", "LEAN_PORK",
+        "SALMON_FILLET", "APPLE", "OMELETTE_EGG_ROLL", "ICE_CREAM_DESSERT",
+        "STEAMED_SHRIMP", "SAUSAGE_HOTDOG", "COFFEE_MILK_TEA", "HOTPOT_LAU",
+        "BBQ_GRILLED_MEAT", "CARROT_VEG", "GREEN_SALAD", "ORANGE_CITRUS",
+        "DONUT_WAFFLE_PANCAKE", "CROISSANT_SWEET_BREAD", "BRAISED_PORK_RIBS",
+        "GRILLED_CHICKEN_BREAST", "CA_CHIEN_NUONG", "PEACH_PLUM_APRICOT",
+        "FRIED_CHICKEN", "DRIED_MEAT_SNACK", "WHITE_RICE", "BOILED_VEGETABLES",
+        "FRENCH_FRIES", "COM_TAM_SUON",
+    )
+}
+BOTTLED_DRINK_CLASS_ID = CLASS_CODES.index("BOTTLED_DRINK")
+TIER0_PREFIXES = ("myfoodrepo-v27", "vnfood-v27", "takeaway-box-v27-clean", "uecfood-v26", "v26-", "multi-item-v26", "v25-", "multi-item-v25", "v24-", "multi-item-v24", "v23-", "multi-item-v23", "v22-", "multi-item-v22", "v21-snacks-")
 TIER1_PREFIXES = ("multi-item-v21", "vn-beverages-v18")
 TIER2_PREFIXES = ("multi-item-v18", "v20-")
 
@@ -420,10 +434,12 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
         )
         return (_group_has_oversized_box(groups[g]), tier, min(freq[c] for c in group_classes[g]))
 
-    buckets: dict[str, list[str]] = {"real_multi": [], "real": [], "synth_v26": [], "synth_v25": [], "synth_v24": [], "synth_v23": [], "synth_prior": [], "synth_multi": []}
+    buckets: dict[str, list[str]] = {"real_multi": [], "real": [], "synth_takeaway_v27": [], "synth_v26": [], "synth_v25": [], "synth_v24": [], "synth_v23": [], "synth_prior": [], "synth_multi": []}
     for g in group_keys:
         src = groups[g][0]["src"]
-        if src.startswith("multi-item"):
+        if src.startswith("takeaway-box-v27-clean"):
+            buckets["synth_takeaway_v27"].append(g)
+        elif src.startswith("multi-item"):
             buckets["synth_multi"].append(g)
         elif src.startswith("v26-synth"):
             buckets["synth_v26"].append(g)
@@ -435,7 +451,7 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
             buckets["synth_v23"].append(g)
         elif src.startswith(("vn-beverages", "v20-synth", "v21-snacks-synth", "v22-synth")):
             buckets["synth_prior"].append(g)
-        elif src.startswith("uecfood-v26") and len(group_classes[g]) >= 2:
+        elif (src.startswith("uecfood-v26") or src.startswith("myfoodrepo-v27")) and len(group_classes[g]) >= 2:
             buckets["real_multi"].append(g)
         else:
             buckets["real"].append(g)
@@ -476,6 +492,15 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
         elif cid in (COCONUT_WATER_CLASS_ID, FRUIT_JUICE_CLASS_ID, COFFEE_MILK_TEA_CLASS_ID, KOMBUCHA_CLASS_ID):
             full = max(1, int(round(max_per_class * 1.90)))
             caps = {"real": min(300, full), "synth_v25": min(580, full), "synth_v24": min(460, full), "synth_prior": min(500, full), "synth_v23": min(520, full), "full": full}
+        elif cid in WEAK_FOOD_V27_IDS:
+            full = max(1, int(round(max_per_class * 1.85)))
+            caps = {
+                "real_multi": min(550, full), "real": min(550, full),
+                "synth_takeaway_v27": min(680, full),
+                "synth_v26": min(620, full), "synth_v25": min(580, full),
+                "synth_v24": min(520, full), "synth_prior": min(520, full),
+                "synth_v23": min(540, full), "full": full,
+            }
         elif cid in WEAK_FOOD_V24_IDS:
             full = max(1, int(round(max_per_class * 1.80)))
             caps = {"real_multi": min(500, full), "real": min(480, full), "synth_v26": min(540, full), "synth_v25": min(520, full), "synth_v24": min(460, full), "synth_prior": min(460, full), "synth_v23": min(480, full), "full": full}
@@ -515,21 +540,31 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
 
     kept_counts: Counter = Counter()
     kept_groups: set[str] = set()
+    multi26_c18_kept = 0
 
     def take_pass(keys: list[str], stage: str) -> None:
+        nonlocal multi26_c18_kept
         is_multi = keys is buckets["synth_multi"]
         for g in keys:
             if g in kept_groups:
                 continue
             cs = group_classes[g]
+            src = groups[g][0]["src"]
+            # Permanently cap generic BOTTLED_DRINK inside multi-item-v26 so it never steals branded sodas
+            if is_multi and src.startswith("multi-item-v26") and BOTTLED_DRINK_CLASS_ID in cs:
+                if multi26_c18_kept >= 45:
+                    continue
             if is_multi and CHOC_CLASS_ID in cs and kept_counts[CHOC_CLASS_ID] >= class_cap(CHOC_CLASS_ID, "full"):
                 continue
             if any(kept_counts[c] < class_cap(c, stage) for c in cs):
                 kept_groups.add(g)
                 kept_counts.update(cs)
+                if is_multi and src.startswith("multi-item-v26") and BOTTLED_DRINK_CLASS_ID in cs:
+                    multi26_c18_kept += 1
 
     take_pass(buckets["real_multi"], "full")
     take_pass(buckets["real"], "real")
+    take_pass(buckets["synth_takeaway_v27"], "synth_takeaway_v27")
     take_pass(buckets["synth_v26"], "synth_v26")
     take_pass(buckets["synth_v25"], "synth_v25")
     take_pass(buckets["synth_v24"], "synth_v24")
@@ -537,6 +572,7 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
     take_pass(buckets["synth_v23"], "synth_v23")
     take_pass(buckets["synth_multi"], "full")
     take_pass(buckets["real"], "full")
+    take_pass(buckets["synth_takeaway_v27"], "full")
     take_pass(buckets["synth_v26"], "full")
     take_pass(buckets["synth_v25"], "full")
     take_pass(buckets["synth_v24"], "full")

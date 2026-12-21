@@ -19,6 +19,37 @@
 
 ---
 
+## Phiên M4-21 — 2026-12-22 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10`, `T-M4-12` (`[x]`)
+- **Mục tiêu phiên:** Nâng cấp **AI Model B lên `yolov8s-gymfood-v2.7` (`136/136` lớp hoạt động)** để sửa triệt để lỗi nhận diện sai hộp xốp cơm mang đi thực tế (`media_1797840011659_7359a3c1.jpg`: `v2.6` nhận nhầm `Bánh bao 32%` / `ICE_CREAM_DESSERT 33–57%`), tăng cường **28 lớp yếu (`AP@0.5 < 0.78`)** bằng ảnh chụp điện thoại thật và món Việt thật, vượt toàn bộ cổng kiểm thử và deploy live lên **Railway Production (`vigorai-api`)**.
+- **Những file đã tạo / chỉnh sửa:**
+  - `ai_research/model_b_food_yolo/prepare_dataset.py`: Bổ sung `WEAK_FOOD_V27_IDS` (29 lớp), `myfoodrepo-v27`, `vnfood-v27`, `takeaway-box-v27-clean` vào `TIER0_PREFIXES` và bucket `synth_takeaway_v27` (cũng như `real_multi` cho `myfoodrepo-v27`), và khóa vĩnh viễn `multi-item-v26` lớp `BOTTLED_DRINK` ở mức `<= 45` nhóm.
+  - `backend/ai_models/model_b_manifest.json`: Làm mới sang **`yolov8s-gymfood-v2.7`** (`tri_55_35_10`, `136/136` lớp, `sha256: dd4ab00918fb282f5f0bb24983e66a6ac7109828259cc1cf9ce628583d80981d`, `44,958,290` bytes, `ir_version=8`).
+  - `ai_research/evaluation_reports/model_b_v23_dataset_report.json` & `ai_research/evaluation_reports/model_b_v2_7_136classes/{args.yaml,eval_report.json,final_sweep_results.json,model_b_v23_r3_train_report.json}` (không commit `.csv`/`.onnx`/`.pt`/`.zip`).
+  - `docs/taskboard.md` (chỉ dòng `M4`), `session_log_m4.md` (không chạm `session_log.md`).
+- **Phát hiện dữ liệu & quá trình chẩn đoán R1 → R2 → R3:**
+  - **`myfoodrepo-v27` (`6,710` ảnh vào `model_b_v23`):** Phát hiện bbox nguồn gốc `zhiyingzou0202/object_detection_bbox_merged_coco_food` lưu theo `[y,x,h,w]`, đã hoán đổi về `[x,y,w,h]` và kiểm tra trực quan sắc nét.
+  - **`vnfood-v27` (`2,727` ảnh vào `model_b_v23`):** Ảnh món Việt thật từ `TuyenTrungLe/vietnamese_food_images`, đã lọc trùng dHash với toàn bộ dataset cũ.
+  - **Vòng R1 (Epoch 6 bị giới hạn quota Colab T4):** Phát hiện `120` hộp xốp rỗng (`hard-neg-v27`) + nền `coco-val` của `takeaway-box-v27` cũ làm model triệt tiêu luôn cơm/thịt trong hộp xốp xuống `< 0.04` và tụt nhẹ nhóm ăn vặt `user_25`.
+  - **Vòng R2 (`takeaway-box-v27-clean` — 1.500 ảnh sạch, 6 epochs T4):** Loại bỏ **4.106** file nhiễm (`hard-neg-v27` + `takeaway-box-v27` cũ) ở cả Colab & local (`val=9,113`, `test=4,558`), thay bằng 1.500 cảnh hộp xốp sạch (0% nền COCO, 0% hộp xốp rỗng, cơm trắng tơi phủ kín lòng hộp + miếng thịt lớn) + `1.054` ảnh replay không rò rỉ `v21–v24` → `r2_best` nhận đúng ngay `WHITE_RICE 0.586–0.638 + OMELETTE_EGG_ROLL 0.442–0.540` và tăng `mAP@0.5` `test` lên `0.8452`.
+  - **Vòng R3 (3 epochs polish `mosaic=0.0`, `33,111` ảnh cân bằng):** Giữ nguyên `r2` + oversample `2x/3x` đồ uống/ăn vặt/hộp xốp → `r3_best` đạt `WHITE_RICE 0.787 + GRILLED_CHICKEN_BREAST 0.393`, `h26=43/66`, `h27=39/80`.
+  - **Ứng viên thắng cuộc `tri_55_35_10` (`0.55*r3_best + 0.35*r2_best + 0.10*v26`):** Đạt **#1/4** ứng viên vượt toàn bộ cổng cứng (`real_total = 153/231`, **`+21` ảnh thật** so với `v2.6` = `132/231`).
+- **Kết quả kiểm thử / KPI cuối cùng (`tri_55_35_10`):**
+  - **ONNX CPU chính thức (`4,558` ảnh `test` sạch, `136/136` lớp, `ir=8`, `44,958,290` bytes):** **`mAP@0.5 = 0.8482`**, **`P = 0.8426`**, **`R = 0.8086`**, **`F1 = 0.8253`**, latency isolated `threads=4`: **`87.47 ms` mean** (`p50=86.81 ms`, `p95=90.19 ms`), **`e2e = 119.9 ms`**.
+  - **20/29 lớp yếu cải thiện AP@0.5 (trung bình `+0.0339`):** `SKEWER_STREET_SNACK 0.552→0.909 (+0.357)`, `ALMONDS 0.447→0.770 (+0.323)`, `SUSHI_ROLL 0.405→0.658 (+0.253)`, `DRIED_MEAT_SNACK 0.754→0.942 (+0.188)`, `CA_CHIEN_NUONG 0.743→0.909 (+0.166)`, `HOTPOT_LAU 0.666→0.825 (+0.158)`, `FRIED_CHICKEN 0.753→0.880 (+0.127)`, `ORANGE_CITRUS 0.712→0.836 (+0.124)`, `PEACH_PLUM_APRICOT 0.747→0.854 (+0.107)`, `BBQ_GRILLED_MEAT 0.670→0.764 (+0.094)`, `DONUT_WAFFLE_PANCAKE 0.720→0.809 (+0.089)`, `BRAISED_PORK_RIBS 0.735→0.812 (+0.077)`.
+  - **Holdout & Hồi quy ảnh người dùng (ảnh hộp xốp giữ 100% unseen):** **`FOAM = PASS`** (`card_nopill`: `WHITE_RICE 0.753 + OMELETTE_EGG_ROLL 0.307`, `wide`: `WHITE_RICE 0.662 + BBQ_GRILLED_MEAT 0.400`, 0% `BANH_BAO`/`ICE_CREAM_DESSERT`), **`v24 = 3/3`** (JPEG&PNG), **`v15 = 6/6 (True)` & `exact5 = 5/5`**, `user_25 = 19/25`, **`h25 = 47/59`**, **`h26 = 47/66` (`+4`)**, **`h27 = 39/80` (gần gấp đôi `v2.6` `20/80`)**.
+  - **Pytest:** `pytest tests/test_ai_api.py -q` → **`60 passed, 0 failed` (`6.23s`)**.
+  - **S3 & Dọn dẹp:** Đã upload `ai_models/food_yolo_v1.onnx` (`44,958,290` bytes, khớp 100%), giữ nguyên `ai_models/readiness_model_c.onnx` (`49,617` bytes), xóa `13` key tạm trên S3 & `8` file/thư mục tạm local.
+  - **Live Railway Production (`vigorai-api`, deployment `8d75f21e-174b-4221-8708-1e6092c6235e`, `SUCCESS`):**
+    - `GET /api/v1/ai/food-model/info`: `available: true`, `yolov8s-gymfood-v2.7`, `136/136` lớp, `stub_fallback_enabled: false`.
+    - `GET /api/v1/ai/readiness-and-overload` (không JWT): `HTTP 401`.
+    - `POST /api/v1/ai/food-analyze` live: **`v24 = 3/3`** (`181–218 ms`), **`v15 = 5/5`** (`127–448 ms`), **3 khay đa món `UECFOOD` (`3–4 món/khay`, `180–268 ms`)**, **hộp xốp chưa từng thấy PASS 2/2** (`card_nopill`: `WHITE_RICE 0.735 + GREEN_SALAD 0.369 + OMELETTE_EGG_ROLL 0.339`, `wide`: `WHITE_RICE 0.685 + BBQ_GRILLED_MEAT 0.396`), tổng latency `127–515 ms` (avg `258 ms`).
+- **Quyết định kỹ thuật / Lưu ý:**
+  - Không chạm file khóa (`session_log.md`, `backend/requirements.txt`, `backend/app/main.py`, `backend/Dockerfile.railway`, `backend/app/db/seed_catalog_and_exercises.py`, `.gitignore`, `mobile/`).
+  - Không commit `.onnx`/`.pt`/`.csv`/`.zip`/raw datasets.
+- **Bước tiếp theo:** Tiếp tục `T-M4-11` (kiểm thử chéo bữa ăn & Banister thực tế của 4 thành viên), hoàn thiện chương AI báo cáo đồ án `T-M4-14`, và thu thập thêm ảnh thật cho `BOILED_VEGETABLES` / `STEAMED_SHRIMP` / `CARROT_VEG` / `LEAN_PORK` nếu muốn đẩy nhóm này trên ảnh chụp điện thoại khó (`myfoodrepo`).
+
+---
+
 ## Phiên M4-20 — 2026-12-21 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10`, `T-M4-12`, `T-M4-13` (`[x]`)
 - **Mục tiêu phiên:** Nâng cấp **AI Model B lên `yolov8s-gymfood-v2.6` (`136/136` lớp hoạt động)** xử lý dứt điểm theo thứ tự **Ưu tiên 1 → 2 → 3** (củng cố nhóm Gym/Eat-Clean & tăng khay cơm đa món, bổ sung `7` lớp Á/Việt sạch đã kiểm duyệt ảnh, xóa tận gốc các xung đột nhãn COCO/FoodSeg103), vượt trọn bộ gate hồi quy/holdout và triển khai live lên **Railway Production (`vigorai-api`)**.
 - **Những file đã tạo / chỉnh sửa:**
