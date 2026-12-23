@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,6 +269,48 @@ void main() {
       expect(PhotoPickerService.defaultMaxDimension, 960);
       expect(PhotoPickerService.defaultImageQuality, 78);
       expect(PhotoPickerService.maxAllowedBytes, 300 * 1024);
+    });
+
+    test('WorkmanagerReminderService.requestNotificationPermission invokes channel on Android and falls back cleanly', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() {
+        debugDefaultTargetPlatformOverride = null;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+          const MethodChannel('com.vigorai.app/health_reminders'),
+          null,
+        );
+      });
+
+      final calls = <String>[];
+      var mockGranted = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        const MethodChannel('com.vigorai.app/health_reminders'),
+        (call) async {
+          calls.add(call.method);
+          if (call.method == 'requestNotificationPermission') {
+            return mockGranted;
+          }
+          return true;
+        },
+      );
+
+      final service = WorkmanagerReminderService();
+      expect(await service.requestNotificationPermission(), isTrue);
+      expect(calls, contains('requestNotificationPermission'));
+
+      mockGranted = false;
+      expect(await service.requestNotificationPermission(), isFalse);
+
+      // MissingPluginException fallback
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        const MethodChannel('com.vigorai.app/health_reminders'),
+        null,
+      );
+      expect(await service.requestNotificationPermission(), isTrue);
     });
   });
 }

@@ -12,6 +12,7 @@ import '../../ai_analytics/data/ai_analytics_repository.dart';
 import '../../gym3d/data/exercise_repository.dart';
 import '../data/workout_repository.dart';
 import '../domain/workout_calculators.dart';
+import '../timer/rest_timer_service.dart';
 import 'widgets/exercise_swapper_sheet.dart';
 import 'widgets/plate_calculator_sheet.dart';
 
@@ -77,7 +78,7 @@ class LiveWorkoutLoggerScreen extends ConsumerStatefulWidget {
 }
 
 class _LiveWorkoutLoggerScreenState
-    extends ConsumerState<LiveWorkoutLoggerScreen> {
+    extends ConsumerState<LiveWorkoutLoggerScreen> with WidgetsBindingObserver {
   bool _isLoading = true;
   bool _isFinishing = false;
   bool _useLbs = false;
@@ -92,13 +93,22 @@ class _LiveWorkoutLoggerScreenState
   Timer? _sessionClockTimer;
   int _elapsedSeconds = 0;
 
-  Timer? _restTimer;
+  late final RestTimerService _restTimerService;
+  StreamSubscription<RestTimerSnapshot>? _restTimerSub;
   int _restRemainingSeconds = 0;
   bool _isResting = false;
+  bool _notifiedMissingTimerPermission = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _restTimerService = ref.read(restTimerServiceProvider);
+    _restRemainingSeconds = _restTimerService.remainingSeconds;
+    _isResting = _restTimerService.isRunning;
+    _restTimerSub =
+        _restTimerService.stateStream.listen(_handleRestTimerSnapshot);
+    unawaited(_restTimerService.syncFromNative());
     _initWorkout();
     _sessionClockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _activeSession == null) return;
@@ -113,9 +123,34 @@ class _LiveWorkoutLoggerScreenState
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_restTimerService.syncFromNative());
+    }
+  }
+
+  void _handleRestTimerSnapshot(RestTimerSnapshot snapshot) {
+    if (!mounted) return;
+    setState(() {
+      _restRemainingSeconds = snapshot.remainingSeconds;
+      _isResting = snapshot.isRunning;
+    });
+    if (snapshot.completed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content:
+              Text('Hết giờ nghỉ giữa hiệp — sẵn sàng vào hiệp tiếp theo!'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _sessionClockTimer?.cancel();
-    _restTimer?.cancel();
+    _restTimerSub?.cancel();
     super.dispose();
   }
 
@@ -377,40 +412,28 @@ class _LiveWorkoutLoggerScreenState
     );
   }
 
-  void _startRestTimer(int seconds) {
-    _restTimer?.cancel();
-    setState(() {
-      _restRemainingSeconds = seconds;
-      _isResting = true;
-    });
-    _restTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      if (_restRemainingSeconds <= 1) {
-        _restTimer?.cancel();
-        setState(() {
-          _restRemainingSeconds = 0;
-          _isResting = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Hết giờ nghỉ giữa hiệp — sẵn sàng vào hiệp tiếp theo!'),
-            duration: Duration(seconds: 2),
+  Future<void> _startRestTimer(int seconds) async {
+    final perm = await _restTimerService.requestPermissions();
+    if (!perm.allGranted && mounted && !_notifiedMissingTimerPermission) {
+      _notifiedMissingTimerPermission = true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Chưa cấp đủ quyền Thông báo & Hoạt động thể chất — đồng hồ nghỉ chỉ chạy khi mở ứng dụng.',
           ),
-        );
-      } else {
-        setState(() => _restRemainingSeconds--);
-      }
-    });
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+    await _restTimerService.start(seconds);
   }
 
   void _adjustRest(int delta) {
-    setState(() {
-      _restRemainingSeconds = (_restRemainingSeconds + delta).clamp(0, 600);
-      if (_restRemainingSeconds == 0) {
-        _restTimer?.cancel();
-        _isResting = false;
-      }
-    });
+    unawaited(_restTimerService.adjust(delta));
+  }
+
+  void _skipRest() {
+    unawaited(_restTimerService.skip());
   }
 
   Future<void> _toggleCompleteSet(
@@ -454,7 +477,7 @@ class _LiveWorkoutLoggerScreenState
     });
 
     if (row.setType != 'WARMUP') {
-      _startRestTimer(block.defaultRestSeconds);
+      unawaited(_startRestTimer(block.defaultRestSeconds));
     }
 
     if (saved.isPr && mounted) {
@@ -598,6 +621,7 @@ class _LiveWorkoutLoggerScreenState
         ),
       );
       if (abandon == true) {
+        await _restTimerService.skip();
         await ref.read(workoutRepositoryProvider).abandonActiveSession(sess.id);
         if (mounted) context.pop();
       }
@@ -605,6 +629,7 @@ class _LiveWorkoutLoggerScreenState
     }
 
     setState(() => _isFinishing = true);
+    await _restTimerService.skip();
     final summary = await ref.read(workoutRepositoryProvider).completeSession(
           session: sess,
           sets: completedSets,
@@ -755,7 +780,7 @@ class _LiveWorkoutLoggerScreenState
                     child: const Text('+15s', style: TextStyle(color: Colors.white70)),
                   ),
                   FilledButton.tonal(
-                    onPressed: () => _adjustRest(-999),
+                    onPressed: _skipRest,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(64, 34),
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

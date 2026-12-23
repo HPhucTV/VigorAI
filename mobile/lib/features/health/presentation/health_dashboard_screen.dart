@@ -770,6 +770,7 @@ class _TodayOverviewTab extends ConsumerWidget {
                     accentColor: AppColors.stepTeal,
                     subtitle:
                         '${daily?.distanceKm ?? 0} km · ${daily?.activeCaloriesKcal ?? 0} kcal',
+                    onTap: () => context.push('/health/steps'),
                   ),
                 ),
               ],

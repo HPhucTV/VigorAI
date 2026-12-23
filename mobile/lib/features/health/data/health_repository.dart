@@ -1,5 +1,6 @@
 // [OWNER: M1] Offline-First Health Repository (Drift SQLite + WorkManager + SyncQueue) (T-M1-05, T-M1-08..12)
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
@@ -11,6 +12,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/health_tables.drift.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/platform/health_connect_bridge.dart';
 import '../../../core/platform/workmanager_reminder_service.dart';
 import '../../../core/sync/sync_queue_manager.dart';
 import '../../auth_privacy/data/auth_repository.dart';
@@ -22,6 +24,7 @@ class HealthDashboardState {
   final bool isSyncing;
   final DailyHealthModel? dailyHealth;
   final List<DailyHealthModel> sleepHistory7Days;
+  final List<DailyHealthModel> stepsHistory7Days;
   final List<BiometricLogModel> biometrics;
   final List<MealLogModel> meals;
   final List<SupplementScheduleModel> supplements;
@@ -35,6 +38,11 @@ class HealthDashboardState {
   final double weeklySupplementAdherencePct;
   final bool hydrationReminderEnabled;
   final bool supplementReminderEnabled;
+  final bool healthConnectConnected;
+  final String healthConnectStatusLabel;
+  final String stepsDataSourceLabel;
+  final String sleepDataSourceLabel;
+  final bool isSyncingHealthConnect;
   final int pendingSyncCount;
   final String? lastSyncMessage;
   final String? errorMessage;
@@ -44,6 +52,7 @@ class HealthDashboardState {
     this.isSyncing = false,
     this.dailyHealth,
     this.sleepHistory7Days = const [],
+    this.stepsHistory7Days = const [],
     this.biometrics = const [],
     this.meals = const [],
     this.supplements = const [],
@@ -62,6 +71,11 @@ class HealthDashboardState {
     this.weeklySupplementAdherencePct = 0.0,
     this.hydrationReminderEnabled = true,
     this.supplementReminderEnabled = true,
+    this.healthConnectConnected = false,
+    this.healthConnectStatusLabel = 'Chưa kết nối',
+    this.stepsDataSourceLabel = 'Nhập tay',
+    this.sleepDataSourceLabel = 'Nhập tay',
+    this.isSyncingHealthConnect = false,
     this.pendingSyncCount = 0,
     this.lastSyncMessage,
     this.errorMessage,
@@ -87,6 +101,7 @@ class HealthDashboardState {
     bool? isSyncing,
     DailyHealthModel? dailyHealth,
     List<DailyHealthModel>? sleepHistory7Days,
+    List<DailyHealthModel>? stepsHistory7Days,
     List<BiometricLogModel>? biometrics,
     List<MealLogModel>? meals,
     List<SupplementScheduleModel>? supplements,
@@ -101,6 +116,11 @@ class HealthDashboardState {
     double? weeklySupplementAdherencePct,
     bool? hydrationReminderEnabled,
     bool? supplementReminderEnabled,
+    bool? healthConnectConnected,
+    String? healthConnectStatusLabel,
+    String? stepsDataSourceLabel,
+    String? sleepDataSourceLabel,
+    bool? isSyncingHealthConnect,
     int? pendingSyncCount,
     String? lastSyncMessage,
     bool clearSyncMessage = false,
@@ -112,6 +132,7 @@ class HealthDashboardState {
       isSyncing: isSyncing ?? this.isSyncing,
       dailyHealth: dailyHealth ?? this.dailyHealth,
       sleepHistory7Days: sleepHistory7Days ?? this.sleepHistory7Days,
+      stepsHistory7Days: stepsHistory7Days ?? this.stepsHistory7Days,
       biometrics: biometrics ?? this.biometrics,
       meals: meals ?? this.meals,
       supplements: supplements ?? this.supplements,
@@ -130,6 +151,14 @@ class HealthDashboardState {
           hydrationReminderEnabled ?? this.hydrationReminderEnabled,
       supplementReminderEnabled:
           supplementReminderEnabled ?? this.supplementReminderEnabled,
+      healthConnectConnected:
+          healthConnectConnected ?? this.healthConnectConnected,
+      healthConnectStatusLabel:
+          healthConnectStatusLabel ?? this.healthConnectStatusLabel,
+      stepsDataSourceLabel: stepsDataSourceLabel ?? this.stepsDataSourceLabel,
+      sleepDataSourceLabel: sleepDataSourceLabel ?? this.sleepDataSourceLabel,
+      isSyncingHealthConnect:
+          isSyncingHealthConnect ?? this.isSyncingHealthConnect,
       pendingSyncCount: pendingSyncCount ?? this.pendingSyncCount,
       lastSyncMessage: clearSyncMessage
           ? null
@@ -144,14 +173,24 @@ class HealthRepository {
   final Dio _dio;
   final SupplementIntakeStore _intakeStore;
   final SyncQueueManager _syncManager;
+  final HealthConnectBridge _healthConnectBridge;
   final Uuid _uuid = const Uuid();
 
   HealthRepository(
     this._db,
     this._dio,
     this._intakeStore,
-    this._syncManager,
-  );
+    this._syncManager, {
+    HealthConnectBridge? healthConnectBridge,
+  }) : _healthConnectBridge = healthConnectBridge ?? HealthConnectBridge();
+
+  HealthConnectBridge get healthConnectBridge => _healthConnectBridge;
+
+  static String formatSourceLabel(String source) {
+    return source == HealthConnectBridge.sourceHealthConnect
+        ? 'Health Connect'
+        : 'Nhập tay';
+  }
 
   static String todayIso([DateTime? now]) {
     final dt = now ?? DateTime.now();
@@ -205,10 +244,12 @@ class HealthRepository {
         .get();
     final biometrics = bioRows.map(_mapBiometricRow).toList();
 
+    final targetSteps = await _safeGetTargetSteps();
     final dailyRows = await (_db.select(_db.dailyHealthLogsTable)
           ..orderBy([(t) => OrderingTerm.desc(t.logDateIso)]))
         .get();
-    final allDailies = dailyRows.map(_mapDailyRow).toList();
+    final allDailies =
+        dailyRows.map((row) => _mapDailyRow(row, targetSteps: targetSteps)).toList();
     var todayDaily = allDailies.cast<DailyHealthModel?>().firstWhere(
           (d) => d?.logDateIso == todayStr,
           orElse: () => null,
@@ -237,6 +278,7 @@ class HealthRepository {
       todayDaily = DailyHealthModel(
         id: newDailyId,
         logDateIso: todayStr,
+        targetSteps: targetSteps,
         targetWaterMl: baseWater,
         updatedAt: nowUtc,
       );
@@ -330,14 +372,37 @@ class HealthRepository {
       targetCalories: targetKcal,
     );
 
-    // 7. Lich su giac ngu 7 ngay
+    // 7. Lich su giac ngu & buoc chan 7 ngay + trang thai Health Connect
     final sleepHistory = allDailies.take(7).toList().reversed.toList();
+    final stepsHistory = _build7DayStepsSeries(
+      allDailies: allDailies,
+      todayDaily: todayDaily,
+      targetSteps: targetSteps,
+    );
+    var hcConnected = false;
+    var hcStatusLabel = 'Chưa kết nối';
+    var stepsSource = HealthConnectBridge.sourceManual;
+    var sleepSource = HealthConnectBridge.sourceManual;
+    try {
+      hcConnected = await _healthConnectBridge.isConnectedPreference();
+      if (hcConnected) {
+        hcStatusLabel = 'Đã kết nối Health Connect';
+      } else {
+        final avail = await _healthConnectBridge.getAvailabilityStatus();
+        hcStatusLabel = avail == HealthConnectAvailabilityStatus.available
+            ? 'Chưa kết nối'
+            : avail.labelVi;
+      }
+      stepsSource = await _healthConnectBridge.getStepsSourceForDate(todayStr);
+      sleepSource = await _healthConnectBridge.getSleepSourceForDate(todayStr);
+    } catch (_) {}
     final pendingCount = await _syncManager.countPendingChanges();
 
     return HealthDashboardState(
       isLoading: false,
       dailyHealth: todayDaily,
       sleepHistory7Days: sleepHistory,
+      stepsHistory7Days: stepsHistory,
       biometrics: biometrics,
       meals: todayMeals,
       supplements: supplements,
@@ -349,8 +414,51 @@ class HealthRepository {
       workoutBonusWaterMl: bonusMl,
       workoutBonusReason: bonusReason,
       weeklySupplementAdherencePct: adherencePct,
+      healthConnectConnected: hcConnected,
+      healthConnectStatusLabel: hcStatusLabel,
+      stepsDataSourceLabel: formatSourceLabel(stepsSource),
+      sleepDataSourceLabel: formatSourceLabel(sleepSource),
       pendingSyncCount: pendingCount,
     );
+  }
+
+  Future<int> _safeGetTargetSteps() async {
+    try {
+      return await _healthConnectBridge.getTargetSteps();
+    } catch (_) {
+      return HealthConnectBridge.defaultTargetSteps;
+    }
+  }
+
+  List<DailyHealthModel> _build7DayStepsSeries({
+    required List<DailyHealthModel> allDailies,
+    required DailyHealthModel todayDaily,
+    required int targetSteps,
+  }) {
+    final byDate = <String, DailyHealthModel>{
+      for (final d in allDailies) d.logDateIso: d,
+    };
+    byDate[todayDaily.logDateIso] = todayDaily;
+    final today = DateTime.now();
+    final todayStart = DateTime(today.year, today.month, today.day);
+    final result = <DailyHealthModel>[];
+    for (var i = 6; i >= 0; i--) {
+      final date = todayStart.subtract(Duration(days: i));
+      final iso = todayIso(date);
+      result.add(
+        byDate[iso] ??
+            DailyHealthModel(
+              id: 'daily-$iso',
+              logDateIso: iso,
+              stepsCount: 0,
+              targetSteps: targetSteps,
+              distanceKm: 0.0,
+              activeCaloriesKcal: 0,
+              updatedAt: date.toUtc(),
+            ),
+      );
+    }
+    return result;
   }
 
   Future<(int, double, String?)> _detectTodayWorkoutHydrationBonus(
@@ -620,6 +728,167 @@ class HealthRepository {
             updatedAt: Value(nowUtc),
           ),
         );
+    await _healthConnectBridge.setSleepSourceForDate(
+      targetIso,
+      HealthConnectBridge.sourceManual,
+    );
+  }
+
+  /// Luu so buoc chan nhap tay / cap nhat muc tieu buoc chan (fallback khi khong dung Health Connect).
+  Future<void> saveStepsLog({
+    required int stepsCount,
+    double? distanceKm,
+    int? activeCaloriesKcal,
+    int? targetSteps,
+    DateTime? logDate,
+    double heightCm = 172.0,
+  }) async {
+    final targetIso = todayIso(logDate);
+    final nowUtc = DateTime.now().toUtc();
+    final existing = await _findDailyRowByDate(targetIso);
+    final safeSteps = math.max(0, stepsCount);
+    final resolvedDistance = distanceKm != null && distanceKm >= 0
+        ? (distanceKm * 100).round() / 100.0
+        : DailyHealthSnapshot.estimateDistanceKm(safeSteps, heightCm: heightCm);
+    final resolvedCalories = activeCaloriesKcal != null && activeCaloriesKcal >= 0
+        ? activeCaloriesKcal
+        : (existing?.activeCaloriesKcal ?? 0);
+
+    await _db.into(_db.dailyHealthLogsTable).insertOnConflictUpdate(
+          DailyHealthLogsTableCompanion(
+            id: Value(existing?.id ?? 'daily-$targetIso'),
+            logDateIso: Value(targetIso),
+            stepsCount: Value(safeSteps),
+            distanceKm: Value(resolvedDistance),
+            activeCaloriesKcal: Value(resolvedCalories),
+            waterMl: Value(existing?.waterMl ?? 0),
+            targetWaterMl: Value(existing?.targetWaterMl ?? 2450),
+            sleepHours: Value(existing?.sleepHours ?? 0.0),
+            sleepQualityScore: Value(existing?.sleepQualityScore),
+            syncStatus: const Value('PENDING_UPDATE'),
+            updatedAt: Value(nowUtc),
+          ),
+        );
+
+    if (targetSteps != null) {
+      await _healthConnectBridge.setTargetSteps(targetSteps);
+    }
+    await _healthConnectBridge.setStepsSourceForDate(
+      targetIso,
+      HealthConnectBridge.sourceManual,
+    );
+  }
+
+  Future<void> updateTargetSteps(int targetSteps) {
+    return _healthConnectBridge.setTargetSteps(targetSteps);
+  }
+
+  /// Dong bo du lieu 7 ngay tu Android Health Connect va hop nhat an toan:
+  /// - steps = max(localSteps, healthConnectSteps)
+  /// - activeCalories = max(localActiveCalories, healthConnectActiveCalories)
+  /// - sleepHours = giu gia tri cao hon giua Health Connect (> 0) va nhap tay
+  Future<DailyHealthModel> syncFromHealthConnect({
+    required double heightCm,
+    DateTime? referenceDate,
+  }) async {
+    final snapshots = await _healthConnectBridge.fetchLast7DaysSnapshots(
+      heightCm: heightCm,
+    );
+    final nowUtc = DateTime.now().toUtc();
+    final targetSteps = await _safeGetTargetSteps();
+    final todayStr = todayIso(referenceDate);
+    DailyHealthModel? todayModel;
+
+    for (final snap in snapshots) {
+      final dateIso = snap.logDateIso.isNotEmpty ? snap.logDateIso : todayStr;
+      final existing = await _findDailyRowByDate(dateIso);
+
+      final localSteps = existing?.stepsCount ?? 0;
+      final mergedSteps = math.max(localSteps, snap.stepsCount);
+
+      final localDistance = existing?.distanceKm ?? 0.0;
+      final fallbackDist = DailyHealthSnapshot.estimateDistanceKm(
+        mergedSteps,
+        heightCm: heightCm,
+      );
+      final mergedDistance = snap.stepsCount >= localSteps && snap.distanceKm > 0
+          ? snap.distanceKm
+          : math.max(localDistance, fallbackDist);
+
+      final localActiveKcal = existing?.activeCaloriesKcal ?? 0;
+      final mergedActiveKcal =
+          math.max(localActiveKcal, snap.activeCaloriesKcal);
+
+      final localSleep = existing?.sleepHours ?? 0.0;
+      final mergedSleep = snap.sleepHours > 0
+          ? math.max(localSleep, snap.sleepHours)
+          : localSleep;
+
+      final changed = existing == null ||
+          mergedSteps != localSteps ||
+          mergedDistance != localDistance ||
+          mergedActiveKcal != localActiveKcal ||
+          mergedSleep != localSleep;
+
+      if (changed) {
+        final nextId = existing?.id ?? 'daily-$dateIso';
+        await _db.into(_db.dailyHealthLogsTable).insertOnConflictUpdate(
+              DailyHealthLogsTableCompanion(
+                id: Value(nextId),
+                logDateIso: Value(dateIso),
+                stepsCount: Value(mergedSteps),
+                distanceKm: Value((mergedDistance * 100).round() / 100.0),
+                activeCaloriesKcal: Value(mergedActiveKcal),
+                waterMl: Value(existing?.waterMl ?? 0),
+                targetWaterMl: Value(existing?.targetWaterMl ?? 2450),
+                sleepHours: Value((mergedSleep * 10).round() / 10.0),
+                sleepQualityScore: Value(existing?.sleepQualityScore),
+                syncStatus: const Value('PENDING_UPDATE'),
+                updatedAt: Value(nowUtc),
+              ),
+            );
+      }
+
+      if (snap.stepsCount > 0 && snap.stepsCount >= localSteps) {
+        await _healthConnectBridge.setStepsSourceForDate(
+          dateIso,
+          HealthConnectBridge.sourceHealthConnect,
+        );
+      }
+      if (snap.sleepHours > 0 && snap.sleepHours >= localSleep) {
+        await _healthConnectBridge.setSleepSourceForDate(
+          dateIso,
+          HealthConnectBridge.sourceHealthConnect,
+        );
+      }
+
+      if (dateIso == todayStr) {
+        todayModel = DailyHealthModel(
+          id: existing?.id ?? 'daily-$dateIso',
+          logDateIso: dateIso,
+          stepsCount: mergedSteps,
+          targetSteps: targetSteps,
+          distanceKm: (mergedDistance * 100).round() / 100.0,
+          activeCaloriesKcal: mergedActiveKcal,
+          waterMl: existing?.waterMl ?? 0,
+          targetWaterMl: existing?.targetWaterMl ?? 2450,
+          sleepHours: (mergedSleep * 10).round() / 10.0,
+          sleepQualityScore: existing?.sleepQualityScore,
+          syncStatus: changed ? 'PENDING_UPDATE' : existing.syncStatus,
+          updatedAt: nowUtc,
+        );
+      }
+    }
+
+    if (todayModel != null) return todayModel;
+    final row = await _findDailyRowByDate(todayStr);
+    if (row != null) return _mapDailyRow(row, targetSteps: targetSteps);
+    return DailyHealthModel(
+      id: 'daily-$todayStr',
+      logDateIso: todayStr,
+      targetSteps: targetSteps,
+      updatedAt: nowUtc,
+    );
   }
 
   Future<void> saveMealLog({
@@ -745,11 +1014,15 @@ class HealthRepository {
     );
   }
 
-  DailyHealthModel _mapDailyRow(DailyHealthLogsTableData row) {
+  DailyHealthModel _mapDailyRow(
+    DailyHealthLogsTableData row, {
+    int targetSteps = HealthConnectBridge.defaultTargetSteps,
+  }) {
     return DailyHealthModel(
       id: row.id,
       logDateIso: row.logDateIso,
       stepsCount: row.stepsCount,
+      targetSteps: targetSteps,
       distanceKm: row.distanceKm,
       activeCaloriesKcal: row.activeCaloriesKcal,
       waterMl: row.waterMl,
@@ -794,6 +1067,7 @@ class HealthDashboardController extends StateNotifier<HealthDashboardState> {
   final WorkmanagerReminderService _reminderService;
   final AuthUserProfile? _userProfile;
   final UserFitnessProfile? _fitnessProfile;
+  final HealthConnectBridge? _healthConnectBridgeOverride;
   String? _activityLevelOverride;
   String? _fitnessGoalOverride;
 
@@ -803,10 +1077,15 @@ class HealthDashboardController extends StateNotifier<HealthDashboardState> {
     this._reminderService,
     this._userProfile, {
     UserFitnessProfile? fitnessProfile,
+    HealthConnectBridge? healthConnectBridge,
   })  : _fitnessProfile = fitnessProfile,
+        _healthConnectBridgeOverride = healthConnectBridge,
         super(const HealthDashboardState(isLoading: true)) {
     load();
   }
+
+  HealthConnectBridge get _healthConnectBridge =>
+      _healthConnectBridgeOverride ?? _repository.healthConnectBridge;
 
   bool get _hasWizard => _fitnessProfile?.hasCompletedWizard ?? false;
 
@@ -966,6 +1245,118 @@ class HealthDashboardController extends StateNotifier<HealthDashboardState> {
     await load();
   }
 
+  Future<void> logManualSteps({
+    required int stepsCount,
+    double? distanceKm,
+    int? activeCaloriesKcal,
+    int? targetSteps,
+    DateTime? logDate,
+  }) async {
+    await _repository.saveStepsLog(
+      stepsCount: stepsCount,
+      distanceKm: distanceKm,
+      activeCaloriesKcal: activeCaloriesKcal,
+      targetSteps: targetSteps,
+      logDate: logDate,
+      heightCm: _heightCm,
+    );
+    await load();
+  }
+
+  Future<void> updateTargetSteps(int targetSteps) async {
+    await _repository.updateTargetSteps(targetSteps);
+    await load();
+  }
+
+  Future<bool> connectHealthConnect() async {
+    state = state.copyWith(isSyncingHealthConnect: true, clearError: true);
+    try {
+      final availability = await _healthConnectBridge.getAvailabilityStatus();
+      if (availability != HealthConnectAvailabilityStatus.available) {
+        state = state.copyWith(
+          isSyncingHealthConnect: false,
+          healthConnectConnected: false,
+          healthConnectStatusLabel: availability.labelVi,
+        );
+        return false;
+      }
+      final granted =
+          await _healthConnectBridge.requestHealthPermissionsWithRationale();
+      if (!granted) {
+        state = state.copyWith(
+          isSyncingHealthConnect: false,
+          healthConnectConnected: false,
+          healthConnectStatusLabel: 'Chưa cấp quyền đọc dữ liệu',
+        );
+        return false;
+      }
+      await _repository.syncFromHealthConnect(heightCm: _heightCm);
+      await load();
+      state = state.copyWith(
+        isSyncingHealthConnect: false,
+        healthConnectConnected: true,
+        healthConnectStatusLabel: 'Đã kết nối Health Connect',
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isSyncingHealthConnect: false,
+        errorMessage: 'Không thể kết nối Health Connect: $e',
+      );
+      return false;
+    }
+  }
+
+  Future<void> disconnectHealthConnect() async {
+    state = state.copyWith(isSyncingHealthConnect: true, clearError: true);
+    try {
+      await _healthConnectBridge.disconnect();
+      await load();
+      state = state.copyWith(
+        isSyncingHealthConnect: false,
+        healthConnectConnected: false,
+        healthConnectStatusLabel: 'Đã ngắt kết nối',
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isSyncingHealthConnect: false,
+        errorMessage: 'Không thể ngắt kết nối Health Connect: $e',
+      );
+    }
+  }
+
+  Future<bool> syncHealthConnect() async {
+    state = state.copyWith(isSyncingHealthConnect: true, clearError: true);
+    try {
+      final connected = await _healthConnectBridge.isConnectedPreference();
+      if (!connected) {
+        return await connectHealthConnect();
+      }
+      final availability = await _healthConnectBridge.getAvailabilityStatus();
+      if (availability != HealthConnectAvailabilityStatus.available) {
+        state = state.copyWith(
+          isSyncingHealthConnect: false,
+          healthConnectStatusLabel: availability.labelVi,
+        );
+        return false;
+      }
+      await _repository.syncFromHealthConnect(heightCm: _heightCm);
+      await load();
+      state = state.copyWith(
+        isSyncingHealthConnect: false,
+        healthConnectConnected: true,
+        healthConnectStatusLabel: 'Đã kết nối Health Connect',
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+        isSyncingHealthConnect: false,
+        errorMessage: 'Đồng bộ Health Connect thất bại: $e',
+      );
+      return false;
+    }
+  }
+
   Future<void> addMeal({
     required String mealType,
     required String title,
@@ -1083,7 +1474,14 @@ final healthRepositoryProvider = Provider<HealthRepository>((ref) {
   final dio = ref.watch(dioProvider);
   final intakeStore = ref.watch(supplementIntakeStoreProvider);
   final syncManager = ref.watch(syncQueueManagerProvider);
-  return HealthRepository(db, dio, intakeStore, syncManager);
+  final healthConnectBridge = ref.watch(healthConnectBridgeProvider);
+  return HealthRepository(
+    db,
+    dio,
+    intakeStore,
+    syncManager,
+    healthConnectBridge: healthConnectBridge,
+  );
 });
 
 final healthDashboardProvider =
@@ -1094,12 +1492,14 @@ final healthDashboardProvider =
     final reminderSvc = ref.watch(workmanagerReminderServiceProvider);
     final user = ref.watch(authControllerProvider.select((s) => s.user));
     final fitnessProfile = ref.watch(userFitnessProfileProvider);
+    final healthConnectBridge = ref.watch(healthConnectBridgeProvider);
     return HealthDashboardController(
       repo,
       syncMgr,
       reminderSvc,
       user,
       fitnessProfile: fitnessProfile,
+      healthConnectBridge: healthConnectBridge,
     );
   },
 );
