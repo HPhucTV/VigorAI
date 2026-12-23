@@ -97,6 +97,7 @@ class _LiveWorkoutLoggerScreenState
   StreamSubscription<RestTimerSnapshot>? _restTimerSub;
   int _restRemainingSeconds = 0;
   bool _isResting = false;
+  bool _notifiedMissingTimerPermission = false;
 
   @override
   void initState() {
@@ -411,8 +412,20 @@ class _LiveWorkoutLoggerScreenState
     );
   }
 
-  void _startRestTimer(int seconds) {
-    unawaited(_restTimerService.start(seconds));
+  Future<void> _startRestTimer(int seconds) async {
+    final perm = await _restTimerService.requestPermissions();
+    if (!perm.allGranted && mounted && !_notifiedMissingTimerPermission) {
+      _notifiedMissingTimerPermission = true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Chưa cấp đủ quyền Thông báo & Hoạt động thể chất — đồng hồ nghỉ chỉ chạy khi mở ứng dụng.',
+          ),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+    await _restTimerService.start(seconds);
   }
 
   void _adjustRest(int delta) {
@@ -464,7 +477,7 @@ class _LiveWorkoutLoggerScreenState
     });
 
     if (row.setType != 'WARMUP') {
-      _startRestTimer(block.defaultRestSeconds);
+      unawaited(_startRestTimer(block.defaultRestSeconds));
     }
 
     if (saved.isPr && mounted) {

@@ -5,6 +5,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+class RestTimerPermissionStatus {
+  final bool notificationsGranted;
+  final bool activityRecognitionGranted;
+
+  const RestTimerPermissionStatus({
+    required this.notificationsGranted,
+    required this.activityRecognitionGranted,
+  });
+
+  bool get allGranted => notificationsGranted && activityRecognitionGranted;
+
+  static const granted = RestTimerPermissionStatus(
+    notificationsGranted: true,
+    activityRecognitionGranted: true,
+  );
+}
+
 class RestTimerSnapshot {
   final int remainingSeconds;
   final bool isRunning;
@@ -128,6 +145,24 @@ class RestTimerService {
       _nativeUnavailable = true;
     } on PlatformException {
       _nativeUnavailable = true;
+    }
+  }
+
+  Future<RestTimerPermissionStatus> requestPermissions() async {
+    if (!_shouldUseNative) return RestTimerPermissionStatus.granted;
+    try {
+      final result = await _methodChannel
+          .invokeMethod<Map<dynamic, dynamic>>('requestTimerPermissions');
+      if (result == null) return RestTimerPermissionStatus.granted;
+      return RestTimerPermissionStatus(
+        notificationsGranted: (result['notifications'] as bool?) ?? false,
+        activityRecognitionGranted:
+            (result['activity_recognition'] as bool?) ?? false,
+      );
+    } on MissingPluginException {
+      return RestTimerPermissionStatus.granted;
+    } on PlatformException {
+      return RestTimerPermissionStatus.granted;
     }
   }
 

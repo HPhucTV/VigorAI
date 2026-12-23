@@ -59,8 +59,10 @@
   - [x] `GET /api/v1/ai/food-model/info` trả `200 OK` (`onnxruntime`, `yolov8s-gymfood-v2.7`, `136/136` lớp).
   - [x] `GET /api/v1/ai/readiness-and-overload` (không JWT) trả `401 Unauthorized` (đã mở khóa JWT Model C).
   - [ ] Bật Automated Daily Backups trên Railway Postgres Dashboard & UptimeRobot/BetterStack 24/7 (`T-M3-13`, `T-M3-15`).
-- **Nhịp 2 (`v1.2.0+5` trên nhánh `feat/v1.2.0-health-timer`, commit `703073d`):**
+- **Nhịp 2 (`v1.2.0+5` trên nhánh `feat/v1.2.0-health-timer`, đã vá xin quyền runtime `POST_NOTIFICATIONS` & `ACTIVITY_RECOGNITION`):**
   - [x] Bật quyền Health Connect (`READ_STEPS`, `READ_SLEEP`, `READ_ACTIVE_CALORIES_BURNED`) + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_HEALTH`, hoàn thiện `HealthConnectBridge` (`health: 11.1.1`), `MainActivity : FlutterFragmentActivity()`, `StepsScreen`, `SleepScreen` sync, `PrivacyCenterScreen` & `RestTimerForegroundService`.
-  - [x] Build & xác minh signed `mobile/build/app/outputs/bundle/release/app-release.aab` (`v1.2.0+5`, `versionCode=5`, `minSdk=26`, `targetSdk=36`, `73,947,651` bytes / `70.52 MiB`, ước tính payload `arm64-v8a` `~16.7 MiB`, `SHA-256: 8C4F7FD9A0D8E8427B97B74488CE944AFCBFEC0F7DFDA7DDD53B9DCD0A8AB29A`, chữ ký `CN=VigorAI`, `SHA384withRSA`, `arm64-v8a` + `x86_64`, `extractNativeLibs="false"`, merged manifest **0 quyền cấm**, đủ 5 quyền `v1.2.0`, `RestTimerForegroundService`, `RestTimerActionReceiver`, `ViewPermissionUsageActivity`).
-  - [x] `flutter analyze`: `0` errors / `0` warnings; `flutter test`: **`101/101` PASS**; `:app:compileDebugKotlin`: `BUILD SUCCESSFUL`.
+  - [x] Vá popup xin quyền runtime just-in-time (`POST_NOTIFICATIONS` khi bật nhắc nước/Supplement; `POST_NOTIFICATIONS` + `ACTIVITY_RECOGNITION` trước khi khởi động `RestTimerForegroundService` trên Android 14+, kèm chặn `SecurityException` an toàn).
+  - [x] Build & xác minh signed `mobile/build/app/outputs/bundle/release/app-release.aab` (`v1.2.0+5`, `versionCode=5`, `minSdk=26`, `targetSdk=36`, `73,952,822` bytes / `70.5 MB`, `SHA-256: 35C011228558C4AF1BA561D569B65D7ABC415E01FDF3C0AF1C1078101F419A85`, chữ ký `CN=VigorAI`, `jar verified.`, merged manifest **0 quyền cấm**, đủ `POST_NOTIFICATIONS` + `ACTIVITY_RECOGNITION` + 5 quyền `v1.2.0`).
+  - [x] Build signed `mobile/build/app/outputs/flutter-apk/app-release.apk` (`v1.2.0+5`, `75,231,825` bytes / `71.7 MB`, `SHA-256: ADC4B9AAB313A0F95038FE31F3B2E3779D68029F3FFB4E81AE40353E5BE67B40`).
+  - [x] `flutter analyze`: `0` errors / `0` warnings; `flutter test`: **`103/103` PASS**; `:app:compileDebugKotlin`: `BUILD SUCCESSFUL`.
   - [ ] Quay 2 video chứng minh Play Console (Health Connect & Foreground Service Rest Timer) và nộp `app-release.aab` `v1.2.0+5` lên Production.

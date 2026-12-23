@@ -176,11 +176,31 @@ class WorkmanagerReminderService {
     }
   }
 
+  Future<bool> requestNotificationPermission() async {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final granted =
+            await _channel.invokeMethod<bool>('requestNotificationPermission');
+        return granted ?? false;
+      } on MissingPluginException {
+        return true;
+      } on PlatformException {
+        return true;
+      } catch (_) {
+        return true;
+      }
+    }
+    return true;
+  }
+
   Future<void> scheduleHydrationReminders({
     bool enabled = true,
     int currentMl = 0,
     int targetMl = 2450,
   }) async {
+    if (enabled) {
+      await requestNotificationPermission();
+    }
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
         final scheduled = await _channel.invokeMethod<bool>(
@@ -226,6 +246,9 @@ class WorkmanagerReminderService {
     String? nextSupplementName,
     String? nextDosageLabel,
   }) async {
+    if (enabled) {
+      await requestNotificationPermission();
+    }
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
         final scheduled = await _channel.invokeMethod<bool>(
@@ -284,7 +307,8 @@ class WorkmanagerReminderService {
   Future<bool> showHydrationNotification({
     required int currentMl,
     required int targetMl,
-  }) {
+  }) async {
+    await requestNotificationPermission();
     return tryShowNativeHydrationReminder(
       currentMl: currentMl,
       targetMl: targetMl,
@@ -296,7 +320,8 @@ class WorkmanagerReminderService {
     required String supplementName,
     required String dosageLabel,
     String? dateIso,
-  }) {
+  }) async {
+    await requestNotificationPermission();
     return tryShowNativeSupplementReminder(
       supplementId: supplementId,
       supplementName: supplementName,

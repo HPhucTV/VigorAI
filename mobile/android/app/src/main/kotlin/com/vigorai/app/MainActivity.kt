@@ -1,10 +1,14 @@
 // [OWNER: M1] Android MainActivity + MethodChannel Notification Reminder & Native WorkManager Scheduling (F03, F06)
 package com.vigorai.app
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -20,10 +24,14 @@ class MainActivity : FlutterFragmentActivity() {
         private const val CHANNEL_NAME = "com.vigorai.app/health_reminders"
         private const val REST_TIMER_CHANNEL_NAME = "com.vigorai.app/rest_timer"
         private const val REST_TIMER_EVENTS_CHANNEL_NAME = "com.vigorai.app/rest_timer_events"
+        private const val REQ_NOTIFICATION_PERMISSION = 4101
+        private const val REQ_REST_TIMER_PERMISSIONS = 4102
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var restTimerEventSink: EventChannel.EventSink? = null
+    private var pendingNotifPermissionResult: MethodChannel.Result? = null
+    private var pendingTimerPermissionsResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -69,6 +77,19 @@ class MainActivity : FlutterFragmentActivity() {
                         scheduleSupplementWork(enabled, supplementId, name, dosage)
                         result.success(true)
                     }
+                    "requestNotificationPermission" -> {
+                        if (hasNotificationPermission()) {
+                            result.success(true)
+                        } else {
+                            pendingNotifPermissionResult?.success(false)
+                            pendingNotifPermissionResult = result
+                            ActivityCompat.requestPermissions(
+                                this,
+                                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                                REQ_NOTIFICATION_PERMISSION
+                            )
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -76,6 +97,42 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, REST_TIMER_CHANNEL_NAME)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "requestTimerPermissions" -> {
+                        val missing = mutableListOf<String>()
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            !hasNotificationPermission()
+                        ) {
+                            missing.add(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                            !hasActivityRecognitionPermission()
+                        ) {
+                            missing.add(Manifest.permission.ACTIVITY_RECOGNITION)
+                        }
+                        if (missing.isEmpty()) {
+                            result.success(
+                                mapOf(
+                                    "notifications" to true,
+                                    "activity_recognition" to true,
+                                    "all_granted" to true
+                                )
+                            )
+                        } else {
+                            pendingTimerPermissionsResult?.success(
+                                mapOf(
+                                    "notifications" to hasNotificationPermission(),
+                                    "activity_recognition" to hasActivityRecognitionPermission(),
+                                    "all_granted" to (hasNotificationPermission() && hasActivityRecognitionPermission())
+                                )
+                            )
+                            pendingTimerPermissionsResult = result
+                            ActivityCompat.requestPermissions(
+                                this,
+                                missing.toTypedArray(),
+                                REQ_REST_TIMER_PERMISSIONS
+                            )
+                        }
+                    }
                     "start" -> {
                         val seconds = (call.argument<Number>("seconds")?.toInt() ?: 0)
                             .coerceIn(
@@ -92,6 +149,8 @@ class MainActivity : FlutterFragmentActivity() {
                                 RestTimerForegroundService.cancelOngoingNotification(this)
                             }
                             result.success(true)
+                        } else if (!canStartHealthForegroundService()) {
+                            result.success(false)
                         } else {
                             val ok = sendRestTimerIntent(
                                 RestTimerForegroundService.createStartIntent(this, seconds),
@@ -155,9 +214,58 @@ class MainActivity : FlutterFragmentActivity() {
             })
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        when (requestCode) {
+            REQ_NOTIFICATION_PERMISSION -> {
+                pendingNotifPermissionResult?.success(hasNotificationPermission())
+                pendingNotifPermissionResult = null
+            }
+            REQ_REST_TIMER_PERMISSIONS -> {
+                val notifOk = hasNotificationPermission()
+                val actOk = hasActivityRecognitionPermission()
+                pendingTimerPermissionsResult?.success(
+                    mapOf(
+                        "notifications" to notifOk,
+                        "activity_recognition" to actOk,
+                        "all_granted" to (notifOk && actOk)
+                    )
+                )
+                pendingTimerPermissionsResult = null
+            }
+        }
+    }
+
+    private fun hasNotificationPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun hasActivityRecognitionPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACTIVITY_RECOGNITION
+            ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun canStartHealthForegroundService(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+            hasActivityRecognitionPermission()
+    }
+
     override fun onDestroy() {
         RestTimerForegroundService.setListener(null)
         restTimerEventSink = null
+        pendingNotifPermissionResult = null
+        pendingTimerPermissionsResult = null
         super.onDestroy()
     }
 

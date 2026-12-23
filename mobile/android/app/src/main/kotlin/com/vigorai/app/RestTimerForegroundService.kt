@@ -179,7 +179,10 @@ class RestTimerForegroundService : Service() {
         running = true
 
         val notification = buildOngoingNotification(clamped)
-        startForegroundCompat(notification)
+        if (!startForegroundCompat(notification)) {
+            emitEvent(remainingSeconds = 0, isRunning = false, completed = false)
+            return
+        }
         emitEvent(remainingSeconds = clamped, isRunning = true, completed = false)
         mainHandler.postDelayed(tickRunnable, 1000L)
     }
@@ -231,8 +234,8 @@ class RestTimerForegroundService : Service() {
         stopSelf()
     }
 
-    private fun startForegroundCompat(notification: Notification) {
-        try {
+    private fun startForegroundCompat(notification: Notification): Boolean {
+        return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
                     NOTIF_ONGOING_ID,
@@ -242,10 +245,17 @@ class RestTimerForegroundService : Service() {
             } else {
                 startForeground(NOTIF_ONGOING_ID, notification)
             }
+            true
         } catch (_: SecurityException) {
-            // Safely handle missing runtime/manifest FGS permissions without crashing.
+            running = false
+            endElapsedRealtimeMs = 0L
+            stopSelf()
+            false
         } catch (_: IllegalStateException) {
-            // Safely handle OS foreground service start restrictions.
+            running = false
+            endElapsedRealtimeMs = 0L
+            stopSelf()
+            false
         }
     }
 

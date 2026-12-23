@@ -18,6 +18,27 @@
 
 ---
 
+## Phiên 68 — 2026-12-23 10:12 | Thành viên: M1 + M2 | Task: Vá xin quyền runtime `POST_NOTIFICATIONS` & `ACTIVITY_RECOGNITION` + Rebuild `v1.2.0+5` (`T-M1-13`, `T-M2-13`, `T-M2-15`)
+- **Mục tiêu phiên:** Sửa thiếu sót chưa bật popup xin quyền runtime `POST_NOTIFICATIONS` (Android 13+) và `ACTIVITY_RECOGNITION` (bắt buộc trên Android 14+ cho `FOREGROUND_SERVICE_TYPE_HEALTH` của `RestTimerForegroundService`), giữ nguyên luồng Health Connect đã chạy tốt trên máy thật, rồi build lại cả `app-release.apk` và `app-release.aab` `v1.2.0+5`.
+- **Những file đã chỉnh sửa (`0` file `[OWNER: M4]`, không chạm `pubspec.yaml` hay `AndroidManifest.xml`):**
+  - `mobile/android/app/src/main/kotlin/com/vigorai/app/MainActivity.kt`: Thêm `requestNotificationPermission` (`health_reminders`), `requestTimerPermissions` (`rest_timer`), `onRequestPermissionsResult`, và guard `canStartHealthForegroundService()` trước `startForegroundService` để tránh `SecurityException` trên Android 14+.
+  - `mobile/android/app/src/main/kotlin/com/vigorai/app/RestTimerForegroundService.kt`: Đổi `startForegroundCompat()` trả `Boolean`; nếu lỗi `SecurityException`/`IllegalStateException` tự dọn trạng thái + `stopSelf()` và không đặt lịch `tickRunnable`.
+  - `mobile/lib/core/platform/workmanager_reminder_service.dart`: Thêm `requestNotificationPermission()` gọi tự động trước `scheduleHydrationReminders(enabled: true)`, `scheduleSupplementReminders(enabled: true)`, `showHydrationNotification`, `showSupplementNotification`.
+  - `mobile/lib/features/workout/timer/rest_timer_service.dart` & `mobile/lib/features/workout/presentation/live_workout_logger_screen.dart`: Thêm `RestTimerPermissionStatus` + `requestPermissions()` gọi just-in-time khi bắt đầu Rest Timer; hiện SnackBar báo rõ nếu thiếu quyền (chỉ 1 lần mỗi buổi).
+  - `mobile/test/workout/rest_timer_service_test.dart`, `mobile/test/health/m1_platform_sync_fix_test.dart`: Bổ sung 2 unit test cho xin quyền & fallback `MissingPluginException`.
+  - `docs/chplay_submission_checklist.md`, `session_log.md`.
+- **Kết quả kiểm định & Release `v1.2.0+5`:**
+  - `flutter analyze --no-pub --no-fatal-infos`: **`0` errors, `0` warnings**.
+  - `flutter test --no-pub`: **`103/103` passed**.
+  - `.\gradlew.bat :app:compileDebugKotlin`: **`BUILD SUCCESSFUL in 56s`**.
+  - Merged release manifest: **`0` quyền cấm**, đủ `POST_NOTIFICATIONS` & `ACTIVITY_RECOGNITION`.
+  - `app-release.apk`: **`75,231,825` bytes (`71.7 MB`)**, `SHA-256: ADC4B9AAB313A0F95038FE31F3B2E3779D68029F3FFB4E81AE40353E5BE67B40`.
+  - `app-release.aab`: **`73,952,822` bytes (`70.5 MB`)**, `SHA-256: 35C011228558C4AF1BA561D569B65D7ABC415E01FDF3C0AF1C1078101F419A85`, `jarsigner -verify`: `jar verified.`.
+- **Việc cần làm ở phiên kế tiếp:**
+  - Cài `app-release.apk` mới quay 2 video Play Console, nộp `app-release.aab` `v1.2.0+5`, và push commit mới lên `origin/feat/v1.2.0-health-timer` khi người dùng yêu cầu.
+
+---
+
 ## Phiên 67 — 2026-12-23 09:26 | Thành viên: M1 + M2 (Swarm Nhịp 2 `v1.2.0+5`) | Task: Đồng bộ docs, xác minh Railway, `T-M1-13` `[~]`, `T-M1-14` `[x]`, `T-M2-13` `[~]`, `T-M2-15` `[~]`
 - **Mục tiêu phiên:**
   1. Kiểm tra code mới kéo từ GitHub (`a592950`, PR #35 Model B `v2.7`), đồng bộ `docs/taskboard.md` & `docs/chplay_submission_checklist.md`, và xác minh live Railway Production.

@@ -196,6 +196,54 @@ void main() {
       expect(service.isRunning, isFalse);
       expect(service.remainingSeconds, 0);
     });
+
+    test('requestPermissions parses granted, partial denial, and MissingPluginException', () async {
+      const permChannel = MethodChannel('com.vigorai.app/rest_timer_perm_test');
+      const permEvents = EventChannel('com.vigorai.app/rest_timer_events_perm_test');
+      Map<String, dynamic> mockResponse = {
+        'notifications': true,
+        'activity_recognition': true,
+      };
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(permChannel, (call) async {
+        if (call.method == 'requestTimerPermissions') return mockResponse;
+        return null;
+      });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(permChannel, null);
+      });
+
+      final service = RestTimerService(
+        methodChannel: permChannel,
+        eventChannel: permEvents,
+        useNativeOverride: true,
+      );
+      addTearDown(service.dispose);
+
+      final allOk = await service.requestPermissions();
+      expect(allOk.allGranted, isTrue);
+      expect(allOk.notificationsGranted, isTrue);
+      expect(allOk.activityRecognitionGranted, isTrue);
+
+      mockResponse = {
+        'notifications': true,
+        'activity_recognition': false,
+      };
+      final partial = await service.requestPermissions();
+      expect(partial.allGranted, isFalse);
+      expect(partial.notificationsGranted, isTrue);
+      expect(partial.activityRecognitionGranted, isFalse);
+
+      final missingService = RestTimerService(
+        methodChannel: const MethodChannel('com.vigorai.app/rest_timer_perm_missing'),
+        eventChannel: const EventChannel('com.vigorai.app/rest_timer_events_perm_missing'),
+        useNativeOverride: true,
+      );
+      addTearDown(missingService.dispose);
+      final fallback = await missingService.requestPermissions();
+      expect(fallback.allGranted, isTrue);
+    });
   });
 
   group('LiveWorkoutLoggerScreen — Rest Timer Banner', () {
