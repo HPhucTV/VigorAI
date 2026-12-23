@@ -7,6 +7,7 @@ import '../../../../core/config/feature_flags.dart';
 import '../../../../core/database/health_tables.drift.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/health_repository.dart';
+import '../../steps/presentation/steps_screen.dart';
 
 class SleepScreen extends ConsumerStatefulWidget {
   const SleepScreen({super.key});
@@ -55,9 +56,38 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
                     color: AppColors.sleepPurple,
                   ),
                 ),
-                title: Text(
-                  'Giấc ngủ hôm nay: ${daily.sleepHours.toStringAsFixed(1)} giờ',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                title: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'Giấc ngủ hôm nay: ${daily.sleepHours.toStringAsFixed(1)} giờ',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Container(
+                      padding: AppInsets.chip,
+                      decoration: BoxDecoration(
+                        color: AppColors.tintedSurface(
+                          context,
+                          state.sleepDataSourceLabel == 'Health Connect'
+                              ? AppColors.stepTeal
+                              : AppColors.slateMedium,
+                        ),
+                        borderRadius: AppRadius.pillAll,
+                      ),
+                      child: Text(
+                        state.sleepDataSourceLabel,
+                        style: TextStyle(
+                          fontSize: AppTypography.micro,
+                          fontWeight: FontWeight.w700,
+                          color: state.sleepDataSourceLabel == 'Health Connect'
+                              ? AppColors.stepTeal
+                              : AppColors.secondaryText(context),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 subtitle: Text(
                   'Trạng thái: ${DailyHealthModel.classifySleepStatus(daily.sleepHours)} · '
@@ -256,11 +286,79 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
             const SizedBox(height: AppSpacing.md),
             Card(
               color: AppColors.subtleSurface(context),
-              child: const ListTile(
-                leading: Icon(Icons.health_and_safety_outlined),
-                title: Text('Đồng bộ giấc ngủ tự động'),
-                subtitle: Text(
-                  'Đã bật tự động đồng bộ dữ liệu giấc ngủ từ Health Connect.',
+              child: Padding(
+                padding: AppInsets.card,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.health_and_safety_outlined,
+                          color: AppColors.stepTeal,
+                        ),
+                        AppGaps.h8,
+                        const Expanded(
+                          child: Text(
+                            'Đồng bộ giấc ngủ tự động',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: AppTypography.subtitle,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    AppGaps.v4,
+                    Text(
+                      '${state.healthConnectStatusLabel} · Nguồn hiện tại: ${state.sleepDataSourceLabel}',
+                      style: TextStyle(
+                        fontSize: AppTypography.label,
+                        color: AppColors.secondaryText(context),
+                      ),
+                    ),
+                    AppGaps.v16,
+                    FilledButton.icon(
+                      key: const Key('sleep_sync_hc_button'),
+                      onPressed: state.isSyncingHealthConnect
+                          ? null
+                          : () async {
+                              if (!state.healthConnectConnected) {
+                                final agreed =
+                                    await showHealthConnectRationaleDialog(
+                                  context,
+                                );
+                                if (!agreed || !context.mounted) return;
+                              }
+                              final ok = await controller.syncHealthConnect();
+                              if (!context.mounted) return;
+                              final nextState =
+                                  ref.read(healthDashboardProvider);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    ok
+                                        ? 'Đã đồng bộ dữ liệu giấc ngủ từ Health Connect.'
+                                        : (nextState.errorMessage ??
+                                            nextState.healthConnectStatusLabel),
+                                  ),
+                                ),
+                              );
+                            },
+                      icon: state.isSyncingHealthConnect
+                          ? const SizedBox(
+                              width: AppSpacing.md,
+                              height: AppSpacing.md,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.sync_rounded),
+                      label: Text(
+                        state.isSyncingHealthConnect
+                            ? 'Đang đồng bộ...'
+                            : 'Đồng bộ Health Connect',
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
