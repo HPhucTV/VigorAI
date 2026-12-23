@@ -25,7 +25,7 @@
 | :--- | :---: | :---: |
 | **`minSdk = 26`, `targetSdk = 36` (Android 16)** | Đạt | Đạt |
 | **64-bit (`arm64-v8a`, `x86_64`) & 16 KB Page Size Alignment** | Đạt | Đạt |
-| **Dung lượng cài đặt `.aab` gốc `< 100 MB`** *(nâng trần từ 40 MB; 3D Hybrid offline `~5.33 MB ZIP`)* | Đạt (`~11–25 MB`) | Đang triển khai `v1.2.0+5` |
+| **Dung lượng cài đặt `.aab` gốc `< 100 MB`** *(nâng trần từ 40 MB; 3D Hybrid offline `~5.33 MB ZIP`)* | Đạt (`~11–25 MB`) | Đạt (`70.52 MiB` tổng / `~16.7 MiB` `arm64-v8a`) |
 | **0 Quyền cấm** (`READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `ACCESS_BACKGROUND_LOCATION`, `QUERY_ALL_PACKAGES`) | Chặn cứng bằng `tools:node="remove"` | Chặn cứng bằng `tools:node="remove"` |
 | **Chọn ảnh món ăn (`F19`) & Before/After (`F24`)** | Android Photo Picker API (`image_picker`) | Android Photo Picker API (`image_picker`) |
 | **Nhắc uống nước (`F03`) & Supplement (`F06`)** | `WorkManager` inexact + Native Notification Action `"Đã uống"` | `WorkManager` inexact + Native Notification Action |
@@ -59,6 +59,8 @@
   - [x] `GET /api/v1/ai/food-model/info` trả `200 OK` (`onnxruntime`, `yolov8s-gymfood-v2.7`, `136/136` lớp).
   - [x] `GET /api/v1/ai/readiness-and-overload` (không JWT) trả `401 Unauthorized` (đã mở khóa JWT Model C).
   - [ ] Bật Automated Daily Backups trên Railway Postgres Dashboard & UptimeRobot/BetterStack 24/7 (`T-M3-13`, `T-M3-15`).
-- **Nhịp 2 (`v1.2.0+5` trên nhánh `feat/v1.2.0-health-timer`):**
-  - [~] Bật quyền Health Connect (`READ_STEPS`, `READ_SLEEP`, `READ_ACTIVE_CALORIES_BURNED`) + `FOREGROUND_SERVICE_HEALTH`, hoàn thiện `StepsScreen`, `PrivacyCenterScreen` & `RestTimerForegroundService`.
-  - [ ] Quay 2 video chứng minh Play Console (Health Connect & Foreground Service Rest Timer) và kiểm tra `.aab` cuối cùng (`v1.2.0+5`).
+- **Nhịp 2 (`v1.2.0+5` trên nhánh `feat/v1.2.0-health-timer`, commit `703073d`):**
+  - [x] Bật quyền Health Connect (`READ_STEPS`, `READ_SLEEP`, `READ_ACTIVE_CALORIES_BURNED`) + `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_HEALTH`, hoàn thiện `HealthConnectBridge` (`health: 11.1.1`), `MainActivity : FlutterFragmentActivity()`, `StepsScreen`, `SleepScreen` sync, `PrivacyCenterScreen` & `RestTimerForegroundService`.
+  - [x] Build & xác minh signed `mobile/build/app/outputs/bundle/release/app-release.aab` (`v1.2.0+5`, `versionCode=5`, `minSdk=26`, `targetSdk=36`, `73,947,651` bytes / `70.52 MiB`, ước tính payload `arm64-v8a` `~16.7 MiB`, `SHA-256: 8C4F7FD9A0D8E8427B97B74488CE944AFCBFEC0F7DFDA7DDD53B9DCD0A8AB29A`, chữ ký `CN=VigorAI`, `SHA384withRSA`, `arm64-v8a` + `x86_64`, `extractNativeLibs="false"`, merged manifest **0 quyền cấm**, đủ 5 quyền `v1.2.0`, `RestTimerForegroundService`, `RestTimerActionReceiver`, `ViewPermissionUsageActivity`).
+  - [x] `flutter analyze`: `0` errors / `0` warnings; `flutter test`: **`101/101` PASS**; `:app:compileDebugKotlin`: `BUILD SUCCESSFUL`.
+  - [ ] Quay 2 video chứng minh Play Console (Health Connect & Foreground Service Rest Timer) và nộp `app-release.aab` `v1.2.0+5` lên Production.

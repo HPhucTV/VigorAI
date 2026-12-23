@@ -18,6 +18,28 @@
 
 ---
 
+## Phiên 67 — 2026-12-23 09:26 | Thành viên: M1 + M2 (Swarm Nhịp 2 `v1.2.0+5`) | Task: Đồng bộ docs, xác minh Railway, `T-M1-13` `[~]`, `T-M1-14` `[x]`, `T-M2-13` `[~]`, `T-M2-15` `[~]`
+- **Mục tiêu phiên:**
+  1. Kiểm tra code mới kéo từ GitHub (`a592950`, PR #35 Model B `v2.7`), đồng bộ `docs/taskboard.md` & `docs/chplay_submission_checklist.md`, và xác minh live Railway Production.
+  2. Dùng `/swarm` trên nhánh `feat/v1.2.0-health-timer` triển khai trọn gói **Nhịp 2 (`v1.2.0+5`)**: Android Health Connect, `StepsScreen`, `SleepScreen` sync, `PrivacyCenterScreen`, `RestTimerForegroundService` (`FOREGROUND_SERVICE_HEALTH`), bật quyền `v1.2.0`, nâng `pubspec.yaml` lên `1.2.0+5`, và build + kiểm định signed `app-release.aab`.
+- **Xác minh Live Railway (`2026-12-23`, `https://vigorai-production.up.railway.app`):**
+  - `/healthz`, `/healthz?deep=true` (`db: "ok"`, `status_5xx: 0`), `/delete-account`, `/api/v1/users/privacy-policy` đều `200 OK`.
+  - `/api/v1/exercises?limit=200` trả đủ `100` bài tập; `/api/v1/ai/food-model/info` trả `onnxruntime`, `yolov8s-gymfood-v2.7` (`136` lớp); `/api/v1/ai/readiness-and-overload` (không JWT) trả `401`.
+- **Những file đã tạo / chỉnh sửa (`0` file `[OWNER: M4]` bị chạm; chỉ sửa dòng `version:` trong `mobile/pubspec.yaml`):**
+  - **Cấu hình phát hành (`release-config` commit `03d66b1`):** `mobile/android/app/src/main/AndroidManifest.xml` (bật 5 quyền `v1.2.0`, `<queries>`, rationale intent filters, `ViewPermissionUsageActivity`, `.RestTimerForegroundService`, `.RestTimerActionReceiver`, giữ nguyên 7 guard `tools:node="remove"`), `mobile/pubspec.yaml` (`1.0.0+1` → `1.2.0+5`), `mobile/lib/core/config/feature_flags.dart` (`MVP_CLOSED_TESTING=false`, `ENABLE_HEALTH_CONNECT=true`), `mobile/test/health/manifest_v12_compliance_test.dart`.
+  - **Health Connect & Privacy Center (`health-m1` commit `92b0b0b`):** `mobile/lib/core/platform/health_connect_bridge.dart` (`health: 11.1.1` qua `HealthPluginAdapter`), `mobile/lib/features/health/data/health_repository.dart` (giữ chữ ký constructor tương thích ngược, merge `max(localSteps, hcSteps)`), `mobile/lib/features/health/steps/presentation/steps_screen.dart`, `mobile/lib/features/health/sleep/presentation/sleep_screen.dart`, `mobile/lib/features/health/presentation/health_dashboard_screen.dart`, `mobile/lib/features/auth_privacy/privacy_center/privacy_center_screen.dart`, `mobile/lib/features/auth_privacy/presentation/profile_settings_screen.dart`, `mobile/lib/core/router/health_routes.dart`, `mobile/test/health/health_connect_privacy_v12_test.dart`.
+  - **Smart Rest Timer Foreground (`timer-m2` commits `cce2ed2`, `5896d0c`):** `RestTimerForegroundService.kt` (`FOREGROUND_SERVICE_TYPE_HEALTH`, `SystemClock.elapsedRealtime()`, 2 channels, 3 actions `-15s`/`+15s`/`Bỏ qua`), `RestTimerActionReceiver.kt`, `MainActivity.kt` (giữ nguyên `health_reminders`, thêm `rest_timer`/`rest_timer_events`, **sửa lỗi nghiêm trọng phát hiện bởi `verifier`: đổi `FlutterActivity` → `FlutterFragmentActivity` để tương thích `health-11.1.1`**), `mobile/lib/features/workout/timer/rest_timer_service.dart`, `mobile/lib/features/workout/presentation/live_workout_logger_screen.dart`, `mobile/test/workout/rest_timer_service_test.dart`.
+  - **Tài liệu:** `docs/taskboard.md` (`49 / 63 Done (77.8%) · 9 [~] · 5 [ ]`), `docs/chplay_submission_checklist.md`, `session_log.md`.
+- **Kết quả kiểm định độc lập (`verifier` trên `feat/v1.2.0-health-timer` HEAD `703073d`):**
+  - `flutter analyze --no-pub --no-fatal-infos`: **`0` errors, `0` warnings**.
+  - `flutter test --no-pub`: **`101/101` passed** (gồm `design_system_guard_test.dart`, `health_connect_privacy_v12_test.dart`, `rest_timer_service_test.dart`, `manifest_v12_compliance_test.dart`).
+  - `.\\gradlew.bat :app:compileDebugKotlin`: **`BUILD SUCCESSFUL`**. `javap` xác nhận `MainActivity extends FlutterFragmentActivity` ở cả `debug` và `release`.
+  - Signed Release `.aab` (`mobile/build/app/outputs/bundle/release/app-release.aab`): **`73,947,651` bytes (`70.52 MiB`, ước tính `arm64-v8a` `~16.7 MiB`)**, `SHA-256: 8C4F7FD9A0D8E8427B97B74488CE944AFCBFEC0F7DFDA7DDD53B9DCD0A8AB29A`, `jarsigner -verify`: `jar verified.` (`CN=VigorAI`, `SHA384withRSA`), đủ ABI 64-bit (`arm64-v8a`, `x86_64`), `extractNativeLibs="false"`, merged manifest **`0` quyền cấm** + đủ 5 quyền `v1.2.0`.
+- **Việc cần làm ở phiên kế tiếp:**
+  - Quay 2 video chứng minh Google Play Console (Health Connect & Foreground Rest Timer), nộp `app-release.aab` `v1.2.0+5`, bật Automated Daily Backups + UptimeRobot trên Railway Dashboard, và push/mở PR `feat/v1.2.0-health-timer` → `main` khi sẵn sàng.
+
+---
+
 ## Phiên 66 — 2026-12-16 08:03 | Thành viên: M3 (Backend FastAPI, PostgreSQL & Cloud Deploy) | Task: Gia cố Production & Giám sát hiệu năng Sprint 3 (`T-M3-12` `[x]`, `T-M3-13` `[~]`)
 - **Mục tiêu phiên:**
   1. Hoàn thiện các hạng mục còn thiếu của `T-M3-12`: bổ sung index tối ưu cho `sync/pull` và truy vấn PR, gắn rate limit cho `POST /api/v1/auth/refresh`, và thêm HTTP Security Headers.
