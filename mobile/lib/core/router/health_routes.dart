@@ -6,6 +6,7 @@ import '../../features/auth_privacy/presentation/login_screen.dart';
 import '../../features/auth_privacy/presentation/onboarding_disclaimer_screen.dart';
 import '../../features/auth_privacy/presentation/profile_settings_screen.dart';
 import '../../features/auth_privacy/presentation/register_screen.dart';
+import '../../features/auth_privacy/privacy_center/privacy_center_screen.dart';
 import '../../features/health/biometrics/presentation/biometrics_screen.dart';
 import '../../features/health/food_scan/presentation/food_scan_screen.dart';
 import '../../features/health/hydration/presentation/hydration_screen.dart';
@@ -13,6 +14,7 @@ import '../../features/health/nutrition/presentation/nutrition_screen.dart';
 import '../../features/health/presentation/health_dashboard_screen.dart';
 import '../../features/health/progress_photos/presentation/progress_photos_screen.dart';
 import '../../features/health/sleep/presentation/sleep_screen.dart';
+import '../../features/health/steps/presentation/steps_screen.dart';
 import '../../features/health/supplements/presentation/supplements_screen.dart';
 import '../theme/app_theme.dart';
 
@@ -50,6 +52,12 @@ final List<RouteBase> healthRoutes = [
         const VigorAdaptiveTheme(child: ProfileSettingsScreen()),
   ),
   GoRoute(
+    path: '/profile/privacy',
+    name: 'profile_privacy',
+    builder: (context, state) =>
+        const VigorAdaptiveTheme(child: PrivacyCenterScreen()),
+  ),
+  GoRoute(
     path: '/health',
     name: 'health_dashboard',
     builder: (context, state) =>
@@ -77,6 +85,11 @@ final List<RouteBase> healthRoutes = [
     path: '/health/sleep',
     name: 'health_sleep',
     builder: (context, state) => const VigorAdaptiveTheme(child: SleepScreen()),
+  ),
+  GoRoute(
+    path: '/health/steps',
+    name: 'health_steps',
+    builder: (context, state) => const VigorAdaptiveTheme(child: StepsScreen()),
   ),
   GoRoute(
     path: '/health/supplements',

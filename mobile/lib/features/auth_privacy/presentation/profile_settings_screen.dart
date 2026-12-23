@@ -1016,6 +1016,17 @@ class _ProfileSettingsScreenState extends ConsumerState<ProfileSettingsScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  key: const Key('profile_privacy_center_tile'),
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('Trung tâm Quyền riêng tư'),
+                  subtitle: const Text(
+                    'Health Connect, xuất dữ liệu, miễn trừ y tế & xóa tài khoản',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/profile/privacy'),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.health_and_safety_outlined),
                   title: const Text('Xem lại Miễn trừ Trách nhiệm Y tế'),
                   onTap: _showMedicalDisclaimerModal,
