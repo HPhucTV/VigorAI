@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "model_version": "yolov8s-gymfood-v2.4",
+  "model_version": "yolov8s-gymfood-v2.7",
   "architecture": "YOLOv8s",
   "active_file": "food_yolo_v1.onnx",
   "fallback_file": "food_yolo_v1.pt",
-  "sha256": "db9237c653cdaae92f2ec9a3d56dc06e558f25610140eb66d5f0673536467e76",
+  "sha256": "dd4ab00918fb282f5f0bb24983e66a6ac7109828259cc1cf9ce628583d80981d",
   "download_url": "",
   "imgsz": 640,
   "conf_threshold": 0.3,
@@ -122,7 +122,31 @@
     "WAFER_RICE_CRACKER",
     "GUMMY_HARD_CANDY",
     "DRIED_FRUIT_NUT_SNACK",
-    "PROTEIN_ENERGY_BAR"
+    "PROTEIN_ENERGY_BAR",
+    "CHICKEN_PHO",
+    "MIEN_GA",
+    "EGG_WHITE",
+    "INSTANT_NOODLE",
+    "SAUSAGE_HOTDOG",
+    "ONIGIRI_RICE_BALL",
+    "BANH_MI_CHAO",
+    "DRIED_MEAT_SNACK",
+    "FRIED_CHICKEN",
+    "OMELETTE_EGG_ROLL",
+    "BRAISED_TOFU_TOMATO",
+    "BRAISED_PORK_RIBS",
+    "VIETNAMESE_SOUP_CANH",
+    "BOILED_VEGETABLES",
+    "KIMCHI_PICKLES",
+    "BUN_THIT_NUONG",
+    "GRANOLA_CEREAL",
+    "SKEWER_STREET_SNACK",
+    "DIMSUM_DUMPLING",
+    "FLAN_PUDDING",
+    "HOTPOT_LAU",
+    "SANDWICH_TOAST",
+    "BBQ_GRILLED_MEAT",
+    "PIZZA_SLICE"
   ],
   "trained_classes": [
     "WHITE_RICE",
@@ -236,30 +260,93 @@
     "WAFER_RICE_CRACKER",
     "GUMMY_HARD_CANDY",
     "DRIED_FRUIT_NUT_SNACK",
-    "PROTEIN_ENERGY_BAR"
+    "PROTEIN_ENERGY_BAR",
+    "CHICKEN_PHO",
+    "MIEN_GA",
+    "EGG_WHITE",
+    "INSTANT_NOODLE",
+    "SAUSAGE_HOTDOG",
+    "ONIGIRI_RICE_BALL",
+    "BANH_MI_CHAO",
+    "DRIED_MEAT_SNACK",
+    "FRIED_CHICKEN",
+    "OMELETTE_EGG_ROLL",
+    "BRAISED_TOFU_TOMATO",
+    "BRAISED_PORK_RIBS",
+    "VIETNAMESE_SOUP_CANH",
+    "BOILED_VEGETABLES",
+    "KIMCHI_PICKLES",
+    "BUN_THIT_NUONG",
+    "GRANOLA_CEREAL",
+    "SKEWER_STREET_SNACK",
+    "DIMSUM_DUMPLING",
+    "FLAN_PUDDING",
+    "HOTPOT_LAU",
+    "SANDWICH_TOAST",
+    "BBQ_GRILLED_MEAT",
+    "PIZZA_SLICE"
   ],
   "metrics": {
-    "dataset": "model_b_v19 (32456 images: 23717 train / 5829 val / 2910 test, 112/112 active classes)",
-    "onnx_precision": 0.91,
-    "onnx_recall": 0.8798,
-    "onnx_f1": 0.8946,
-    "onnx_map50": 0.9393,
-    "cpu_inference_mean_ms": 103.1,
-    "cpu_inference_p50_ms": 108.0,
-    "cpu_inference_p95_ms": 294.0,
-    "cpu_e2e_mean_ms": 136.16,
-    "colab_val_epoch": 6,
-    "colab_val_map50": 0.95691,
-    "colab_val_map50_95": 0.84672,
-    "colab_val_precision": 0.93624,
-    "colab_val_recall": 0.91485,
-    "colab_val_f1": 0.9254,
-    "map50": 0.9514,
-    "precision": 0.9055,
-    "recall": 0.9269,
-    "f1_score": 0.9161,
-    "active_classes": 112
+    "dataset": "model_b_v23_r3_polish (33111 balanced train incl. myfoodrepo-v27, vnfood-v27, takeaway-box-v27-clean & 2x/3x snack-drink replay / 9113 val / 4558 test, 136/136 active classes)",
+    "winner_candidate": "tri_55_35_10",
+    "onnx_precision": 0.8426,
+    "onnx_recall": 0.8086,
+    "onnx_f1": 0.8253,
+    "onnx_map50": 0.8482,
+    "map50": 0.8482,
+    "precision": 0.8426,
+    "recall": 0.8086,
+    "f1_score": 0.8253,
+    "active_classes": 136,
+    "onnx_ir_version": 8,
+    "onnx_bytes": 44958290,
+    "cpu_inference_mean_ms": 87.47,
+    "cpu_inference_p50_ms": 86.81,
+    "cpu_inference_p95_ms": 90.19,
+    "cpu_e2e_mean_ms": 119.9,
+    "user_foam_box_gate": "PASS",
+    "user_foam_box_details": [
+      {
+        "crop": "card_nopill",
+        "ok": true,
+        "dets": [
+          [
+            "WHITE_RICE",
+            0.753
+          ],
+          [
+            "GREEN_SALAD",
+            0.369
+          ],
+          [
+            "OMELETTE_EGG_ROLL",
+            0.307
+          ]
+        ]
+      },
+      {
+        "crop": "wide",
+        "ok": true,
+        "dets": [
+          [
+            "WHITE_RICE",
+            0.662
+          ],
+          [
+            "BBQ_GRILLED_MEAT",
+            0.4
+          ]
+        ]
+      }
+    ],
+    "real_world_total": "153/231",
+    "user_25_regression": "19/25",
+    "v15_safety": "6/6 (True)",
+    "v15_exact5": "5/5",
+    "holdout_v25": "47/59",
+    "holdout_v26": "47/66",
+    "holdout_v27": "39/80"
   },
-  "notes": "Trong so v2.3 (112/112 lop hoat dong — 115 muc catalog): mo rong nhan hieu banh snack VN (Chikki Jack'n Jill mat truoc + mat sau, Oishi, Poca, Toonies), keo Kopiko full bag & vien le can canh tren nen toi/sang, banh dau xanh (Que Huong, Rong Vang, Bao Hien, Hoa An) va xoai xanh VN (Xoai xanh / Xoai keo).",
-  "num_classes": 112
+  "notes": "Trong so v2.7 (136/136 lop hoat dong — sua triet de loi hop xop com mang di + tang cuong 28 lop yeu + R2/R3 clean polish): bo sung 6.710 anh dien thoai that myfoodrepo-v27 (da sua toa do [y,x,h,w]->[x,y,w,h]), 2.727 mon Viet that vnfood-v27 (loc trung dHash), 1.500 canh hop xop sach takeaway-box-v27-clean (0% nen COCO, 0% hop xop rong, com trang phu kin long hop + thit lon), 1.054 anh replay khong ro ri v21-v24 va 3 epoch polish khong mosaic. Da vuot cong hoi quy hop xop (WHITE_RICE + thit), v24=3/3, v15_e5=5/5, h27~2x.",
+  "num_classes": 136
 }

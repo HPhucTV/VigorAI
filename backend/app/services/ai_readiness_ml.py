@@ -36,6 +36,8 @@ READINESS_DISCLAIMER_VI = (
     "hãy dừng tập ngay nếu thấy đau khớp bất thường."
 )
 
+NON_WEIGHTED_EQUIPMENT: frozenset[str] = frozenset({"BODYWEIGHT", "BAND", "CARDIO"})
+
 LOWER_BODY_MATERIALS: frozenset[str] = frozenset(
     {
         "Mat_Muscle_Quads",
@@ -417,17 +419,24 @@ class ReadinessMlService:
                 else "nhóm cơ chính"
             )
             recovery_pct = int(round((1.0 - ex_fatigue) * 100))
-            is_bodyweight = ex.equipment_type == "BODYWEIGHT" or (
+            is_non_weighted = (ex.equipment_type in NON_WEIGHTED_EQUIPMENT) or (
                 ex.last_weight_kg is not None and ex.last_weight_kg <= 0.0
             )
             is_lower = any(m in LOWER_BODY_MATERIALS for m in ex.primary_muscles)
             step_kg = 5.0 if is_lower else 2.5
-            base_w = float(ex.last_weight_kg or 0.0)
+            base_w = 0.0 if is_non_weighted else float(ex.last_weight_kg or 0.0)
+            eq_upper = str(ex.equipment_type or "").upper()
+            if eq_upper == "BAND":
+                non_weighted_cue = "cường độ dây kháng lực / số lần lặp"
+            elif eq_upper == "CARDIO":
+                non_weighted_cue = "nhịp độ cardio / số lần lặp"
+            else:
+                non_weighted_cue = "số reps"
 
             rep_range = f"{ex.target_rep_min}-{ex.target_rep_max}"
             if readiness_score < deload_readiness or ex_fatigue > deload_fatigue or acwr > deload_acwr:
                 action = "DELOAD"
-                if is_bodyweight:
+                if is_non_weighted:
                     rec_w = 0.0
                     low_r = max(1, int(round(ex.target_rep_min * 0.8)))
                     high_r = max(low_r, int(round(ex.target_rep_max * 0.8)))
@@ -435,15 +444,27 @@ class ReadinessMlService:
                 else:
                     rec_w = _round_half_kg(base_w * 0.875) if base_w > 0.0 else 0.0
                 if acwr > deload_acwr:
-                    reason = (
-                        f"ACWR đạt {acwr:.2f} (> {deload_acwr:.1f}), giảm 12.5% tải trọng "
-                        f"để bảo vệ khớp và hệ thần kinh."
-                    )
+                    if is_non_weighted:
+                        reason = (
+                            f"ACWR đạt {acwr:.2f} (> {deload_acwr:.1f}), giảm ~20% "
+                            f"{non_weighted_cue} để bảo vệ khớp và hệ thần kinh."
+                        )
+                    else:
+                        reason = (
+                            f"ACWR đạt {acwr:.2f} (> {deload_acwr:.1f}), giảm 12.5% tải trọng "
+                            f"để bảo vệ khớp và hệ thần kinh."
+                        )
                 elif ex_fatigue > deload_fatigue:
-                    reason = (
-                        f"Cơ {primary_label} còn mỏi cao ({int(round(ex_fatigue * 100))}%), "
-                        f"nên giảm 12.5% mức tạ để hồi phục an toàn."
-                    )
+                    if is_non_weighted:
+                        reason = (
+                            f"Cơ {primary_label} còn mỏi cao ({int(round(ex_fatigue * 100))}%), "
+                            f"nên giảm ~20% {non_weighted_cue} để hồi phục an toàn."
+                        )
+                    else:
+                        reason = (
+                            f"Cơ {primary_label} còn mỏi cao ({int(round(ex_fatigue * 100))}%), "
+                            f"nên giảm 12.5% mức tạ để hồi phục an toàn."
+                        )
                 else:
                     reason = (
                         f"Điểm sẵn sàng thấp ({readiness_score:.1f}/100), tạm Deload "
@@ -459,12 +480,12 @@ class ReadinessMlService:
             ):
                 action = "INCREASE"
                 rpe_txt = f"{ex.last_avg_rpe:.1f}" if ex.last_avg_rpe is not None else "ổn định"
-                if is_bodyweight:
+                if is_non_weighted:
                     rec_w = 0.0
                     rep_range = f"{ex.target_rep_min + 1}-{ex.target_rep_max + 2}"
                     reason = (
                         f"Cơ {primary_label} đã hồi phục {recovery_pct}% và buổi trước "
-                        f"đạt RPE {rpe_txt}, thử tăng thêm 1–2 reps."
+                        f"đạt RPE {rpe_txt}, thử tăng nhẹ {non_weighted_cue}."
                     )
                 else:
                     rec_w = _round_half_kg(base_w + step_kg)
@@ -474,11 +495,16 @@ class ReadinessMlService:
                     )
             else:
                 action = "MAINTAIN"
-                rec_w = 0.0 if is_bodyweight else _round_half_kg(base_w)
+                rec_w = 0.0 if is_non_weighted else _round_half_kg(base_w)
                 if ex_fatigue > inc_fatigue:
                     reason = (
                         f"Cơ {primary_label} còn {int(round(ex_fatigue * 100))}% độ mỏi, "
                         f"giữ nguyên mức tải để tập chắc kỹ thuật."
+                    )
+                elif is_non_weighted:
+                    reason = (
+                        f"Duy trì {non_weighted_cue} ổn định trong khoảng {rep_range} "
+                        f"với kỹ thuật chuẩn trước khi tăng khối lượng."
                     )
                 else:
                     reason = (
