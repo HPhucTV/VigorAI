@@ -1,7 +1,7 @@
 name: vigorai_app
 description: "VigorAI: 3D Gym & Health Log — Ung dung Quan ly Suc khoe & Luyen tap Gym 3D ket hop Tri tue Nhan tao"
 publish_to: "none"
-version: 1.0.0+1
+version: 1.2.0+5
 
 environment:
   sdk: ">=3.5.0 <4.0.0"

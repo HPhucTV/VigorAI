@@ -2,17 +2,17 @@
 class FeatureFlags {
   FeatureFlags._();
 
-  /// Ban MVP v1.0.0+1 (Closed Testing) mac dinh true de an toan bo nut tro sang man hinh stub.
-  /// Truyen `--dart-define=MVP_CLOSED_TESTING=false` khi len Production v1.1.0 / v1.2.0.
+  /// Ban Full v1.2.0+5 mac dinh false de mo day du 26 tinh nang Production.
+  /// Truyen `--dart-define=MVP_CLOSED_TESTING=true` neu can build lai che do MVP Closed Testing.
   static const bool isMvpClosedTesting = bool.fromEnvironment(
     'MVP_CLOSED_TESTING',
-    defaultValue: true,
+    defaultValue: false,
   );
 
-  /// Tam tat Health Connect o ban MVP v1.0.0+1 & v1.1.0 de duyet nhanh.
-  /// Bat true o ban v1.2.0 sau khi da nop video chung minh Google Play.
+  /// Da bat mac dinh tu ban Full v1.2.0+5 (Health Connect & Foreground Service Health).
+  /// Truyen `--dart-define=ENABLE_HEALTH_CONNECT=false` neu can tam tat khi kiem thu.
   static const bool enableHealthConnect = bool.fromEnvironment(
     'ENABLE_HEALTH_CONNECT',
-    defaultValue: false,
+    defaultValue: true,
   );
 }
