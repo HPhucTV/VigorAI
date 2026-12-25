@@ -18,6 +18,18 @@
 
 ---
 
+## Phiên 69 — 2026-12-25 07:45 | Thành viên: M3 (Backend) + M1 (CH Play) | Task: Vá lỗi Chính sách bảo mật bị Google Play từ chối (`F26` / Privacy Policy Data Retention)
+- **Nguyên nhân từ chối trên Google Play Console (`policy-center/issues/4987950750633366747`):**
+  - *Mục Chính sách quyền riêng tư trong Chính sách dữ liệu người dùng: Chính sách quyền riêng tư không hợp lệ — **Không nêu rõ chính sách giữ lại dữ liệu** (Data retention policy not disclosed).*
+  - URL khai báo hiện tại là `https://vigorai-production.up.railway.app/api/v1/users/privacy-policy` (đúng backend Railway).
+- **Những file đã chỉnh sửa (`0` file `[OWNER: M4]` hay `[LOCKED STUB]` bị chạm):**
+  - `backend/app/templates/privacy_policy.html`: Nâng cấp song ngữ **Tiếng Việt + English** (`25/12/2026`), ghi rõ thực thể nhà phát triển **`ThinhTT (VigorAI Team)`**, bổ sung bảng **Chính sách Lưu giữ và Xóa Dữ liệu (Data Retention and Deletion Policy)** chi tiết theo từng loại dữ liệu (PostgreSQL/SQLite khi tài khoản hoạt động + Cascade Delete + backup tự xoay vòng ≤ 7 ngày; Health Connect tổng hợp ngày; ảnh món ăn AI xử lý tạm trong RAM không lưu vĩnh viễn; ảnh Before/After & cache 3D 100% cục bộ; log kỹ thuật ≤ 30 ngày), bổ sung mục **Android Health Connect & Limited Use Policy** (`READ_STEPS`, `READ_SLEEP`, `READ_ACTIVE_CALORIES_BURNED`, `ACTIVITY_RECOGNITION` / `FOREGROUND_SERVICE_HEALTH`), và giữ nguyên không có ký tự backtick.
+  - `backend/tests/test_core_api.py`: Mở rộng `test_privacy_policy_renders_without_literal_backticks` kiểm tra đầy đủ chuỗi bắt buộc VI/EN, `ThinhTT`, Health Connect permissions và `/delete-account`.
+  - `docs/chplay_submission_checklist.md`, `session_log.md`.
+- **Triển khai & Gửi duyệt lại:** Merge PR `fix/m3-privacy-policy-retention` → `main` để Railway tự động deploy live, kiểm chứng HTTPS `200 OK`, sau đó cập nhật/gửi duyệt lại trên Google Play Console qua `agent-desktop`.
+
+---
+
 ## Phiên 68 — 2026-12-23 10:12 | Thành viên: M1 + M2 | Task: Vá xin quyền runtime `POST_NOTIFICATIONS` & `ACTIVITY_RECOGNITION` + Rebuild `v1.2.0+5` (`T-M1-13`, `T-M2-13`, `T-M2-15`)
 - **Mục tiêu phiên:** Sửa thiếu sót chưa bật popup xin quyền runtime `POST_NOTIFICATIONS` (Android 13+) và `ACTIVITY_RECOGNITION` (bắt buộc trên Android 14+ cho `FOREGROUND_SERVICE_TYPE_HEALTH` của `RestTimerForegroundService`), giữ nguyên luồng Health Connect đã chạy tốt trên máy thật, rồi build lại cả `app-release.apk` và `app-release.aab` `v1.2.0+5`.
 - **Những file đã chỉnh sửa (`0` file `[OWNER: M4]`, không chạm `pubspec.yaml` hay `AndroidManifest.xml`):**

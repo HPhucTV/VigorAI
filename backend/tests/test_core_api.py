@@ -754,6 +754,14 @@ async def test_privacy_policy_renders_without_literal_backticks() -> None:
         res = await client.get("/api/v1/users/privacy-policy")
     assert res.status_code == 200
     assert "VigorAI (com.vigorai.app)" in res.text
+    assert "ThinhTT" in res.text
+    assert "Chính sách Lưu giữ và Xóa Dữ liệu" in res.text
+    assert "Data Retention and Deletion Policy" in res.text
+    assert "Health Connect" in res.text
+    assert "READ_STEPS" in res.text
+    assert "READ_SLEEP" in res.text
+    assert "READ_ACTIVE_CALORIES_BURNED" in res.text
+    assert "/delete-account" in res.text
     assert "`" not in res.text
 
 
