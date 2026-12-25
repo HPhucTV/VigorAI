@@ -1,62 +1,215 @@
-<!-- [OWNER: M3] Trang Web Cong khai Chinh sach Quyen rieng tu (Bat buoc CH Play) -->
+<!-- [OWNER: M3] Trang Web Cong khai Chinh sach Quyen rieng tu & Luu giu Du lieu (Song ngu VI/EN - Chuan CH Play & Health Connect) -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chính sách Quyền riêng tư — VigorAI</title>
+  <title>Chính sách Quyền riêng tư &amp; Lưu giữ Dữ liệu / Privacy Policy &amp; Data Retention — VigorAI</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 36px auto; padding: 0 18px; line-height: 1.65; color: #0f172a; background: #f8fafc; }
-    .card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 28px; background: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 840px; margin: 36px auto; padding: 0 18px; line-height: 1.65; color: #0f172a; background: #f8fafc; }
+    .card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 28px; background: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 24px; }
+    .lang-nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; }
+    .lang-nav a { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+    .lang-nav a:hover { background: #e2e8f0; text-decoration: none; }
     h1 { font-size: 1.55rem; margin-top: 0; color: #0f172a; }
     h2 { font-size: 1.12rem; margin-top: 24px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
     ul { padding-left: 20px; }
     li { margin-bottom: 6px; }
     .badge { display: inline-block; background: #ecfccb; color: #3f6212; border: 1px solid #bef264; border-radius: 999px; padding: 3px 10px; font-size: 0.85rem; font-weight: 600; margin-bottom: 10px; }
     .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 14px 16px; color: #92400e; margin-top: 12px; }
+    .highlight { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 14px 16px; color: #0c4a6e; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.93rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; color: #1e293b; font-weight: 700; }
     a { color: #0284c7; text-decoration: none; font-weight: 600; }
     a:hover { text-decoration: underline; }
     .meta { color: #64748b; font-size: 0.9rem; }
+    .divider { border: none; border-top: 2px dashed #cbd5e1; margin: 28px 0; }
   </style>
 </head>
 <body>
   <div class="card">
     <span class="badge">VigorAI (com.vigorai.app)</span>
-    <h1>Chính sách Quyền riêng tư &amp; An toàn Dữ liệu</h1>
-    <p class="meta">Cập nhật lần cuối: 25/11/2026 &middot; Áp dụng cho ứng dụng Android <strong>VigorAI: Tập Gym 3D &amp; Calo</strong></p>
+    <h1>Chính sách Quyền riêng tư &amp; Lưu giữ Dữ liệu<br /><span style="font-size:1.18rem;color:#334155;">Privacy Policy &amp; Data Retention Policy</span></h1>
+    <p class="meta">
+      Cập nhật lần cuối / Last updated: <strong>25/12/2026</strong> &middot;
+      Nhà phát triển / Developer: <strong>ThinhTT (VigorAI Team)</strong> &middot;
+      Ứng dụng Android / App: <strong>VigorAI: Tập Gym 3D &amp; Calo</strong> (<code>com.vigorai.app</code>)
+    </p>
+    <nav class="lang-nav" aria-label="Language navigation">
+      <a href="#vi">Tiếng Việt</a>
+      <a href="#en">English</a>
+      <a href="/delete-account">Xóa tài khoản / Delete Account</a>
+    </nav>
 
-    <h2>1. Dữ liệu chúng tôi thu thập và mục đích sử dụng</h2>
-    <ul>
-      <li><strong>Thông tin tài khoản:</strong> Email và tên hiển thị dùng để đăng ký, đăng nhập và xác thực người dùng.</li>
-      <li><strong>Chỉ số cơ thể, dinh dưỡng &amp; tập luyện:</strong> Chiều cao, cân nặng, số đo cơ thể, lượng nước uống, nhật ký bữa ăn, giấc ngủ, giáo án và lịch sử hiệp tập Gym. Dữ liệu này dùng để tính BMI, BMR/TDEE, ước tính 1RM, đồng bộ giữa các thiết bị của bạn và phân tích mức độ sẵn sàng tập luyện.</li>
-      <li><strong>Ảnh món ăn khi dùng tính năng Quét món ăn AI:</strong> Ảnh được nén dưới 300 KB và gửi qua kết nối mã hóa HTTPS tới máy chủ AI của VigorAI để ước tính calo và thành phần dinh dưỡng.</li>
-    </ul>
+    <section id="vi" lang="vi">
+      <h2>1. Dữ liệu chúng tôi thu thập và mục đích sử dụng</h2>
+      <ul>
+        <li><strong>Thông tin tài khoản:</strong> Email và tên hiển thị dùng để đăng ký, đăng nhập và xác thực người dùng.</li>
+        <li><strong>Chỉ số cơ thể, dinh dưỡng &amp; tập luyện:</strong> Chiều cao, cân nặng, số đo 5 vòng, lượng nước uống, nhật ký bữa ăn, giấc ngủ, giáo án và lịch sử hiệp tập Gym. Dữ liệu này dùng để tính BMI, BMR/TDEE, ước tính 1RM, đồng bộ giữa các thiết bị của bạn và phân tích mức độ sẵn sàng tập luyện.</li>
+        <li><strong>Ảnh món ăn khi dùng tính năng Quét món ăn AI:</strong> Ảnh được nén dưới 300 KB và gửi qua kết nối mã hóa HTTPS tới máy chủ AI của VigorAI (<code>POST /api/v1/ai/food-analyze</code>) để ước tính calo và thành phần dinh dưỡng.</li>
+        <li><strong>Dữ liệu lưu 100% cục bộ trên thiết bị:</strong> Ảnh tiến độ cơ thể (Before/After) được chọn qua <em>Android Photo Picker API</em> (ứng dụng không yêu cầu quyền đọc toàn bộ thư viện ảnh cá nhân) và lưu riêng tư trong thư mục nội bộ của ứng dụng trên thiết bị của bạn, không tải lên máy chủ và không hiển thị ra thư viện ảnh công cộng. Cơ sở dữ liệu SQLite ngoại tuyến và bộ nhớ đệm mô hình 3D cũng được lưu cục bộ để hỗ trợ dùng không cần mạng.</li>
+      </ul>
 
-    <h2>2. Dữ liệu lưu trữ 100% cục bộ trên thiết bị</h2>
-    <ul>
-      <li><strong>Ảnh tiến độ cơ thể (Before/After):</strong> Ảnh được chọn qua <em>Android Photo Picker API</em> (ứng dụng không yêu cầu quyền đọc toàn bộ thư viện ảnh cá nhân) và lưu riêng tư trong thư mục nội bộ của ứng dụng trên thiết bị của bạn, không tải lên máy chủ và không hiển thị ra thư viện ảnh công cộng.</li>
-    </ul>
+      <h2>2. Quyền Android Health Connect &amp; Chính sách Giới hạn Sử dụng</h2>
+      <p>Khi người dùng chủ động bật kết nối <strong>Android Health Connect</strong>, VigorAI chỉ yêu cầu quyền <strong>ĐỌC (Read-only)</strong> cho đúng 3 nhóm dữ liệu sau:</p>
+      <ul>
+        <li><code>android.permission.health.READ_STEPS</code> — Đọc số bước chân để hiển thị tiến độ theo mục tiêu ngày (3.000–20.000 bước), biểu đồ 7 ngày và ước tính quãng đường đi bộ.</li>
+        <li><code>android.permission.health.READ_SLEEP</code> — Đọc thời lượng giấc ngủ để tự động cập nhật nhật ký giấc ngủ, biểu đồ 7 ngày và hỗ trợ tính điểm sẵn sàng phục hồi.</li>
+        <li><code>android.permission.health.READ_ACTIVE_CALORIES_BURNED</code> — Đọc calo tiêu hao khi vận động (NEAT) để hiển thị năng lượng hoạt động hằng ngày bên cạnh số bước chân.</li>
+      </ul>
+      <p>Ngoài ra, ứng dụng sử dụng quyền <code>android.permission.ACTIVITY_RECOGNITION</code> theo yêu cầu của Android 14+ cho dịch vụ chạy nền trước loại <code>health</code> (<code>FOREGROUND_SERVICE_HEALTH</code>) nhằm duy trì đồng hồ đếm ngược nghỉ giữa các hiệp tập Gym chính xác khi khóa màn hình.</p>
+      <div class="highlight">
+        <strong>Cam kết Giới hạn Sử dụng (Limited Use):</strong> Việc sử dụng và truyền tải thông tin nhận được từ Health Connect của VigorAI tuân thủ nghiêm ngặt <strong>Chính sách Quyền Health Connect của Google Play</strong>, bao gồm các yêu cầu về <strong>Giới hạn Sử dụng (Limited Use requirements)</strong>. Chúng tôi không bán, không sử dụng dữ liệu Health Connect cho quảng cáo, tiếp thị, phân tích bên thứ ba hay đánh giá tín dụng/bảo hiểm. Bạn có thể ngắt kết nối hoặc thu hồi quyền bất cứ lúc nào trong VigorAI (<em>Hồ sơ &rarr; Trung tâm Quyền riêng tư</em>) hoặc trong <em>Cài đặt Android &rarr; Health Connect</em>.
+      </div>
 
-    <h2>3. Bảo mật và Chia sẻ dữ liệu</h2>
-    <ul>
-      <li>Toàn bộ dữ liệu trao đổi giữa ứng dụng và máy chủ được mã hóa bằng <strong>HTTPS/TLS</strong>; mật khẩu được băm một chiều bằng thuật toán an toàn (Argon2/bcrypt).</li>
-      <li>VigorAI <strong>không bán, không cho thuê và không chia sẻ dữ liệu cá nhân cho bên thứ ba</strong>, đồng thời <strong>không hiển thị quảng cáo</strong>.</li>
-    </ul>
+      <h2>3. Chính sách Lưu giữ và Xóa Dữ liệu</h2>
+      <p>VigorAI chỉ lưu giữ dữ liệu người dùng trong khoảng thời gian thực sự cần thiết để cung cấp các tính năng bạn sử dụng và minh bạch thời hạn lưu giữ đối với từng loại dữ liệu:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Loại dữ liệu</th>
+            <th>Nơi lưu trữ</th>
+            <th>Thời hạn lưu giữ &amp; cách xóa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tài khoản, sinh trắc học, dinh dưỡng, giấc ngủ, lịch sử tập luyện &amp; nhật ký AI Readiness</td>
+            <td>PostgreSQL trên máy chủ &amp; SQLite cục bộ trên thiết bị</td>
+            <td>Lưu giữ <strong>trong suốt thời gian tài khoản còn hoạt động</strong>. Khi bạn yêu cầu xóa tài khoản, toàn bộ dữ liệu hoạt động bị <strong>xóa vĩnh viễn ngay lập tức</strong> (Cascade Delete). Các bản sao lưu kỹ thuật tự động (nếu có) tự xoay vòng và hủy hoàn toàn trong <strong>tối đa 7 ngày</strong> và không dùng để khôi phục tài khoản đã xóa.</td>
+          </tr>
+          <tr>
+            <td>Dữ liệu đồng bộ từ Android Health Connect (Bước chân, Giấc ngủ, Calo vận động)</td>
+            <td>SQLite cục bộ &amp; nhật ký sức khỏe ngày trên máy chủ (đã tổng hợp)</td>
+            <td>Chỉ lưu số liệu tổng hợp theo ngày trong thời gian kết nối/tài khoản còn hoạt động. Ngừng thu thập ngay khi bạn ngắt kết nối Health Connect; xóa vĩnh viễn ngay lập tức khi bạn xóa tài khoản.</td>
+          </tr>
+          <tr>
+            <td>Ảnh món ăn gửi tính năng Quét món ăn AI (<code>&lt; 300 KB</code>)</td>
+            <td>Bộ nhớ RAM tạm thời khi suy luận AI</td>
+            <td><strong>Không lưu trữ vĩnh viễn trên máy chủ.</strong> Ảnh chỉ được xử lý tạm thời trong RAM để trả về ước tính calo/macro rồi bị loại bỏ ngay lập tức. Mọi tệp tạm liên quan trên Object Storage (nếu phát sinh) đều bị xóa đồng loạt khi xóa tài khoản.</td>
+          </tr>
+          <tr>
+            <td>Ảnh tiến độ cơ thể (Before/After) &amp; bộ nhớ đệm 3D</td>
+            <td>100% cục bộ trong thư mục riêng tư của ứng dụng</td>
+            <td>Giữ trên thiết bị cho tới khi bạn xóa từng ảnh, bấm xóa bộ nhớ đệm 3D, xóa tài khoản trong ứng dụng, hoặc gỡ cài đặt ứng dụng.</td>
+          </tr>
+          <tr>
+            <td>Nhật ký kỹ thuật &amp; giới hạn tần suất (Rate limiting / Metrics)</td>
+            <td>Bộ nhớ RAM &amp; log máy chủ</td>
+            <td>Không chứa nội dung sức khỏe cá nhân; chỉ lưu bộ đếm tạm trong RAM và log vận hành tự động xoay vòng <strong>tối đa 30 ngày</strong> để bảo vệ an ninh và độ ổn định dịch vụ.</td>
+          </tr>
+        </tbody>
+      </table>
 
-    <h2>4. Miễn trừ trách nhiệm Y tế</h2>
-    <div class="note">
-      Các chỉ số BMR/TDEE (<strong>Mifflin-St Jeor, 1990</strong>), 1RM (<strong>Epley, 1985 &amp; Brzycki, 1993</strong>), phân loại BMI (<strong>WHO Asia-Pacific</strong>), mô phỏng 3D và gợi ý từ AI chỉ phục vụ mục đích tham khảo tập luyện thể hình và dinh dưỡng cá nhân, <strong>không phải chẩn đoán hay chỉ định y khoa</strong>. Hãy ngừng tập và tham khảo ý kiến bác sĩ hoặc chuyên gia y tế nếu bạn gặp đau nhức bất thường hoặc có bệnh lý nền.
-    </div>
+      <h2>4. Bảo mật và Chia sẻ dữ liệu</h2>
+      <ul>
+        <li>Toàn bộ dữ liệu trao đổi giữa ứng dụng và máy chủ được mã hóa bằng <strong>HTTPS/TLS</strong>; mật khẩu được băm một chiều bằng thuật toán an toàn (Argon2/bcrypt).</li>
+        <li>VigorAI <strong>không bán, không cho thuê và không chia sẻ dữ liệu cá nhân cho bên thứ ba</strong>, đồng thời <strong>không hiển thị quảng cáo</strong>.</li>
+      </ul>
 
-    <h2>5. Quyền xuất dữ liệu và Xóa tài khoản vĩnh viễn</h2>
-    <ul>
-      <li><strong>Xuất dữ liệu:</strong> Người dùng có thể tải toàn bộ dữ liệu cá nhân dạng JSON ngay trong mục Hồ sơ &amp; Quyền riêng tư của ứng dụng.</li>
-      <li><strong>Xóa tài khoản trong ứng dụng:</strong> Mở VigorAI &rarr; chạm Avatar góc phải &rarr; chọn <em>Xóa tài khoản</em> để xóa toàn bộ dữ liệu cục bộ và trên máy chủ.</li>
-      <li><strong>Xóa tài khoản qua Web (không cần mở ứng dụng):</strong> Truy cập <a href="/delete-account">https://vigorai-production.up.railway.app/delete-account</a> để xác thực và xóa vĩnh viễn tài khoản cùng toàn bộ dữ liệu liên quan ngay lập tức.</li>
-    </ul>
+      <h2>5. Miễn trừ trách nhiệm Y tế</h2>
+      <div class="note">
+        Các chỉ số BMR/TDEE (<strong>Mifflin-St Jeor, 1990</strong>), 1RM (<strong>Epley, 1985 &amp; Brzycki, 1993</strong>), phân loại BMI (<strong>WHO Asia-Pacific</strong>), mô phỏng 3D và gợi ý từ AI chỉ phục vụ mục đích tham khảo tập luyện thể hình và dinh dưỡng cá nhân, <strong>không phải chẩn đoán hay chỉ định y khoa</strong>. Hãy ngừng tập và tham khảo ý kiến bác sĩ hoặc chuyên gia y tế nếu bạn gặp đau nhức bất thường hoặc có bệnh lý nền.
+      </div>
 
-    <h2>6. Thông tin liên hệ</h2>
-    <p>Mọi thắc mắc về quyền riêng tư hoặc yêu cầu hỗ trợ dữ liệu, vui lòng liên hệ: <a href="mailto:tranhoangphuc98765432@gmail.com">tranhoangphuc98765432@gmail.com</a>.</p>
+      <h2>6. Quyền xuất dữ liệu và Xóa tài khoản vĩnh viễn</h2>
+      <ul>
+        <li><strong>Xuất dữ liệu:</strong> Người dùng có thể tải toàn bộ dữ liệu cá nhân dạng JSON ngay trong mục <em>Hồ sơ &rarr; Trung tâm Quyền riêng tư</em> của ứng dụng.</li>
+        <li><strong>Xóa tài khoản trong ứng dụng:</strong> Mở VigorAI &rarr; chạm Avatar góc phải &rarr; <em>Trung tâm Quyền riêng tư</em> &rarr; chọn <em>Xóa tài khoản</em> để xóa vĩnh viễn toàn bộ dữ liệu cục bộ và trên máy chủ.</li>
+        <li><strong>Xóa tài khoản qua Web (không cần mở ứng dụng):</strong> Truy cập <a href="/delete-account">https://vigorai-production.up.railway.app/delete-account</a> để xác thực và xóa vĩnh viễn tài khoản cùng toàn bộ dữ liệu liên quan ngay lập tức.</li>
+      </ul>
+
+      <h2>7. Thông tin liên hệ</h2>
+      <p>Nhà phát triển / Thực thể chịu trách nhiệm: <strong>ThinhTT (VigorAI Team)</strong>.<br />Mọi thắc mắc về quyền riêng tư, lưu giữ dữ liệu hoặc yêu cầu hỗ trợ, vui lòng liên hệ: <a href="mailto:tranhoangphuc98765432@gmail.com">tranhoangphuc98765432@gmail.com</a> (phản hồi trong tối đa 7 ngày làm việc).</p>
+    </section>
+
+    <hr class="divider" />
+
+    <section id="en" lang="en">
+      <h1 style="font-size:1.45rem;">Privacy Policy &amp; Data Retention Policy (English)</h1>
+      <p class="meta">Effective / Last updated: <strong>December 25, 2026</strong> &middot; Developer Entity: <strong>ThinhTT (VigorAI Team)</strong> &middot; App: <strong>VigorAI: Tập Gym 3D &amp; Calo</strong> (<code>com.vigorai.app</code>)</p>
+
+      <h2>1. Data Collected and Purpose</h2>
+      <ul>
+        <li><strong>Account Information:</strong> Email address and display name used strictly for account registration, sign-in, and user authentication.</li>
+        <li><strong>Body Metrics, Nutrition &amp; Workout Data:</strong> Height, weight, body measurements, water intake, meal logs, sleep duration, workout routines, and set/rep history. Used to calculate BMI, BMR/TDEE, estimated 1RM, sync data across your devices, and generate workout readiness insights.</li>
+        <li><strong>Food Images for AI Food Analysis:</strong> Compressed meal images (under 300 KB) transmitted over encrypted HTTPS to VigorAI servers (<code>POST /api/v1/ai/food-analyze</code>) to estimate calories and macronutrients.</li>
+        <li><strong>On-Device-Only Data:</strong> Body progress photos (Before/After) selected via the <em>Android Photo Picker API</em> (we do not request broad gallery access) are stored 100% locally in the app private internal directory, never uploaded to our servers, and never exposed in the public gallery. Offline SQLite records and 3D model caches are also stored locally.</li>
+      </ul>
+
+      <h2>2. Android Health Connect Data &amp; Limited Use Policy</h2>
+      <p>Only after you explicitly opt in, VigorAI requests <strong>read-only</strong> access to these 3 Health Connect data types:</p>
+      <ul>
+        <li><code>android.permission.health.READ_STEPS</code> — Read daily step counts to display progress against your customizable daily goal (3,000–20,000 steps), a 7-day chart, and estimated walking distance.</li>
+        <li><code>android.permission.health.READ_SLEEP</code> — Read sleep duration to populate your daily sleep log, 7-day sleep chart, and recovery readiness calculation.</li>
+        <li><code>android.permission.health.READ_ACTIVE_CALORIES_BURNED</code> — Read active calories burned (NEAT) to display daily activity expenditure alongside steps.</li>
+      </ul>
+      <p>VigorAI also requests <code>android.permission.ACTIVITY_RECOGNITION</code> as required by Android 14+ for the <code>health</code> foreground service type (<code>FOREGROUND_SERVICE_HEALTH</code>) to keep the workout rest countdown timer accurate while your screen is locked.</p>
+      <div class="highlight">
+        <strong>Limited Use Commitment:</strong> VigorAI's use and transfer of information received from Health Connect adhere strictly to the <strong>Google Play Health Connect Permissions Policy</strong>, including the <strong>Limited Use requirements</strong>. Health Connect data is never sold, never used for advertising, marketing, or third-party analytics, and never used for creditworthiness or insurance decisions. You may disconnect or revoke access at any time in <em>VigorAI &rarr; Profile &rarr; Privacy Center</em> or in <em>Android Settings &rarr; Health Connect</em>.
+      </div>
+
+      <h2>3. Data Retention and Deletion Policy</h2>
+      <p>VigorAI retains user data only for as long as necessary to provide the features you actively use, with explicit retention limits for every data category:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Data Category</th>
+            <th>Storage Location</th>
+            <th>Retention Period &amp; Deletion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Account info, biometrics, nutrition, sleep, workout logs &amp; AI readiness records</td>
+            <td>Server PostgreSQL database &amp; on-device SQLite</td>
+            <td>Retained <strong>only while your account remains active</strong>. When you delete your account, all active data is <strong>permanently deleted immediately</strong> (cascade delete). Automated technical database backups (if enabled) automatically rotate and are permanently purged within <strong>up to 7 days</strong> and are never used to restore deleted accounts.</td>
+          </tr>
+          <tr>
+            <td>Health Connect synced metrics (Steps, Sleep, Active Calories)</td>
+            <td>On-device SQLite &amp; aggregated daily health logs on server</td>
+            <td>Stored only as daily aggregated metrics while your account/connection is active. Collection stops immediately upon disconnecting Health Connect, and all records are permanently deleted upon account deletion.</td>
+          </tr>
+          <tr>
+            <td>Meal photos submitted to AI Food Scan (<code>&lt; 300 KB</code>)</td>
+            <td>Temporary server RAM during inference only</td>
+            <td><strong>Not retained permanently on servers.</strong> Images are processed transiently in memory to return calorie/macro estimates and discarded immediately after the response. Any temporary object storage media associated with a user ID (if created) is permanently purged upon account deletion.</td>
+          </tr>
+          <tr>
+            <td>Progress photos (Before/After) &amp; 3D asset cache</td>
+            <td>100% locally in private app storage</td>
+            <td>Kept on your device until you delete individual photos, clear the 3D cache, delete your account in-app, or uninstall the app.</td>
+          </tr>
+          <tr>
+            <td>Operational &amp; security logs (rate-limiting counters, latency metrics)</td>
+            <td>Server RAM &amp; operational logs</td>
+            <td>Contain no personal health records; kept in memory or rotated automatically within <strong>up to 30 days</strong> strictly for abuse prevention and service reliability.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>4. Data Security and Third-Party Sharing</h2>
+      <ul>
+        <li>All traffic between the app and our servers is encrypted in transit via <strong>HTTPS/TLS</strong>. Passwords are stored exclusively as one-way salted cryptographic hashes (Argon2/bcrypt).</li>
+        <li>VigorAI <strong>does not sell, rent, or share personal or health data with third parties</strong> and <strong>displays no advertisements</strong>.</li>
+      </ul>
+
+      <h2>5. Medical Disclaimer</h2>
+      <div class="note">
+        BMR/TDEE calculations (<strong>Mifflin-St Jeor, 1990</strong>), 1RM estimates (<strong>Epley, 1985 &amp; Brzycki, 1993</strong>), BMI classification (<strong>WHO Asia-Pacific</strong>), 3D exercise demonstrations, and AI suggestions are provided solely for general fitness and nutrition reference and are <strong>not medical advice, diagnosis, or treatment</strong>. Consult a qualified physician if you experience unusual pain or have underlying health conditions.
+      </div>
+
+      <h2>6. Data Export and Permanent Account Deletion</h2>
+      <ul>
+        <li><strong>Export Data:</strong> Download a complete JSON copy of your personal records in-app under <em>Profile &rarr; Privacy Center</em>.</li>
+        <li><strong>In-App Deletion:</strong> Open VigorAI &rarr; tap your profile avatar &rarr; <em>Privacy Center</em> &rarr; <em>Delete Account</em> to permanently remove all local and server-side data immediately.</li>
+        <li><strong>Web Deletion (no app required):</strong> Visit <a href="/delete-account">https://vigorai-production.up.railway.app/delete-account</a> to authenticate and permanently delete your account and all associated data immediately.</li>
+      </ul>
+
+      <h2>7. Contact Information</h2>
+      <p>Developer Entity: <strong>ThinhTT (VigorAI Team)</strong>.<br />For privacy questions, data retention inquiries, or deletion assistance, contact us at: <a href="mailto:tranhoangphuc98765432@gmail.com">tranhoangphuc98765432@gmail.com</a> (response within 7 business days).</p>
+    </section>
   </div>
 </body>
 </html>
