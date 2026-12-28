@@ -382,9 +382,26 @@ WEAK_FOOD_V27_IDS = {
         "FRENCH_FRIES", "COM_TAM_SUON",
     )
 }
+GYM_PROTEIN_V28_IDS = {
+    CLASS_CODES.index(c)
+    for c in (
+        "LEAN_PORK", "BEEF_STEAK", "GRILLED_CHICKEN_BREAST",
+        "STEAMED_SHRIMP", "SALMON_FILLET", "TOFU",
+    )
+}
+WEAK17_V29_IDS = frozenset(
+    CLASS_CODES.index(c)
+    for c in (
+        "LEAN_PORK", "GRILLED_CHICKEN_BREAST", "BBQ_GRILLED_MEAT", "ICE_CREAM_DESSERT",
+        "BEEF_STEAK", "SUSHI_ROLL", "STRAWBERRY_BERRY", "STEAMED_SHRIMP",
+        "CHOCOLATE_CANDY", "GREEN_SALAD", "BRAISED_PORK_RIBS", "ALMONDS",
+        "ORANGE_CITRUS", "SANDWICH_TOAST", "STIR_FRIED_BEEF", "CROISSANT_SWEET_BREAD",
+        "FRIED_CHICKEN",
+    )
+)
 BOTTLED_DRINK_CLASS_ID = CLASS_CODES.index("BOTTLED_DRINK")
-TIER0_PREFIXES = ("myfoodrepo-v27", "vnfood-v27", "takeaway-box-v27-clean", "uecfood-v26", "v26-", "multi-item-v26", "v25-", "multi-item-v25", "v24-", "multi-item-v24", "v23-", "multi-item-v23", "v22-", "multi-item-v22", "v21-snacks-")
-TIER1_PREFIXES = ("multi-item-v21", "vn-beverages-v18")
+TIER0_PREFIXES = ("v29-weak17-real", "v26-real-v29-clean", "vnfood-v27", "takeaway-box-v27-clean", "v28-snack-protein-clean", "uecfood-v26", "v26-", "multi-item-v26", "v25-", "multi-item-v25", "v24-", "multi-item-v24", "v23-", "multi-item-v23", "v22-", "multi-item-v22", "v21-snacks-")
+TIER1_PREFIXES = ("myfoodrepo-v29-clean", "myfoodrepo-v28-clean", "multi-item-v21", "vn-beverages-v18")
 TIER2_PREFIXES = ("multi-item-v18", "v20-")
 
 
@@ -437,7 +454,7 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
     buckets: dict[str, list[str]] = {"real_multi": [], "real": [], "synth_takeaway_v27": [], "synth_v26": [], "synth_v25": [], "synth_v24": [], "synth_v23": [], "synth_prior": [], "synth_multi": []}
     for g in group_keys:
         src = groups[g][0]["src"]
-        if src.startswith("takeaway-box-v27-clean"):
+        if src.startswith(("takeaway-box-v27-clean", "v28-snack-protein-clean")):
             buckets["synth_takeaway_v27"].append(g)
         elif src.startswith("multi-item"):
             buckets["synth_multi"].append(g)
@@ -451,7 +468,7 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
             buckets["synth_v23"].append(g)
         elif src.startswith(("vn-beverages", "v20-synth", "v21-snacks-synth", "v22-synth")):
             buckets["synth_prior"].append(g)
-        elif (src.startswith("uecfood-v26") or src.startswith("myfoodrepo-v27")) and len(group_classes[g]) >= 2:
+        elif (src.startswith("uecfood-v26") or src.startswith("myfoodrepo-v29-clean") or src.startswith("myfoodrepo-v28-clean")) and len(group_classes[g]) >= 2:
             buckets["real_multi"].append(g)
         else:
             buckets["real"].append(g)
@@ -492,6 +509,24 @@ def balance_items_per_class(items: list[dict], max_per_class: int, seed: int) ->
         elif cid in (COCONUT_WATER_CLASS_ID, FRUIT_JUICE_CLASS_ID, COFFEE_MILK_TEA_CLASS_ID, KOMBUCHA_CLASS_ID):
             full = max(1, int(round(max_per_class * 1.90)))
             caps = {"real": min(300, full), "synth_v25": min(580, full), "synth_v24": min(460, full), "synth_prior": min(500, full), "synth_v23": min(520, full), "full": full}
+        elif cid in WEAK17_V29_IDS:
+            full = max(1, int(round(max_per_class * 1.85)))
+            caps = {
+                "real_multi": min(520, full), "real": min(520, full),
+                "synth_takeaway_v27": min(680, full),
+                "synth_v26": min(620, full), "synth_v25": min(580, full),
+                "synth_v24": min(520, full), "synth_prior": min(520, full),
+                "synth_v23": min(540, full), "full": full,
+            }
+        elif cid in GYM_PROTEIN_V28_IDS:
+            full = max(1, int(round(max_per_class * 1.85)))
+            caps = {
+                "real_multi": min(520, full), "real": min(520, full),
+                "synth_takeaway_v27": min(680, full),
+                "synth_v26": min(620, full), "synth_v25": min(580, full),
+                "synth_v24": min(520, full), "synth_prior": min(520, full),
+                "synth_v23": min(540, full), "full": full,
+            }
         elif cid in WEAK_FOOD_V27_IDS:
             full = max(1, int(round(max_per_class * 1.85)))
             caps = {

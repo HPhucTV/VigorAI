@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "model_version": "yolov8s-gymfood-v2.7",
+  "model_version": "yolov8s-gymfood-v2.8",
   "architecture": "YOLOv8s",
   "active_file": "food_yolo_v1.onnx",
   "fallback_file": "food_yolo_v1.pt",
-  "sha256": "dd4ab00918fb282f5f0bb24983e66a6ac7109828259cc1cf9ce628583d80981d",
+  "sha256": "a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f",
   "download_url": "",
   "imgsz": 640,
   "conf_threshold": 0.3,
@@ -287,66 +287,38 @@
     "PIZZA_SLICE"
   ],
   "metrics": {
-    "dataset": "model_b_v23_r3_polish (33111 balanced train incl. myfoodrepo-v27, vnfood-v27, takeaway-box-v27-clean & 2x/3x snack-drink replay / 9113 val / 4558 test, 136/136 active classes)",
-    "winner_candidate": "tri_55_35_10",
-    "onnx_precision": 0.8426,
-    "onnx_recall": 0.8086,
-    "onnx_f1": 0.8253,
-    "onnx_map50": 0.8482,
-    "map50": 0.8482,
-    "precision": 0.8426,
-    "recall": 0.8086,
-    "f1_score": 0.8253,
+    "dataset": "model_b_v24 (33822 train / 8844 val / 4420 test, 136/136 active classes, myfoodrepo-v28-clean TIER1 + v28-snack-protein-clean + R2 non-mosaic polish)",
+    "winner_candidate": "tri_30_40_30",
+    "winner_weights": {
+      "r2_best": 0.3,
+      "r1_best": 0.4,
+      "v27": 0.3
+    },
+    "onnx_precision": 0.8672,
+    "onnx_recall": 0.8735,
+    "onnx_f1": 0.8703,
+    "onnx_map50": 0.91,
+    "map50": 0.91,
+    "precision": 0.8672,
+    "recall": 0.8735,
+    "f1_score": 0.8703,
     "active_classes": 136,
     "onnx_ir_version": 8,
     "onnx_bytes": 44958290,
-    "cpu_inference_mean_ms": 87.47,
-    "cpu_inference_p50_ms": 86.81,
-    "cpu_inference_p95_ms": 90.19,
-    "cpu_e2e_mean_ms": 119.9,
+    "cpu_inference_mean_ms": 100.39,
+    "cpu_inference_p50_ms": 97.75,
+    "cpu_inference_p95_ms": 119.57,
+    "cpu_e2e_mean_ms": 114.15,
     "user_foam_box_gate": "PASS",
-    "user_foam_box_details": [
-      {
-        "crop": "card_nopill",
-        "ok": true,
-        "dets": [
-          [
-            "WHITE_RICE",
-            0.753
-          ],
-          [
-            "GREEN_SALAD",
-            0.369
-          ],
-          [
-            "OMELETTE_EGG_ROLL",
-            0.307
-          ]
-        ]
-      },
-      {
-        "crop": "wide",
-        "ok": true,
-        "dets": [
-          [
-            "WHITE_RICE",
-            0.662
-          ],
-          [
-            "BBQ_GRILLED_MEAT",
-            0.4
-          ]
-        ]
-      }
-    ],
-    "real_world_total": "153/231",
-    "user_25_regression": "19/25",
-    "v15_safety": "6/6 (True)",
+    "user_24_exact": "18/24",
+    "user_25_legacy": "18/25",
+    "v15_safety": "5/6 (False)",
     "v15_exact5": "5/5",
     "holdout_v25": "47/59",
-    "holdout_v26": "47/66",
-    "holdout_v27": "39/80"
+    "holdout_v26": "48/66",
+    "holdout_v27": "43/80",
+    "real_229_exact": "156/229"
   },
-  "notes": "Trong so v2.7 (136/136 lop hoat dong — sua triet de loi hop xop com mang di + tang cuong 28 lop yeu + R2/R3 clean polish): bo sung 6.710 anh dien thoai that myfoodrepo-v27 (da sua toa do [y,x,h,w]->[x,y,w,h]), 2.727 mon Viet that vnfood-v27 (loc trung dHash), 1.500 canh hop xop sach takeaway-box-v27-clean (0% nen COCO, 0% hop xop rong, com trang phu kin long hop + thit lon), 1.054 anh replay khong ro ri v21-v24 va 3 epoch polish khong mosaic. Da vuot cong hoi quy hop xop (WHITE_RICE + thit), v24=3/3, v15_e5=5/5, h27~2x.",
+  "notes": "Trong so v2.8 (136/136 lop hoat dong — lam sach myfoodrepo-v27 loai bo 11 lop nhieu & 785 anh co do an chua gan nhan, ha myfoodrepo-v28-clean xuong TIER1, bo sung 420 canh sach v28-snack-protein-clean, R2 3-epoch non-mosaic surgical polish + simplex 3-way soup (r2_best, r1_best, v27), khoi phuc 10 lop rau cu/dam tut AP o v2.7, giu nguyen FOAM=PASS va vuot v2.7 tren bo anh thuc te 229 anh. Luu y minh bach: Kirin_img3 o v15 (5/6) truoc day v2.7 chi pass nho du doan nham DRINK_MILK_CARTON 0.327.",
   "num_classes": 136
 }

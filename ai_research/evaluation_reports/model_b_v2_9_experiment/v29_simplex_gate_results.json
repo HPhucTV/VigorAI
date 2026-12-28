@@ -1,0 +1,777 @@
+{
+  "rows": [
+    {
+      "tag": "r2_best",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.427
+            ],
+            [
+              "OMELETTE_EGG_ROLL",
+              0.33
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.458
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 5,
+      "v22": 2,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 19,
+      "h25": 46,
+      "h26": 41,
+      "h27": 34,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_r2_out\\best.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_r2_out\\best.onnx",
+      "weights": {
+        "r2_best": 1.0,
+        "r1_best": 0.0,
+        "v28": 0.0
+      },
+      "u24_exact": 19,
+      "real_exact": 140
+    },
+    {
+      "tag": "r2_last",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.427
+            ],
+            [
+              "OMELETTE_EGG_ROLL",
+              0.33
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.458
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 5,
+      "v22": 2,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 19,
+      "h25": 46,
+      "h26": 41,
+      "h27": 34,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_r2_out\\last.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_r2_out\\last.onnx",
+      "weights": {
+        "r2_last": 1.0,
+        "r1_best": 0.0,
+        "v28": 0.0
+      },
+      "u24_exact": 19,
+      "real_exact": 140
+    },
+    {
+      "tag": "r2_70_v28_30",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.53
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.442
+            ],
+            [
+              "GREEN_SALAD",
+              0.317
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.651
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 16,
+      "h25": 47,
+      "h26": 44,
+      "h27": 35,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\r2_70_v28_30.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\r2_70_v28_30.onnx",
+      "weights": {
+        "r2_best": 0.7,
+        "r1_best": 0.0,
+        "v28": 0.3
+      },
+      "u24_exact": 16,
+      "real_exact": 142
+    },
+    {
+      "tag": "r2_55_v28_45",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.574
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.515
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.656
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": true,
+      "v15_cnt": 6,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 17,
+      "h25": 47,
+      "h26": 47,
+      "h27": 38,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\r2_55_v28_45.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\r2_55_v28_45.onnx",
+      "weights": {
+        "r2_best": 0.55,
+        "r1_best": 0.0,
+        "v28": 0.45
+      },
+      "u24_exact": 16,
+      "real_exact": 148
+    },
+    {
+      "tag": "r2_40_v28_60",
+      "foam_ok": true,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.6
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.509
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": true,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.599
+            ],
+            [
+              "WHITE_RICE",
+              0.364
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": true,
+      "v15_cnt": 6,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 17,
+      "h25": 47,
+      "h26": 47,
+      "h27": 38,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\r2_40_v28_60.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\r2_40_v28_60.onnx",
+      "weights": {
+        "r2_best": 0.4,
+        "r1_best": 0.0,
+        "v28": 0.6
+      },
+      "u24_exact": 16,
+      "real_exact": 148
+    },
+    {
+      "tag": "r2_25_v28_75",
+      "foam_ok": true,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.61
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.388
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": true,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.506
+            ],
+            [
+              "WHITE_RICE",
+              0.412
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 16,
+      "h25": 48,
+      "h26": 48,
+      "h27": 39,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\r2_25_v28_75.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\r2_25_v28_75.onnx",
+      "weights": {
+        "r2_best": 0.25,
+        "r1_best": 0.0,
+        "v28": 0.75
+      },
+      "u24_exact": 16,
+      "real_exact": 151
+    },
+    {
+      "tag": "bi_50_50_r2r1",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.556
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.434
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 4,
+      "v15_e5_miss": [
+        "Revive: exp=DRINK_SPORTS_ISOTONIC got=[('DRINK_MILK_CARTON', 0.562)]"
+      ],
+      "v21": 5,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 3,
+      "u25": 18,
+      "h25": 48,
+      "h26": 41,
+      "h27": 34,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\bi_50_50_r2r1.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\bi_50_50_r2r1.onnx",
+      "weights": {
+        "r2_best": 0.5,
+        "r1_best": 0.5,
+        "v28": 0.0
+      },
+      "u24_exact": 17,
+      "real_exact": 140
+    },
+    {
+      "tag": "tri_50_25_25",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.602
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.332
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.597
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": true,
+      "v15_cnt": 6,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 17,
+      "h25": 47,
+      "h26": 45,
+      "h27": 37,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_50_25_25.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_50_25_25.onnx",
+      "weights": {
+        "r2_best": 0.5,
+        "r1_best": 0.25,
+        "v28": 0.25
+      },
+      "u24_exact": 16,
+      "real_exact": 145
+    },
+    {
+      "tag": "tri_45_25_30",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.606
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.341
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.595
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 16,
+      "h25": 47,
+      "h26": 46,
+      "h27": 37,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_45_25_30.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_45_25_30.onnx",
+      "weights": {
+        "r2_best": 0.45,
+        "r1_best": 0.25,
+        "v28": 0.3
+      },
+      "u24_exact": 16,
+      "real_exact": 146
+    },
+    {
+      "tag": "tri_40_30_30",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.597
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.308
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.577
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 16,
+      "h25": 47,
+      "h26": 47,
+      "h27": 39,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_40_30_30.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_40_30_30.onnx",
+      "weights": {
+        "r2_best": 0.4,
+        "r1_best": 0.3,
+        "v28": 0.3
+      },
+      "u24_exact": 16,
+      "real_exact": 149
+    },
+    {
+      "tag": "tri_35_30_35",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.577
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.568
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 16,
+      "h25": 47,
+      "h26": 47,
+      "h27": 39,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_35_30_35.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_35_30_35.onnx",
+      "weights": {
+        "r2_best": 0.35,
+        "r1_best": 0.3,
+        "v28": 0.35
+      },
+      "u24_exact": 16,
+      "real_exact": 149
+    },
+    {
+      "tag": "tri_30_35_35",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.534
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.552
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 3,
+      "v23_p": 4,
+      "u25": 16,
+      "h25": 47,
+      "h26": 47,
+      "h27": 40,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_30_35_35.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_30_35_35.onnx",
+      "weights": {
+        "r2_best": 0.3,
+        "r1_best": 0.35,
+        "v28": 0.35
+      },
+      "u24_exact": 16,
+      "real_exact": 150
+    },
+    {
+      "tag": "tri_30_25_45",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.567
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.343
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.571
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 17,
+      "h25": 48,
+      "h26": 48,
+      "h27": 38,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_30_25_45.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_30_25_45.onnx",
+      "weights": {
+        "r2_best": 0.3,
+        "r1_best": 0.25,
+        "v28": 0.45
+      },
+      "u24_exact": 17,
+      "real_exact": 151
+    },
+    {
+      "tag": "tri_25_25_50",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.524
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.305
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.543
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 17,
+      "h25": 48,
+      "h26": 47,
+      "h27": 38,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_25_25_50.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_simplex_out\\tri_25_25_50.onnx",
+      "weights": {
+        "r2_best": 0.25,
+        "r1_best": 0.25,
+        "v28": 0.5
+      },
+      "u24_exact": 17,
+      "real_exact": 150
+    }
+  ],
+  "passing": []
+}

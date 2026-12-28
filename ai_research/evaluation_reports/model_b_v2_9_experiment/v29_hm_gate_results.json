@@ -1,0 +1,653 @@
+{
+  "rows": [
+    {
+      "tag": "uni_r1_25_v28_75",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.34
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.351
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 3,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 50,
+      "h27": 41,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\uni_r1_25_v28_75.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\uni_r1_25_v28_75.onnx",
+      "shared_w": [
+        0.25,
+        0.0,
+        0.75
+      ],
+      "is_headmerge": false,
+      "n_head_overrides": 0,
+      "u24_exact": 18,
+      "real_exact": 156
+    },
+    {
+      "tag": "uni_r1_20_v28_80",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.418
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.342
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 3,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 50,
+      "h27": 41,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\uni_r1_20_v28_80.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\uni_r1_20_v28_80.onnx",
+      "shared_w": [
+        0.2,
+        0.0,
+        0.8
+      ],
+      "is_headmerge": false,
+      "n_head_overrides": 0,
+      "u24_exact": 18,
+      "real_exact": 156
+    },
+    {
+      "tag": "uni_r1_15_v28_85",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.481
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.332
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 5,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 50,
+      "h27": 41,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\uni_r1_15_v28_85.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\uni_r1_15_v28_85.onnx",
+      "shared_w": [
+        0.15,
+        0.0,
+        0.85
+      ],
+      "is_headmerge": false,
+      "n_head_overrides": 0,
+      "u24_exact": 18,
+      "real_exact": 156
+    },
+    {
+      "tag": "hm13_s25r1_t85r1",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.34
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.351
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 3,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 49,
+      "h27": 40,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s25r1_t85r1.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s25r1_t85r1.onnx",
+      "shared_w": [
+        0.25,
+        0.0,
+        0.75
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 13,
+      "u24_exact": 18,
+      "real_exact": 154
+    },
+    {
+      "tag": "hm13_s20r1_t85r1",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.418
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.342
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 3,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 49,
+      "h27": 40,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s20r1_t85r1.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s20r1_t85r1.onnx",
+      "shared_w": [
+        0.2,
+        0.0,
+        0.8
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 13,
+      "u24_exact": 18,
+      "real_exact": 154
+    },
+    {
+      "tag": "hm13_s15r1_t80r1",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.481
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.332
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 5,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 49,
+      "h27": 41,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s15r1_t80r1.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s15r1_t80r1.onnx",
+      "shared_w": [
+        0.15,
+        0.0,
+        0.85
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 13,
+      "u24_exact": 18,
+      "real_exact": 155
+    },
+    {
+      "tag": "hm13_s20r1_t55r1_35r2",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.418
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.342
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 3,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 49,
+      "h27": 40,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s20r1_t55r1_35r2.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s20r1_t55r1_35r2.onnx",
+      "shared_w": [
+        0.2,
+        0.0,
+        0.8
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 13,
+      "u24_exact": 18,
+      "real_exact": 154
+    },
+    {
+      "tag": "hm13_s15r1_10r2_t55r1_35r2",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.492
+            ],
+            [
+              "GREEN_SALAD",
+              0.332
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.426
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 17,
+      "h25": 47,
+      "h26": 48,
+      "h27": 39,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s15r1_10r2_t55r1_35r2.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s15r1_10r2_t55r1_35r2.onnx",
+      "shared_w": [
+        0.15,
+        0.1,
+        0.75
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 13,
+      "u24_exact": 17,
+      "real_exact": 151
+    },
+    {
+      "tag": "hm13_s30r1_t90r1",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.889
+            ],
+            [
+              "GREEN_SALAD",
+              0.364
+            ],
+            [
+              "BBQ_GRILLED_MEAT",
+              0.324
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.356
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 3,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 47,
+      "h27": 40,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s30r1_t90r1.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm13_s30r1_t90r1.onnx",
+      "shared_w": [
+        0.3,
+        0.0,
+        0.7
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 13,
+      "u24_exact": 18,
+      "real_exact": 152
+    },
+    {
+      "tag": "hm16_s20r1_t85r1",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.418
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.342
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 3,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 18,
+      "h25": 47,
+      "h26": 49,
+      "h27": 40,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm16_s20r1_t85r1.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm16_s20r1_t85r1.onnx",
+      "shared_w": [
+        0.2,
+        0.0,
+        0.8
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 16,
+      "u24_exact": 18,
+      "real_exact": 154
+    },
+    {
+      "tag": "hm16_s15r1_t80r1",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.481
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.332
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 17,
+      "h25": 47,
+      "h26": 49,
+      "h27": 41,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm16_s15r1_t80r1.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm16_s15r1_t80r1.onnx",
+      "shared_w": [
+        0.15,
+        0.0,
+        0.85
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 16,
+      "u24_exact": 17,
+      "real_exact": 154
+    },
+    {
+      "tag": "hm16_s20r1_05r2_t55r1_30r2",
+      "foam_ok": false,
+      "foam_details": [
+        {
+          "crop": "card_nopill",
+          "ok": true,
+          "dets": [
+            [
+              "WHITE_RICE",
+              0.436
+            ]
+          ]
+        },
+        {
+          "crop": "wide",
+          "ok": false,
+          "dets": [
+            [
+              "GREEN_SALAD",
+              0.386
+            ]
+          ]
+        }
+      ],
+      "v24_j": 3,
+      "v24_p": 3,
+      "v15_ok": false,
+      "v15_cnt": 5,
+      "v15_e5": 5,
+      "v15_e5_miss": [],
+      "v21": 3,
+      "v22": 2,
+      "v23_j": 4,
+      "v23_p": 4,
+      "u25": 17,
+      "h25": 47,
+      "h26": 49,
+      "h27": 40,
+      "h27_tot": 80,
+      "gate": false,
+      "pt": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm16_s20r1_05r2_t55r1_30r2.pt",
+      "onnx": "C:\\Users\\ASUS\\.gemini\\antigravity\\brain\\09b3932f-c65e-4544-b6f4-add0c85a61f4\\scratch\\v29_hm_out\\hm16_s20r1_05r2_t55r1_30r2.onnx",
+      "shared_w": [
+        0.2,
+        0.05,
+        0.75
+      ],
+      "is_headmerge": true,
+      "n_head_overrides": 16,
+      "u24_exact": 17,
+      "real_exact": 153
+    }
+  ],
+  "passing": []
+}
