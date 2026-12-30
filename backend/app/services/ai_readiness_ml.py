@@ -46,6 +46,60 @@ LOWER_BODY_MATERIALS: frozenset[str] = frozenset(
     }
 )
 
+ISOLATION_CODE_TOKENS: tuple[str, ...] = (
+    "LATERAL_RAISE",
+    "FRONT_RAISE",
+    "REAR_DELT",
+    "FACE_PULL",
+    "CURL",
+    "TRICEP",
+    "PUSHDOWN",
+    "SKULL_CRUSHER",
+    "KICKBACK",
+    "FLY",
+    "PEC_DECK",
+    "CALF_RAISE",
+    "LEG_EXTENSION",
+    "LEG_CURL",
+    "SHRUG",
+    "WRIST",
+    "PULLOVER",
+    "ADDUCTOR",
+    "ABDUCTOR",
+)
+
+
+def compute_overload_step_kg(
+    exercise_code: str,
+    equipment_type: str,
+    primary_muscles: list[str],
+    base_weight_kg: float,
+) -> float:
+    """Tinh buoc tang ta (kg) theo dung cu, tinh chat compound/isolation va muc ta hien tai."""
+    code_u = str(exercise_code or "").upper()
+    eq_u = str(equipment_type or "BARBELL").upper()
+    is_lower = any(m in LOWER_BODY_MATERIALS for m in primary_muscles)
+    is_iso = any(tok in code_u for tok in ISOLATION_CODE_TOKENS)
+    w = max(0.0, float(base_weight_kg or 0.0))
+
+    if w < 10.0:
+        return 1.0
+    if is_iso:
+        if w < 20.0:
+            return 1.0
+        if w < 35.0:
+            return 2.0 if eq_u == "DUMBBELL" else 1.5
+        return 2.5
+    if is_lower:
+        if eq_u in {"BARBELL", "MACHINE"} and w >= 50.0:
+            return 5.0
+        if eq_u in {"DUMBBELL", "KETTLEBELL"} and w < 20.0:
+            return 2.0
+        return 2.5
+    if eq_u in {"DUMBBELL", "KETTLEBELL"} and w < 20.0:
+        return 2.0
+    return 2.5
+
 MUSCLE_LABEL_VI: dict[str, str] = {
     "Mat_Muscle_Chest": "Ngực",
     "Mat_Muscle_Shoulders": "Vai",
@@ -422,9 +476,18 @@ class ReadinessMlService:
             is_non_weighted = (ex.equipment_type in NON_WEIGHTED_EQUIPMENT) or (
                 ex.last_weight_kg is not None and ex.last_weight_kg <= 0.0
             )
-            is_lower = any(m in LOWER_BODY_MATERIALS for m in ex.primary_muscles)
-            step_kg = 5.0 if is_lower else 2.5
+            has_no_weight_history = (not is_non_weighted) and (ex.last_weight_kg is None)
             base_w = 0.0 if is_non_weighted else float(ex.last_weight_kg or 0.0)
+            step_kg = compute_overload_step_kg(
+                ex.exercise_code, ex.equipment_type, ex.primary_muscles, base_w
+            )
+            struggle_n = int(getattr(ex, "consecutive_struggle_sessions", 0) or 0)
+            global_deload = (
+                readiness_score < deload_readiness
+                or ex_fatigue > deload_fatigue
+                or acwr > deload_acwr
+            )
+            local_plateau_deload = (not global_deload) and (struggle_n >= 2)
             is_time_based = bool(getattr(ex, "is_time_based", False))
             last_dur = getattr(ex, "last_duration_seconds", None)
             eq_upper = str(ex.equipment_type or "").upper()
@@ -455,53 +518,96 @@ class ReadinessMlService:
                 dur_deload = None
                 dur_increase = None
 
-            if readiness_score < deload_readiness or ex_fatigue > deload_fatigue or acwr > deload_acwr:
-                action = "DELOAD"
-                if is_non_weighted:
-                    rec_w = 0.0
-                    if dur_deload is not None:
-                        rep_range = dur_deload
-                    else:
-                        low_r = max(1, int(round(ex.target_rep_min * 0.8)))
-                        high_r = max(low_r, int(round(ex.target_rep_max * 0.8)))
-                        rep_range = f"{low_r}-{high_r}"
-                else:
-                    rec_w = _round_half_kg(base_w * 0.875) if base_w > 0.0 else 0.0
-                if acwr > deload_acwr:
-                    if is_non_weighted:
-                        reason = (
-                            f"ACWR đạt {acwr:.2f} (> {deload_acwr:.1f}), giảm ~20% "
-                            f"{non_weighted_cue} để bảo vệ khớp và hệ thần kinh."
-                        )
-                    else:
-                        reason = (
-                            f"ACWR đạt {acwr:.2f} (> {deload_acwr:.1f}), giảm 12.5% tải trọng "
-                            f"để bảo vệ khớp và hệ thần kinh."
-                        )
-                elif ex_fatigue > deload_fatigue:
-                    if is_non_weighted:
-                        reason = (
-                            f"Cơ {primary_label} còn mỏi cao ({int(round(ex_fatigue * 100))}%), "
-                            f"nên giảm ~20% {non_weighted_cue} để hồi phục an toàn."
-                        )
-                    else:
-                        reason = (
-                            f"Cơ {primary_label} còn mỏi cao ({int(round(ex_fatigue * 100))}%), "
-                            f"nên giảm 12.5% mức tạ để hồi phục an toàn."
-                        )
-                else:
-                    reason = (
-                        f"Điểm sẵn sàng thấp ({readiness_score:.1f}/100), tạm Deload "
-                        f"để tránh quá tải tích lũy."
-                    )
-            elif (
+            base_inc_eligible = (
                 readiness_score >= inc_readiness
                 and ex_fatigue <= inc_fatigue
                 and acwr <= deload_acwr
                 and ex.last_session_hit_target_reps
                 and (ex.last_avg_rpe is None or ex.last_avg_rpe <= inc_max_rpe)
                 and (ex.last_weight_kg is not None)
+            )
+            double_prog_push_reps = False
+            if (
+                base_inc_eligible
+                and not is_non_weighted
+                and ex.last_avg_reps is not None
+                and ex.target_rep_max > ex.target_rep_min
             ):
+                ready_by_reps = ex.last_avg_reps >= ex.target_rep_max
+                ready_by_rpe = ex.last_avg_rpe is not None and ex.last_avg_rpe <= 7.5
+                if not (ready_by_reps or ready_by_rpe):
+                    double_prog_push_reps = True
+
+            if global_deload or local_plateau_deload:
+                action = "DELOAD"
+                if has_no_weight_history:
+                    rec_w = 0.0
+                    reason = (
+                        f"Chưa có lịch sử mức tạ cho bài này và cơ {primary_label} / thể trạng "
+                        f"đang cần giảm tải — hãy tập rất nhẹ (RPE 5–6) hoặc tập kỹ thuật không tạ hôm nay."
+                    )
+                elif local_plateau_deload:
+                    if is_non_weighted:
+                        rec_w = 0.0
+                        if dur_deload is not None:
+                            rep_range = dur_deload
+                        else:
+                            low_r = max(1, int(round(ex.target_rep_min * 0.8)))
+                            high_r = max(low_r, int(round(ex.target_rep_max * 0.8)))
+                            rep_range = f"{low_r}-{high_r}"
+                        reason = (
+                            f"Bạn đã quá sức hoặc chưa đạt đủ mục tiêu ở bài này {struggle_n} buổi liên tiếp — "
+                            f"gợi ý giảm nhẹ ~20% {non_weighted_cue} để phá ngưỡng chững và phục hồi kỹ thuật."
+                        )
+                    else:
+                        rec_w = (
+                            max(2.0, _round_half_kg(base_w * 0.90))
+                            if base_w >= 2.0
+                            else _round_half_kg(base_w * 0.90)
+                        )
+                        reason = (
+                            f"Bạn đã quá sức hoặc chưa đạt đủ mục tiêu ở bài này {struggle_n} buổi liên tiếp — "
+                            f"gợi ý giảm nhẹ ~10% mức tạ để phá ngưỡng chững tạ và phục hồi kỹ thuật."
+                        )
+                else:
+                    if is_non_weighted:
+                        rec_w = 0.0
+                        if dur_deload is not None:
+                            rep_range = dur_deload
+                        else:
+                            low_r = max(1, int(round(ex.target_rep_min * 0.8)))
+                            high_r = max(low_r, int(round(ex.target_rep_max * 0.8)))
+                            rep_range = f"{low_r}-{high_r}"
+                    else:
+                        rec_w = _round_half_kg(base_w * 0.875) if base_w > 0.0 else 0.0
+                    if acwr > deload_acwr:
+                        if is_non_weighted:
+                            reason = (
+                                f"ACWR đạt {acwr:.2f} (> {deload_acwr:.1f}), giảm ~20% "
+                                f"{non_weighted_cue} để bảo vệ khớp và hệ thần kinh."
+                            )
+                        else:
+                            reason = (
+                                f"ACWR đạt {acwr:.2f} (> {deload_acwr:.1f}), giảm 12.5% tải trọng "
+                                f"để bảo vệ khớp và hệ thần kinh."
+                            )
+                    elif ex_fatigue > deload_fatigue:
+                        if is_non_weighted:
+                            reason = (
+                                f"Cơ {primary_label} còn mỏi cao ({int(round(ex_fatigue * 100))}%), "
+                                f"nên giảm ~20% {non_weighted_cue} để hồi phục an toàn."
+                            )
+                        else:
+                            reason = (
+                                f"Cơ {primary_label} còn mỏi cao ({int(round(ex_fatigue * 100))}%), "
+                                f"nên giảm 12.5% mức tạ để hồi phục an toàn."
+                            )
+                    else:
+                        reason = (
+                            f"Điểm sẵn sàng thấp ({readiness_score:.1f}/100), tạm Deload "
+                            f"để tránh quá tải tích lũy."
+                        )
+            elif base_inc_eligible and not double_prog_push_reps:
                 action = "INCREASE"
                 rpe_txt = f"{ex.last_avg_rpe:.1f}" if ex.last_avg_rpe is not None else "ổn định"
                 if is_non_weighted:
@@ -523,7 +629,26 @@ class ReadinessMlService:
             else:
                 action = "MAINTAIN"
                 rec_w = 0.0 if is_non_weighted else _round_half_kg(base_w)
-                if ex_fatigue > inc_fatigue:
+                if has_no_weight_history:
+                    rec_w = 0.0
+                    reason = (
+                        f"Chưa có lịch sử mức tạ cho bài này — hãy chọn mức tạ khởi điểm vừa sức "
+                        f"(RPE 6–7) trong khoảng {rep_range} reps để làm chuẩn kỹ thuật."
+                    )
+                elif double_prog_push_reps and ex.last_avg_reps is not None:
+                    next_low = min(ex.target_rep_max, int(round(ex.last_avg_reps)) + 1)
+                    rep_range = (
+                        f"{next_low}-{ex.target_rep_max}"
+                        if next_low < ex.target_rep_max
+                        else f"{ex.target_rep_max}"
+                    )
+                    rpe_txt = f"{ex.last_avg_rpe:.1f}" if ex.last_avg_rpe is not None else "ổn định"
+                    reason = (
+                        f"Bạn mới đạt trung bình {ex.last_avg_reps:.0f}/{ex.target_rep_max} reps "
+                        f"ở RPE {rpe_txt} — ưu tiên giữ nguyên {rec_w:g} kg và đẩy lên "
+                        f"{rep_range} reps trước khi tăng tạ (Double Progression)."
+                    )
+                elif ex_fatigue > inc_fatigue:
                     reason = (
                         f"Cơ {primary_label} còn {int(round(ex_fatigue * 100))}% độ mỏi, "
                         f"giữ nguyên mức tải để tập chắc kỹ thuật."

@@ -19,6 +19,28 @@
 
 ---
 
+## Phiên M4-26 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`
+- **Mục tiêu phiên:** Hoàn tất cả **3 nâng cấp Progressive Overload & Deload** cho **AI Model C** — tương thích ngược 100%, không đổi DB schema, không đổi Mobile schema, không chạm `readiness_model_c.onnx`:
+  1. Bước tăng tạ thông minh (`compute_overload_step_kg`) theo dụng cụ, compound/isolation và mức tạ hiện tại.
+  2. Lời khuyên khởi điểm tự nhiên cho bài có tạ chưa có lịch sử (`last_weight_kg is None`).
+  3. Phát hiện quá sức / chững tạ liên tiếp (`2–3` buổi gần nhất → Deload cục bộ `-10%` cho riêng bài đó) & nguyên tắc **Double Progression**.
+- **Những file đã chỉnh sửa:**
+  - `backend/app/services/feature_extractor.py`: mở rộng `ExerciseHistoryContext` thêm `consecutive_struggle_sessions: int = 0`, `recent_sessions_count: int = 0`; thu thập `recent_sessions_by_ex` (tối đa `3` buổi gần nhất mỗi bài); phát hiện struggle liên tiếp (không đạt `rep_min` hoặc `avg_rpe >= 9.0`) và plateau 3 buổi cùng mức tạ không tăng rep (`avg_rpe >= 8.5`).
+  - `backend/app/services/ai_readiness_ml.py`: thêm `ISOLATION_CODE_TOKENS` và `compute_overload_step_kg(...)` (`+1.0 kg` cho `<10 kg`/isolation `<20 kg` như `DUMBBELL_LATERAL_RAISE 6→7 kg`, `CABLE_GLUTE_KICKBACK 10→11 kg`; `+2.0 kg` DB thân dưới `<20 kg` như `BULGARIAN_SPLIT_SQUAT 16→18 kg`; `+2.5 kg` Squat `<50 kg`/upper compound; `+5.0 kg` Barbell/Machine thân dưới `>=50 kg`); tách nhánh `has_no_weight_history`; tách `local_plateau_deload` (`-10%` tạ / `-20%` non-weighted); thêm cổng **Double Progression** (giữ nguyên tạ đẩy reps tới `target_rep_max` nếu chưa chạm `rep_max` và `RPE > 7.5`).
+  - `backend/tests/test_ai_api.py`: thêm 3 test mới (`test_model_c_smart_overload_increments_by_equipment_and_isolation`, `test_model_c_no_weight_history_starter_guidance`, `test_model_c_double_progression_and_consecutive_plateau_deload`).
+- **Kết quả kiểm thử / KPI:**
+  - `pytest tests/test_ai_api.py -q` → **`65 passed in 23.93s`** (`0 failed`).
+  - `readiness_model_c.onnx` nguyên vẹn (`49,617` B, SHA-256 `ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`).
+  - `food_yolo_v1.onnx` nguyên vẹn (`44,958,290` B, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`).
+- **Quyết định kỹ thuật / Lưu ý:** Không sửa `session_log.md`, `mobile/`, DB migration. Đã deploy backend (`M4-25` + `M4-26`) lên **Railway Production (`vigorai-api`)** ngày `2026-12-30` — Deployment ID **`95545a63-9b87-4876-acad-a1a8bf0b3992`** (`SUCCESS`, không cần upload lại `.onnx`).
+- **Kiểm tra live sau deploy (`https://vigorai-api-production.up.railway.app`):**
+  - `GET /healthz` → HTTP `200` (`{"status":"ok","service":"VigorAI API"}`).
+  - `GET /api/v1/ai/food-model/info` → HTTP `200` (`available=true`, `backend=onnxruntime`, `model_version=yolov8s-gymfood-v2.8`, `136` classes, `stub_fallback_enabled=false`).
+  - `GET /api/v1/ai/readiness-and-overload` (không JWT) → HTTP `401` (`Not authenticated`).
+  - Logs khởi động sạch: Alembic migration OK, idempotent seed OK (`100` bài tập), Uvicorn running, không có lỗi/traceback.
+
+---
+
 ## Phiên M4-25 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`
 - **Mục tiêu phiên:** Thực hiện 2 nâng cấp nhỏ, tương thích ngược 100% cho **AI Model C (phân tích bài tập & gợi ý quá tải)** — không đổi DB schema, không đổi Mobile schema, không chạm `readiness_model_c.onnx`:
   1. Bổ sung trọng số mỏi nhẹ cho `stabilizer_muscles` (`STABILIZER_MUSCLE_WEIGHT = 0.18`).

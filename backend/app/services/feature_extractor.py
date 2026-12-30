@@ -236,6 +236,8 @@ class ExerciseHistoryContext:
     last_session_hit_target_reps: bool = False
     is_time_based: bool = False
     last_duration_seconds: int | None = None
+    consecutive_struggle_sessions: int = 0
+    recent_sessions_count: int = 0
 
 
 @dataclass
@@ -738,6 +740,7 @@ class FeatureExtractor:
         # --- Lich su tung bai tap & giao an de sinh weight_recommendations ---
         latest_sets_by_ex: dict[uuid.UUID, list[WorkoutSet]] = {}
         latest_session_by_ex: dict[uuid.UUID, WorkoutSession] = {}
+        recent_sessions_by_ex: dict[uuid.UUID, list[tuple[WorkoutSession, list[WorkoutSet]]]] = {}
         sorted_sessions = sorted(
             session_rows,
             key=lambda s: _ensure_utc(s.completed_at or s.started_at) or now,
@@ -752,6 +755,9 @@ class FeatureExtractor:
                 if ex_id not in latest_sets_by_ex:
                     latest_sets_by_ex[ex_id] = ex_sets
                     latest_session_by_ex[ex_id] = s
+                hist = recent_sessions_by_ex.setdefault(ex_id, [])
+                if len(hist) < 3:
+                    hist.append((s, ex_sets))
 
         exercise_contexts = self._build_exercise_contexts(
             target_date=t_date,
@@ -761,6 +767,7 @@ class FeatureExtractor:
             latest_sets_by_ex=latest_sets_by_ex,
             muscle_fatigue_map=muscle_fatigue_map,
             latest_session_by_ex=latest_session_by_ex,
+            recent_sessions_by_ex=recent_sessions_by_ex,
         )
 
         features = ReadinessFeatures12(
@@ -805,6 +812,7 @@ class FeatureExtractor:
         latest_sets_by_ex: dict[uuid.UUID, list[WorkoutSet]],
         muscle_fatigue_map: dict[str, float],
         latest_session_by_ex: dict[uuid.UUID, WorkoutSession] | None = None,
+        recent_sessions_by_ex: dict[uuid.UUID, list[tuple[WorkoutSession, list[WorkoutSet]]]] | None = None,
     ) -> list[ExerciseHistoryContext]:
         iso_wd = target_date.isoweekday()  # 1=Mon .. 7=Sun (seed_demo_history convention)
         py_wd = target_date.weekday()  # 0=Mon .. 6=Sun fallback
@@ -904,6 +912,42 @@ class FeatureExtractor:
                     last_rpe is None or last_rpe <= 8.5
                 )
 
+            # Consecutive struggle / 3-session plateau stall detection
+            recent_list = (recent_sessions_by_ex or {}).get(ex_id, [])
+            sess_summaries: list[tuple[float, float, float | None, bool]] = []
+            for _s, s_sets in recent_list:
+                s_weights = [float(ws.weight_kg) for ws in s_sets if ws.weight_kg is not None]
+                s_reps = [int(ws.reps) for ws in s_sets if ws.reps is not None]
+                s_pos_reps = [r for r in s_reps if r > 0]
+                s_rpes = [float(ws.rpe) for ws in s_sets if ws.rpe is not None]
+                s_avg_rpe = (sum(s_rpes) / len(s_rpes)) if s_rpes else None
+                s_avg_reps = (sum(s_pos_reps) / len(s_pos_reps)) if s_pos_reps else 0.0
+                s_max_w = max(s_weights) if s_weights else 0.0
+                s_failed_reps = bool(s_pos_reps) and (min(s_pos_reps) < rep_min)
+                s_overexert = s_avg_rpe is not None and s_avg_rpe >= 9.0
+                sess_summaries.append((s_max_w, s_avg_reps, s_avg_rpe, s_failed_reps or s_overexert))
+
+            consecutive_struggle = 0
+            for _w, _r, _rpe, s_struggled in sess_summaries:
+                if s_struggled:
+                    consecutive_struggle += 1
+                else:
+                    break
+
+            if len(sess_summaries) >= 3 and consecutive_struggle < 2:
+                w0, r0, rpe0, _ = sess_summaries[0]
+                w1, r1, rpe1, _ = sess_summaries[1]
+                w2, r2, _rpe2, _ = sess_summaries[2]
+                if (
+                    w0 > 0.0
+                    and abs(w0 - w1) < 1e-6
+                    and abs(w1 - w2) < 1e-6
+                    and r0 <= r1 <= r2
+                    and (rpe0 is not None and rpe0 >= 8.5)
+                    and (rpe1 is not None and rpe1 >= 8.5)
+                ):
+                    consecutive_struggle = 2
+
             contexts.append(
                 ExerciseHistoryContext(
                     exercise_code=str(ex.code),
@@ -918,6 +962,8 @@ class FeatureExtractor:
                     last_session_hit_target_reps=hit_target,
                     is_time_based=is_time_based,
                     last_duration_seconds=last_dur_sec,
+                    consecutive_struggle_sessions=consecutive_struggle,
+                    recent_sessions_count=len(recent_list),
                 )
             )
 

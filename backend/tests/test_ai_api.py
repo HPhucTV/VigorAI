@@ -1797,6 +1797,259 @@ def test_model_c_cardio_and_isometric_zero_rep_time_based_recommendations():
     assert lo_recs["JUMP_ROPE"]["recommended_reps"] == "16 phút"
 
 
+def test_model_c_smart_overload_increments_by_equipment_and_isolation():
+    from datetime import date
+    from app.services.ai_readiness_ml import ReadinessMlService, compute_overload_step_kg
+    from app.services.feature_extractor import (
+        ExerciseHistoryContext,
+        ExtractedReadinessContext,
+        ReadinessFeatures12,
+        empty_fatigue_map,
+    )
+
+    assert compute_overload_step_kg("DUMBBELL_LATERAL_RAISE", "DUMBBELL", ["Mat_Muscle_Shoulders"], 6.0) == 1.0
+    assert compute_overload_step_kg("CABLE_GLUTE_KICKBACK", "CABLE", ["Mat_Muscle_Glutes"], 10.0) == 1.0
+    assert compute_overload_step_kg("BULGARIAN_SPLIT_SQUAT", "DUMBBELL", ["Mat_Muscle_Quads"], 16.0) == 2.0
+    assert compute_overload_step_kg("BARBELL_SQUAT", "BARBELL", ["Mat_Muscle_Quads"], 40.0) == 2.5
+    assert compute_overload_step_kg("BARBELL_SQUAT", "BARBELL", ["Mat_Muscle_Quads"], 95.0) == 5.0
+    assert compute_overload_step_kg("BARBELL_BENCH_PRESS", "BARBELL", ["Mat_Muscle_Chest"], 70.0) == 2.5
+    assert compute_overload_step_kg("DUMBBELL_HAMMER_CURL", "DUMBBELL", ["Mat_Muscle_Biceps"], 24.0) == 2.0
+    assert compute_overload_step_kg("CABLE_FACE_PULL", "CABLE", ["Mat_Muscle_Shoulders"], 25.0) == 1.5
+    assert compute_overload_step_kg("LEG_EXTENSION", "MACHINE", ["Mat_Muscle_Quads"], 40.0) == 2.5
+
+    ex_contexts = [
+        ExerciseHistoryContext(
+            exercise_code="DUMBBELL_LATERAL_RAISE", exercise_name_vi="Nâng vai ngang",
+            primary_muscles=["Mat_Muscle_Shoulders"], equipment_type="DUMBBELL",
+            target_rep_min=10, target_rep_max=12, last_weight_kg=6.0,
+            last_avg_reps=12.0, last_avg_rpe=7.5, last_session_hit_target_reps=True,
+        ),
+        ExerciseHistoryContext(
+            exercise_code="CABLE_GLUTE_KICKBACK", exercise_name_vi="Đá mông cáp",
+            primary_muscles=["Mat_Muscle_Glutes"], equipment_type="CABLE",
+            target_rep_min=10, target_rep_max=12, last_weight_kg=10.0,
+            last_avg_reps=12.0, last_avg_rpe=7.5, last_session_hit_target_reps=True,
+        ),
+        ExerciseHistoryContext(
+            exercise_code="BULGARIAN_SPLIT_SQUAT", exercise_name_vi="Bulgarian Split Squat",
+            primary_muscles=["Mat_Muscle_Quads"], equipment_type="DUMBBELL",
+            target_rep_min=8, target_rep_max=12, last_weight_kg=16.0,
+            last_avg_reps=12.0, last_avg_rpe=7.8, last_session_hit_target_reps=True,
+        ),
+        ExerciseHistoryContext(
+            exercise_code="BARBELL_SQUAT", exercise_name_vi="Squat tạ đòn",
+            primary_muscles=["Mat_Muscle_Quads"], equipment_type="BARBELL",
+            target_rep_min=6, target_rep_max=8, last_weight_kg=95.0,
+            last_avg_reps=8.0, last_avg_rpe=7.5, last_session_hit_target_reps=True,
+        ),
+    ]
+    ctx = ExtractedReadinessContext(
+        user_id="smart-step", target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=14, completed_workouts_28d=8,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.10),
+        muscle_fatigue_map={k: 0.10 for k in empty_fatigue_map()},
+        exercise_contexts=ex_contexts,
+    )
+    recs = {r["exercise_code"]: r for r in ReadinessMlService().build_weight_recommendations(ctx, 88.0)}
+    assert recs["DUMBBELL_LATERAL_RAISE"]["recommended_weight_kg"] == 7.0
+    assert recs["CABLE_GLUTE_KICKBACK"]["recommended_weight_kg"] == 11.0
+    assert recs["BULGARIAN_SPLIT_SQUAT"]["recommended_weight_kg"] == 18.0
+    assert recs["BARBELL_SQUAT"]["recommended_weight_kg"] == 100.0
+
+
+def test_model_c_no_weight_history_starter_guidance():
+    from datetime import date
+    from app.services.ai_readiness_ml import ReadinessMlService
+    from app.services.feature_extractor import (
+        ExerciseHistoryContext,
+        ExtractedReadinessContext,
+        ReadinessFeatures12,
+        empty_fatigue_map,
+    )
+
+    ex = ExerciseHistoryContext(
+        exercise_code="INCLINE_DUMBBELL_PRESS",
+        exercise_name_vi="Đẩy ngực trên tạ đơn",
+        primary_muscles=["Mat_Muscle_Chest"],
+        equipment_type="DUMBBELL",
+        target_rep_min=8,
+        target_rep_max=12,
+        last_weight_kg=None,
+        last_avg_reps=None,
+        last_avg_rpe=None,
+        last_session_hit_target_reps=False,
+    )
+    svc = ReadinessMlService()
+
+    # MAINTAIN path (no history -> starter weight guidance, no awkward "Duy trì mức tạ")
+    ctx_ok = ExtractedReadinessContext(
+        user_id="no-hist", target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=7, completed_workouts_28d=4,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.10),
+        muscle_fatigue_map={k: 0.10 for k in empty_fatigue_map()},
+        exercise_contexts=[ex],
+    )
+    rec_ok = svc.build_weight_recommendations(ctx_ok, 85.0)[0]
+    assert rec_ok["action"] == "MAINTAIN"
+    assert rec_ok["recommended_weight_kg"] == 0.0
+    assert "khởi điểm" in rec_ok["reason"].lower()
+    assert "duy trì" not in rec_ok["reason"].lower()
+
+    # DELOAD path (no history -> light RPE 5-6 guidance, no "giảm 12.5%")
+    ctx_lo = ExtractedReadinessContext(
+        user_id="no-hist-lo", target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=7, completed_workouts_28d=4,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.7, target_muscle_fatigue_raw=0.75),
+        muscle_fatigue_map={k: 0.75 for k in empty_fatigue_map()},
+        exercise_contexts=[ex],
+    )
+    rec_lo = svc.build_weight_recommendations(ctx_lo, 40.0)[0]
+    assert rec_lo["action"] == "DELOAD"
+    assert rec_lo["recommended_weight_kg"] == 0.0
+    assert "chưa có lịch sử" in rec_lo["reason"].lower()
+    assert "12.5%" not in rec_lo["reason"]
+
+
+def test_model_c_double_progression_and_consecutive_plateau_deload():
+    import asyncio
+    import uuid
+    from datetime import date, datetime, timedelta, timezone
+    from app.models.entities import DailyHealthLog, Exercise, RoutineExercise, WorkoutRoutine, WorkoutSession, WorkoutSet
+    from app.services.ai_readiness_ml import ReadinessMlService
+    from app.services.feature_extractor import (
+        ExerciseHistoryContext,
+        ExtractedReadinessContext,
+        FeatureExtractor,
+        ReadinessFeatures12,
+        empty_fatigue_map,
+    )
+
+    svc = ReadinessMlService()
+    # 1) Double Progression: hit rep_min (8) in 8-12 range at RPE 8.0 -> MAINTAIN & push reps 9-12!
+    ex_dp = ExerciseHistoryContext(
+        exercise_code="BARBELL_BENCH_PRESS", exercise_name_vi="Đẩy ngực tạ đòn",
+        primary_muscles=["Mat_Muscle_Chest"], equipment_type="BARBELL",
+        target_rep_min=8, target_rep_max=12, last_weight_kg=60.0,
+        last_avg_reps=8.0, last_avg_rpe=8.0, last_session_hit_target_reps=True,
+    )
+    # Control: hit rep_min (8) at EASY RPE 7.5 -> ready to INCREASE!
+    ex_easy = ExerciseHistoryContext(
+        exercise_code="BARBELL_BENT_OVER_ROW", exercise_name_vi="Kéo xô tạ đòn",
+        primary_muscles=["Mat_Muscle_Back_Lats"], equipment_type="BARBELL",
+        target_rep_min=8, target_rep_max=12, last_weight_kg=60.0,
+        last_avg_reps=8.0, last_avg_rpe=7.5, last_session_hit_target_reps=True,
+    )
+    # Control: hit rep_max (12) at RPE 8.0 -> ready to INCREASE!
+    ex_top = ExerciseHistoryContext(
+        exercise_code="MACHINE_CHEST_PRESS", exercise_name_vi="Đẩy ngực máy",
+        primary_muscles=["Mat_Muscle_Chest"], equipment_type="MACHINE",
+        target_rep_min=8, target_rep_max=12, last_weight_kg=60.0,
+        last_avg_reps=12.0, last_avg_rpe=8.0, last_session_hit_target_reps=True,
+    )
+    ctx_dp = ExtractedReadinessContext(
+        user_id="dp-test", target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=14, completed_workouts_28d=8,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.10),
+        muscle_fatigue_map={k: 0.10 for k in empty_fatigue_map()},
+        exercise_contexts=[ex_dp, ex_easy, ex_top],
+    )
+    recs_dp = {r["exercise_code"]: r for r in svc.build_weight_recommendations(ctx_dp, 88.0)}
+    assert recs_dp["BARBELL_BENCH_PRESS"]["action"] == "MAINTAIN"
+    assert recs_dp["BARBELL_BENCH_PRESS"]["recommended_weight_kg"] == 60.0
+    assert recs_dp["BARBELL_BENCH_PRESS"]["recommended_reps"] == "9-12"
+    assert "Double Progression" in recs_dp["BARBELL_BENCH_PRESS"]["reason"]
+    assert recs_dp["BARBELL_BENT_OVER_ROW"]["action"] == "INCREASE"
+    assert recs_dp["BARBELL_BENT_OVER_ROW"]["recommended_weight_kg"] == 62.5
+    assert recs_dp["MACHINE_CHEST_PRESS"]["action"] == "INCREASE"
+    assert recs_dp["MACHINE_CHEST_PRESS"]["recommended_weight_kg"] == 62.5
+
+    # 2) End-to-end consecutive struggle (2 sessions failing reps / RPE 9.5) -> local -10% DELOAD even at readiness 85!
+    user = _make_demo_user()
+    now = datetime.now(timezone.utc)
+    today = now.date()
+    ex_stall = Exercise(
+        id=uuid.uuid4(), code="BARBELL_OVERHEAD_PRESS", name_vi="Đẩy vai tạ đòn", name_en="OHP",
+        equipment_type="BARBELL", primary_muscles=["Mat_Muscle_Shoulders"],
+        secondary_muscles=["Mat_Muscle_Triceps"], stabilizer_muscles=["Mat_Muscle_Abs_Core"],
+        model_3d_glb_url="clips/ohp.glb", asset_checksum="o1",
+    )
+    ex_plat = Exercise(
+        id=uuid.uuid4(), code="BARBELL_BENT_OVER_ROW", name_vi="Kéo xô tạ đòn", name_en="Row",
+        equipment_type="BARBELL", primary_muscles=["Mat_Muscle_Back_Lats"],
+        secondary_muscles=["Mat_Muscle_Biceps"], stabilizer_muscles=[],
+        model_3d_glb_url="clips/row.glb", asset_checksum="r1",
+    )
+    sessions = []
+    sets = []
+    # 2 consecutive struggle sessions on OHP (6/8 reps, RPE 9.5 @ 50 kg)
+    for h_ago in (96, 48):
+        sid = uuid.uuid4()
+        sessions.append(WorkoutSession(
+            id=sid, user_id=user.id, session_title="OHP",
+            started_at=now - timedelta(hours=h_ago + 1), completed_at=now - timedelta(hours=h_ago),
+            duration_seconds=3600, total_volume_kg=900.0, status="COMPLETED",
+        ))
+        for s_i in range(3):
+            sets.append(WorkoutSet(
+                id=uuid.uuid4(), session_id=sid, exercise_id=ex_stall.id,
+                set_number=s_i + 1, set_type="NORMAL", weight_kg=50.0, reps=6, rpe=9.5,
+                completed_at=now - timedelta(hours=h_ago),
+            ))
+    # 3-session heavy plateau on Row (identical 60 kg, non-increasing reps 9->8->8, latest 2 RPE 8.6 >= 8.5)
+    for h_ago, r_val, rpe_val in ((144, 9, 8.0), (96, 8, 8.6), (48, 8, 8.7)):
+        sid = uuid.uuid4()
+        sessions.append(WorkoutSession(
+            id=sid, user_id=user.id, session_title="Row",
+            started_at=now - timedelta(hours=h_ago + 1), completed_at=now - timedelta(hours=h_ago),
+            duration_seconds=3600, total_volume_kg=1440.0, status="COMPLETED",
+        ))
+        for s_i in range(3):
+            sets.append(WorkoutSet(
+                id=uuid.uuid4(), session_id=sid, exercise_id=ex_plat.id,
+                set_number=s_i + 1, set_type="NORMAL", weight_kg=60.0, reps=r_val, rpe=rpe_val,
+                completed_at=now - timedelta(hours=h_ago),
+            ))
+    daily = [
+        DailyHealthLog(
+            id=uuid.uuid4(), user_id=user.id, log_date=today - timedelta(days=i),
+            steps_count=8500, water_ml=2500, target_water_ml=2500, sleep_hours=8.0,
+        )
+        for i in range(6)
+    ]
+    routine = WorkoutRoutine(
+        id=uuid.uuid4(), user_id=user.id, name="Upper",
+        split_type="CUSTOM", scheduled_weekdays=[today.isoweekday()], is_template=False,
+    )
+    re_list = [
+        RoutineExercise(id=uuid.uuid4(), routine_id=routine.id, exercise_id=ex_stall.id, order_index=0, target_sets=3, target_rep_min=8, target_rep_max=10),
+        RoutineExercise(id=uuid.uuid4(), routine_id=routine.id, exercise_id=ex_plat.id, order_index=1, target_sets=3, target_rep_min=8, target_rep_max=10),
+    ]
+    fake_db = _FakeReadinessAsyncSession(
+        user=user, daily=daily, bio=[], meals=[],
+        sessions=sessions, sets=sets, routines=[routine], routine_exercises=re_list,
+        exercises=[ex_stall, ex_plat],
+    )
+    ctx_fe = asyncio.run(FeatureExtractor().extract_context(user.id, fake_db, user=user, now_utc=now))
+    by_code = {ec.exercise_code: ec for ec in ctx_fe.exercise_contexts}
+    assert by_code["BARBELL_OVERHEAD_PRESS"].consecutive_struggle_sessions == 2
+    assert by_code["BARBELL_BENT_OVER_ROW"].consecutive_struggle_sessions == 2
+
+    # High global readiness (85), low muscle fatigue (0.10) -> STILL triggers local -10% DELOAD!
+    ctx_hi = ExtractedReadinessContext(
+        user_id=str(user.id), target_date=today, is_new_user=False,
+        history_days_count=10, completed_workouts_28d=5,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.10),
+        muscle_fatigue_map={k: 0.10 for k in empty_fatigue_map()},
+        exercise_contexts=ctx_fe.exercise_contexts,
+    )
+    recs_hi = {r["exercise_code"]: r for r in svc.build_weight_recommendations(ctx_hi, 85.0)}
+    assert recs_hi["BARBELL_OVERHEAD_PRESS"]["action"] == "DELOAD"
+    assert recs_hi["BARBELL_OVERHEAD_PRESS"]["recommended_weight_kg"] == 45.0  # -10% of 50 kg
+    assert "2 buổi liên tiếp" in recs_hi["BARBELL_OVERHEAD_PRESS"]["reason"]
+    assert recs_hi["BARBELL_BENT_OVER_ROW"]["action"] == "DELOAD"
+    assert recs_hi["BARBELL_BENT_OVER_ROW"]["recommended_weight_kg"] == 54.0  # -10% of 60 kg
+
+
 # --------------------------------------------------------------------------- #
 # Kiem thu tich hop ONNX Runtime that (chay khi co file food_yolo_v1.onnx)
 # --------------------------------------------------------------------------- #
