@@ -146,6 +146,42 @@ def compute_overload_step_kg(
         return 1.0
     return 2.5
 
+
+def round_deload_weight_kg(
+    base_weight_kg: float,
+    ratio: float,
+    equipment_type: str,
+) -> float:
+    """Lam tron muc ta Deload khop ke ta thuc te VN (Dumbbell chan 2 kg, Kettlebell 2/4 kg, Barbell/Cable/Machine 0.5 kg)."""
+    base = max(0.0, float(base_weight_kg or 0.0))
+    if base <= 0.0:
+        return 0.0
+    raw = max(0.0, base * float(ratio))
+    eq_u = str(equipment_type or "BARBELL").upper()
+    if eq_u == "KETTLEBELL":
+        if raw >= 20.0:
+            rounded = round(raw / 4.0) * 4.0
+            if rounded >= base and base >= 24.0:
+                rounded = base - 4.0
+            return max(4.0, float(rounded))
+        if raw >= 4.0:
+            rounded = round(raw / 2.0) * 2.0
+            if rounded >= base and base >= 6.0:
+                rounded = base - 2.0
+            return max(4.0, float(rounded))
+        return float(max(2.0, round(raw))) if base >= 4.0 else _round_half_kg(raw)
+    if eq_u == "DUMBBELL":
+        if raw >= 10.0:
+            rounded = round(raw / 2.0) * 2.0
+            if rounded >= base and base >= 12.0:
+                rounded = base - 2.0
+            return max(10.0, float(rounded))
+        rounded = float(round(raw))
+        if rounded >= base and base >= 2.0:
+            rounded = max(1.0, base - 1.0)
+        return max(1.0, rounded) if base >= 2.0 else _round_half_kg(raw)
+    return _round_half_kg(raw)
+
 MUSCLE_LABEL_VI: dict[str, str] = {
     "Mat_Muscle_Chest": "Ngực",
     "Mat_Muscle_Shoulders": "Vai",
@@ -478,6 +514,39 @@ class ReadinessMlService:
                 "Toàn bộ 11 nhóm cơ đã hồi phục tốt (đều dưới 25% độ mỏi)."
             )
 
+        if f.hydration_ratio_yesterday < 0.75:
+            hyd_pct = int(round(f.hydration_ratio_yesterday * 100))
+            insights.append(
+                f"Lượng nước hôm qua chỉ đạt {hyd_pct}% mục tiêu — uống bù đủ nước giúp giảm mỏi cơ và giữ sức mạnh."
+            )
+
+        if f.calorie_balance_ratio_3d < 0.80:
+            kcal_pct = int(round(f.calorie_balance_ratio_3d * 100))
+            insights.append(
+                f"Mức nạp năng lượng 3 ngày qua khá thấp ({kcal_pct}% mục tiêu) — dễ ảnh hưởng phục hồi và lực đẩy."
+            )
+        elif f.calorie_balance_ratio_3d > 1.30:
+            kcal_pct = int(round(f.calorie_balance_ratio_3d * 100))
+            insights.append(
+                f"Mức nạp năng lượng 3 ngày qua cao ({kcal_pct}% mục tiêu) — chú ý cân đối calo theo mục tiêu hiện tại."
+            )
+
+        stalled_exercises = [
+            ex.exercise_name_vi or ex.exercise_code
+            for ex in ctx.exercise_contexts
+            if int(getattr(ex, "consecutive_struggle_sessions", 0) or 0) >= 2
+        ]
+        if stalled_exercises:
+            shown = ", ".join(stalled_exercises[:2])
+            extra = (
+                f" (+{len(stalled_exercises) - 2} bài khác)"
+                if len(stalled_exercises) > 2
+                else ""
+            )
+            insights.append(
+                f"Phát hiện chững tạ / quá sức liên tiếp ở: {shown}{extra} — đã ưu tiên gợi ý Deload cục bộ."
+            )
+
         if f.acute_chronic_workload_ratio > 1.5:
             insights.append(
                 f"Cảnh báo quá tải cấp tính: ACWR đạt {f.acute_chronic_workload_ratio:.2f} (> 1.50), khuyến nghị giảm tải (Deload) hôm nay."
@@ -513,6 +582,12 @@ class ReadinessMlService:
                 (ctx.muscle_fatigue_map.get(m, 0.0) for m in ex.primary_muscles),
                 default=ctx.features.target_muscle_fatigue_raw,
             )
+            sec_muscles = list(getattr(ex, "secondary_muscles", None) or [])
+            sec_pairs = [(m, ctx.muscle_fatigue_map.get(m, 0.0)) for m in sec_muscles]
+            max_sec_mat, max_sec_fatigue = (
+                max(sec_pairs, key=lambda kv: kv[1]) if sec_pairs else (None, 0.0)
+            )
+            secondary_blocked = max_sec_fatigue > deload_fatigue
             primary_label = (
                 MUSCLE_LABEL_VI.get(ex.primary_muscles[0], ex.primary_muscles[0])
                 if ex.primary_muscles
@@ -607,9 +682,9 @@ class ReadinessMlService:
                         )
                     else:
                         rec_w = (
-                            max(2.0, _round_half_kg(base_w * 0.90))
+                            max(2.0, round_deload_weight_kg(base_w, 0.90, ex.equipment_type))
                             if base_w >= 2.0
-                            else _round_half_kg(base_w * 0.90)
+                            else round_deload_weight_kg(base_w, 0.90, ex.equipment_type)
                         )
                         reason = (
                             f"Bạn đã quá sức hoặc chưa đạt đủ mục tiêu ở bài này {struggle_n} buổi liên tiếp — "
@@ -625,7 +700,11 @@ class ReadinessMlService:
                             high_r = max(low_r, int(round(ex.target_rep_max * 0.8)))
                             rep_range = f"{low_r}-{high_r}"
                     else:
-                        rec_w = _round_half_kg(base_w * 0.875) if base_w > 0.0 else 0.0
+                        rec_w = (
+                            round_deload_weight_kg(base_w, 0.875, ex.equipment_type)
+                            if base_w > 0.0
+                            else 0.0
+                        )
                     if acwr > deload_acwr:
                         if is_non_weighted:
                             reason = (
@@ -653,25 +732,36 @@ class ReadinessMlService:
                             f"Điểm sẵn sàng thấp ({readiness_score:.1f}/100), tạm Deload "
                             f"để tránh quá tải tích lũy."
                         )
-            elif base_inc_eligible and not double_prog_push_reps:
+            elif base_inc_eligible and not double_prog_push_reps and not secondary_blocked:
                 action = "INCREASE"
-                rpe_txt = f"{ex.last_avg_rpe:.1f}" if ex.last_avg_rpe is not None else "ổn định"
                 if is_non_weighted:
                     rec_w = 0.0
                     if dur_increase is not None:
                         rep_range = dur_increase
                     else:
                         rep_range = f"{ex.target_rep_min + 1}-{ex.target_rep_max + 2}"
-                    reason = (
-                        f"Cơ {primary_label} đã hồi phục {recovery_pct}% và buổi trước "
-                        f"đạt RPE {rpe_txt}, thử tăng nhẹ {non_weighted_cue}."
-                    )
+                    if ex.last_avg_rpe is not None:
+                        reason = (
+                            f"Cơ {primary_label} đã hồi phục {recovery_pct}% và buổi trước "
+                            f"đạt RPE {ex.last_avg_rpe:.1f}, thử tăng nhẹ {non_weighted_cue}."
+                        )
+                    else:
+                        reason = (
+                            f"Cơ {primary_label} đã hồi phục {recovery_pct}% và buổi trước "
+                            f"đạt mục tiêu, thử tăng nhẹ {non_weighted_cue}."
+                        )
                 else:
                     rec_w = _round_half_kg(base_w + step_kg)
-                    reason = (
-                        f"Cơ {primary_label} đã hồi phục {recovery_pct}% và buổi trước "
-                        f"đạt đủ rep ở RPE {rpe_txt}, gợi ý +{step_kg:g} kg."
-                    )
+                    if ex.last_avg_rpe is not None:
+                        reason = (
+                            f"Cơ {primary_label} đã hồi phục {recovery_pct}% và buổi trước "
+                            f"đạt đủ rep ở RPE {ex.last_avg_rpe:.1f}, gợi ý +{step_kg:g} kg."
+                        )
+                    else:
+                        reason = (
+                            f"Cơ {primary_label} đã hồi phục {recovery_pct}% và buổi trước "
+                            f"đạt đủ mục tiêu reps, gợi ý +{step_kg:g} kg."
+                        )
             else:
                 action = "MAINTAIN"
                 rec_w = 0.0 if is_non_weighted else _round_half_kg(base_w)
@@ -681,6 +771,18 @@ class ReadinessMlService:
                         f"Chưa có lịch sử mức tạ cho bài này — hãy chọn mức tạ khởi điểm vừa sức "
                         f"(RPE 6–7) trong khoảng {rep_range} reps để làm chuẩn kỹ thuật."
                     )
+                elif secondary_blocked and max_sec_mat is not None:
+                    sec_label = MUSCLE_LABEL_VI.get(max_sec_mat, max_sec_mat)
+                    if is_non_weighted:
+                        reason = (
+                            f"Cơ phụ {sec_label} còn mỏi cao ({int(round(max_sec_fatigue * 100))}%), "
+                            f"giữ nguyên {non_weighted_cue} trong khoảng {rep_range} thay vì tăng tải."
+                        )
+                    else:
+                        reason = (
+                            f"Cơ phụ {sec_label} còn mỏi cao ({int(round(max_sec_fatigue * 100))}%), "
+                            f"tạm giữ nguyên {rec_w:g} kg để tránh hụt lực và bảo vệ khớp."
+                        )
                 elif double_prog_push_reps and ex.last_avg_reps is not None:
                     next_low = min(ex.target_rep_max, int(round(ex.last_avg_reps)) + 1)
                     rep_range = (
@@ -688,12 +790,18 @@ class ReadinessMlService:
                         if next_low < ex.target_rep_max
                         else f"{ex.target_rep_max}"
                     )
-                    rpe_txt = f"{ex.last_avg_rpe:.1f}" if ex.last_avg_rpe is not None else "ổn định"
-                    reason = (
-                        f"Bạn mới đạt trung bình {ex.last_avg_reps:.0f}/{ex.target_rep_max} reps "
-                        f"ở RPE {rpe_txt} — ưu tiên giữ nguyên {rec_w:g} kg và đẩy lên "
-                        f"{rep_range} reps trước khi tăng tạ (Double Progression)."
-                    )
+                    if ex.last_avg_rpe is not None:
+                        reason = (
+                            f"Bạn mới đạt trung bình {ex.last_avg_reps:.0f}/{ex.target_rep_max} reps "
+                            f"ở RPE {ex.last_avg_rpe:.1f} — ưu tiên giữ nguyên {rec_w:g} kg và đẩy lên "
+                            f"{rep_range} reps trước khi tăng tạ (Double Progression)."
+                        )
+                    else:
+                        reason = (
+                            f"Bạn mới đạt trung bình {ex.last_avg_reps:.0f}/{ex.target_rep_max} reps "
+                            f"— ưu tiên giữ nguyên {rec_w:g} kg và đẩy lên "
+                            f"{rep_range} reps trước khi tăng tạ (Double Progression)."
+                        )
                 elif ex_fatigue > inc_fatigue:
                     reason = (
                         f"Cơ {primary_label} còn {int(round(ex_fatigue * 100))}% độ mỏi, "

@@ -1495,6 +1495,7 @@ def test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio():
         NON_WEIGHTED_EQUIPMENT,
         ReadinessMlService,
         compute_overload_step_kg,
+        round_deload_weight_kg,
     )
     from app.services.feature_extractor import (
         ExerciseHistoryContext,
@@ -1574,7 +1575,8 @@ def test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio():
                 elif expected_action == "MAINTAIN":
                     assert rec["recommended_weight_kg"] == 60.0, rec
                 else:
-                    assert rec["recommended_weight_kg"] == 52.5, rec
+                    expected_deload = round_deload_weight_kg(60.0, 0.875, ex_ctx.equipment_type)
+                    assert rec["recommended_weight_kg"] == expected_deload, rec
 
 
 def test_model_c_stabilizer_muscles_light_fatigue_and_all_100_seed_coverage():
@@ -1815,6 +1817,7 @@ def test_model_c_smart_overload_increments_by_equipment_and_isolation():
         NON_WEIGHTED_EQUIPMENT,
         ReadinessMlService,
         compute_overload_step_kg,
+        round_deload_weight_kg,
     )
     from app.services.feature_extractor import (
         ExerciseHistoryContext,
@@ -2128,6 +2131,319 @@ def test_model_c_double_progression_and_consecutive_plateau_deload():
     assert "2 buổi liên tiếp" in recs_hi["BARBELL_OVERHEAD_PRESS"]["reason"]
     assert recs_hi["BARBELL_BENT_OVER_ROW"]["action"] == "DELOAD"
     assert recs_hi["BARBELL_BENT_OVER_ROW"]["recommended_weight_kg"] == 54.0  # -10% of 60 kg
+
+
+def test_model_c_ignores_unlogged_zero_sleep_partial_today_and_uses_vn_timezone():
+    import asyncio
+    import uuid
+    from datetime import date, datetime, timedelta, timezone
+    from app.models.entities import (
+        BiometricLog,
+        DailyHealthLog,
+        Exercise,
+        MealLog,
+        RoutineExercise,
+        WorkoutRoutine,
+        WorkoutSession,
+        WorkoutSet,
+    )
+    from app.services.feature_extractor import FeatureExtractor
+
+    user = _make_demo_user()
+    # 2026-12-29 22:30 UTC == 2026-12-30 05:30 ICT (UTC+7)
+    now_utc = datetime(2026, 12, 29, 22, 30, tzinfo=timezone.utc)
+    vn_today = date(2026, 12, 30)
+
+    # Today has partial morning water/steps & default unlogged sleep_hours=0.0;
+    # Yesterday (2026-12-29) intentionally missing -> must fallback to 2026-12-28 (2400 ml, 8200 steps)
+    daily = [
+        DailyHealthLog(
+            id=uuid.uuid4(), user_id=user.id, log_date=vn_today,
+            steps_count=300, water_ml=250, target_water_ml=2500, sleep_hours=0.0,
+        ),
+        DailyHealthLog(
+            id=uuid.uuid4(), user_id=user.id, log_date=vn_today - timedelta(days=2),
+            steps_count=8200, water_ml=2400, target_water_ml=2500, sleep_hours=7.8,
+        ),
+        DailyHealthLog(
+            id=uuid.uuid4(), user_id=user.id, log_date=vn_today - timedelta(days=3),
+            steps_count=7900, water_ml=2300, target_water_ml=2500, sleep_hours=7.6,
+        ),
+    ]
+    bio = [
+        BiometricLog(
+            id=uuid.uuid4(), user_id=user.id, weight_kg=70.0, bmi=22.9,
+            logged_date=vn_today - timedelta(days=1),
+        )
+    ]
+    # 2 breakfast meals logged at 22:30 UTC (05:30 ICT on 2026-12-30) should bucket into same VN day
+    meals = [
+        MealLog(
+            id=uuid.uuid4(), user_id=user.id, meal_type="BREAKFAST",
+            total_calories=600.0, protein_g=40.0, carbs_g=70.0, fat_g=15.0,
+            logged_at=now_utc,
+        ),
+        MealLog(
+            id=uuid.uuid4(), user_id=user.id, meal_type="BREAKFAST",
+            total_calories=400.0, protein_g=30.0, carbs_g=40.0, fat_g=10.0,
+            logged_at=now_utc - timedelta(minutes=10),
+        ),
+    ]
+    ex_vn = Exercise(
+        id=uuid.uuid4(), code="BARBELL_BENCH_PRESS", name_vi="Đẩy ngực tạ đòn", name_en="Bench",
+        equipment_type="BARBELL", primary_muscles=["Mat_Muscle_Chest"],
+        secondary_muscles=["Mat_Muscle_Triceps"], stabilizer_muscles=[],
+        model_3d_glb_url="clips/bench.glb", asset_checksum="b1",
+    )
+    ex_other = Exercise(
+        id=uuid.uuid4(), code="BARBELL_SQUAT", name_vi="Squat tạ đòn", name_en="Squat",
+        equipment_type="BARBELL", primary_muscles=["Mat_Muscle_Quads"],
+        secondary_muscles=[], stabilizer_muscles=[],
+        model_3d_glb_url="clips/squat.glb", asset_checksum="s1",
+    )
+    sid = uuid.uuid4()
+    sessions = [
+        WorkoutSession(
+            id=sid, user_id=user.id, session_title="Bench",
+            started_at=now_utc - timedelta(hours=36), completed_at=now_utc - timedelta(hours=35),
+            duration_seconds=3600, total_volume_kg=1800.0, status="COMPLETED",
+        )
+    ]
+    sets = [
+        WorkoutSet(
+            id=uuid.uuid4(), session_id=sid, exercise_id=ex_vn.id,
+            set_number=1, set_type="NORMAL", weight_kg=60.0, reps=10, rpe=7.5,
+            completed_at=now_utc - timedelta(hours=35),
+        )
+    ]
+    # Routine scheduled for VN today (Wednesday 2026-12-30 -> isoweekday=3) vs UTC day (Tuesday=2)
+    r_vn = WorkoutRoutine(
+        id=uuid.uuid4(), user_id=user.id, name="VN Wed Bench",
+        split_type="CUSTOM", scheduled_weekdays=[vn_today.isoweekday()], is_template=False,
+    )
+    r_utc = WorkoutRoutine(
+        id=uuid.uuid4(), user_id=user.id, name="UTC Tue Squat",
+        split_type="CUSTOM", scheduled_weekdays=[(vn_today - timedelta(days=1)).isoweekday()], is_template=False,
+    )
+    re_list = [
+        RoutineExercise(id=uuid.uuid4(), routine_id=r_vn.id, exercise_id=ex_vn.id, order_index=0, target_sets=3, target_rep_min=8, target_rep_max=10),
+        RoutineExercise(id=uuid.uuid4(), routine_id=r_utc.id, exercise_id=ex_other.id, order_index=0, target_sets=3, target_rep_min=6, target_rep_max=8),
+    ]
+    fake_db = _FakeReadinessAsyncSession(
+        user=user, daily=daily, bio=bio, meals=meals,
+        sessions=sessions, sets=sets, routines=[r_utc, r_vn], routine_exercises=re_list,
+        exercises=[ex_vn, ex_other],
+    )
+    ctx = asyncio.run(FeatureExtractor().extract_context(user.id, fake_db, user=user, now_utc=now_utc))
+    assert ctx.target_date == vn_today
+    assert ctx.features.sleep_hours_last_night == pytest.approx(7.8, abs=1e-3)
+    assert ctx.features.sleep_avg_3d == pytest.approx(7.7, abs=1e-3)
+    assert ctx.features.hydration_ratio_yesterday == pytest.approx(2400.0 / 2500.0, abs=1e-3)
+    assert ctx.features.steps_ratio_yesterday == pytest.approx(8200.0 / 8000.0, abs=1e-3)
+    assert ctx.features.protein_compliance_3d == pytest.approx(70.0 / 140.0, abs=1e-3)
+    assert ctx.exercise_contexts[0].exercise_code == "BARBELL_BENCH_PRESS"
+
+
+def test_model_c_insights_cover_hydration_calories_and_plateau_warnings():
+    from datetime import date
+    from app.services.ai_readiness_ml import ReadinessMlService
+    from app.services.feature_extractor import (
+        ExerciseHistoryContext,
+        ExtractedReadinessContext,
+        ReadinessFeatures12,
+        empty_fatigue_map,
+    )
+
+    svc = ReadinessMlService()
+    stalled = [
+        ExerciseHistoryContext(
+            exercise_code="BARBELL_OVERHEAD_PRESS", exercise_name_vi="Đẩy vai tạ đòn",
+            primary_muscles=["Mat_Muscle_Shoulders"], equipment_type="BARBELL",
+            consecutive_struggle_sessions=2,
+        ),
+        ExerciseHistoryContext(
+            exercise_code="BARBELL_BENT_OVER_ROW", exercise_name_vi="Kéo xô tạ đòn",
+            primary_muscles=["Mat_Muscle_Back_Lats"], equipment_type="BARBELL",
+            consecutive_struggle_sessions=3,
+        ),
+        ExerciseHistoryContext(
+            exercise_code="BARBELL_BENCH_PRESS", exercise_name_vi="Đẩy ngực tạ đòn",
+            primary_muscles=["Mat_Muscle_Chest"], equipment_type="BARBELL",
+            consecutive_struggle_sessions=2,
+        ),
+    ]
+    ctx_def = ExtractedReadinessContext(
+        user_id="ins-def", target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=10, completed_workouts_28d=6,
+        features=ReadinessFeatures12(
+            sleep_hours_last_night=7.5, sleep_avg_3d=7.5, protein_compliance_3d=0.95,
+            hydration_ratio_yesterday=0.60, calorie_balance_ratio_3d=0.72,
+            acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.10,
+        ),
+        muscle_fatigue_map={k: 0.10 for k in empty_fatigue_map()},
+        exercise_contexts=stalled,
+    )
+    ins_def = " | ".join(svc.build_insights(ctx_def, 76.0, "READY"))
+    assert "60%" in ins_def and "nước" in ins_def.lower()
+    assert "72%" in ins_def and "năng lượng" in ins_def.lower()
+    assert "Đẩy vai tạ đòn" in ins_def and "(+1 bài khác)" in ins_def
+
+    ctx_sur = ExtractedReadinessContext(
+        user_id="ins-sur", target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=10, completed_workouts_28d=6,
+        features=ReadinessFeatures12(
+            sleep_hours_last_night=7.5, sleep_avg_3d=7.5, protein_compliance_3d=0.95,
+            hydration_ratio_yesterday=0.95, calorie_balance_ratio_3d=1.42,
+            acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.10,
+        ),
+        muscle_fatigue_map={k: 0.10 for k in empty_fatigue_map()},
+        exercise_contexts=[],
+    )
+    ins_sur = " | ".join(svc.build_insights(ctx_sur, 80.0, "READY"))
+    assert "142%" in ins_sur and "cao" in ins_sur.lower()
+
+
+def test_model_c_secondary_fatigue_guard_deload_rack_rounding_and_drop_set_filter():
+    import asyncio
+    import uuid
+    from datetime import date, datetime, timedelta, timezone
+    from app.models.entities import (
+        DailyHealthLog,
+        Exercise,
+        RoutineExercise,
+        WorkoutRoutine,
+        WorkoutSession,
+        WorkoutSet,
+    )
+    from app.services.ai_readiness_ml import ReadinessMlService, round_deload_weight_kg
+    from app.services.feature_extractor import (
+        ExerciseHistoryContext,
+        ExtractedReadinessContext,
+        FeatureExtractor,
+        ReadinessFeatures12,
+        empty_fatigue_map,
+    )
+
+    # 1) Rack-accurate DELOAD rounding
+    assert round_deload_weight_kg(20.0, 0.875, "DUMBBELL") == 18.0
+    assert round_deload_weight_kg(10.0, 0.875, "DUMBBELL") == 9.0
+    assert round_deload_weight_kg(24.0, 0.875, "KETTLEBELL") == 20.0
+    assert round_deload_weight_kg(20.0, 0.875, "KETTLEBELL") == 18.0
+    assert round_deload_weight_kg(60.0, 0.875, "BARBELL") == 52.5
+
+    # 2) Secondary-muscle fatigue guard & natural wording when last_avg_rpe is None
+    svc = ReadinessMlService()
+    f_map = empty_fatigue_map()
+    f_map["Mat_Muscle_Chest"] = 0.05
+    f_map["Mat_Muscle_Triceps"] = 0.80  # red fatigue on secondary muscle!
+    f_map["Mat_Muscle_Quads"] = 0.05
+    ex_sec = ExerciseHistoryContext(
+        exercise_code="BARBELL_BENCH_PRESS", exercise_name_vi="Đẩy ngực tạ đòn",
+        primary_muscles=["Mat_Muscle_Chest"],
+        secondary_muscles=["Mat_Muscle_Triceps"],
+        equipment_type="BARBELL", target_rep_min=8, target_rep_max=10,
+        last_weight_kg=70.0, last_avg_reps=10.0, last_avg_rpe=None,
+        last_session_hit_target_reps=True,
+    )
+    ex_no_rpe = ExerciseHistoryContext(
+        exercise_code="BARBELL_SQUAT", exercise_name_vi="Squat tạ đòn",
+        primary_muscles=["Mat_Muscle_Quads"], secondary_muscles=[],
+        equipment_type="BARBELL", target_rep_min=6, target_rep_max=8,
+        last_weight_kg=95.0, last_avg_reps=8.0, last_avg_rpe=None,
+        last_session_hit_target_reps=True,
+    )
+    ctx_sec = ExtractedReadinessContext(
+        user_id="sec-guard", target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=10, completed_workouts_28d=6,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.05),
+        muscle_fatigue_map=f_map,
+        exercise_contexts=[ex_sec, ex_no_rpe],
+    )
+    recs = {r["exercise_code"]: r for r in svc.build_weight_recommendations(ctx_sec, 88.0)}
+    assert recs["BARBELL_BENCH_PRESS"]["action"] == "MAINTAIN"
+    assert recs["BARBELL_BENCH_PRESS"]["recommended_weight_kg"] == 70.0
+    assert "Tay sau" in recs["BARBELL_BENCH_PRESS"]["reason"]
+    assert "cơ phụ" in recs["BARBELL_BENCH_PRESS"]["reason"].lower()
+
+    assert recs["BARBELL_SQUAT"]["action"] == "INCREASE"
+    assert recs["BARBELL_SQUAT"]["recommended_weight_kg"] == 100.0
+    assert "rpe ổn định" not in recs["BARBELL_SQUAT"]["reason"].lower()
+
+    # 3) DROP_SET filtering: keeps fatigue contribution but does not inflate reps for Double Progression
+    user = _make_demo_user()
+    now_utc = datetime(2026, 12, 30, 10, 0, tzinfo=timezone.utc)
+    today_vn = now_utc.astimezone(timezone(timedelta(hours=7))).date()
+    ex_bench = Exercise(
+        id=uuid.uuid4(), code="BARBELL_BENCH_PRESS", name_vi="Đẩy ngực tạ đòn", name_en="Bench",
+        equipment_type="BARBELL", primary_muscles=["Mat_Muscle_Chest"],
+        secondary_muscles=["Mat_Muscle_Triceps"], stabilizer_muscles=[],
+        model_3d_glb_url="clips/bench.glb", asset_checksum="b2",
+    )
+    sid = uuid.uuid4()
+    sessions = [
+        WorkoutSession(
+            id=sid, user_id=user.id, session_title="Bench + Drop",
+            started_at=now_utc - timedelta(hours=25), completed_at=now_utc - timedelta(hours=24),
+            duration_seconds=3600, total_volume_kg=2040.0, status="COMPLETED",
+        )
+    ]
+    sets = [
+        WorkoutSet(
+            id=uuid.uuid4(), session_id=sid, exercise_id=ex_bench.id,
+            set_number=i + 1, set_type="NORMAL", weight_kg=60.0, reps=8, rpe=8.0,
+            completed_at=now_utc - timedelta(hours=24),
+        )
+        for i in range(3)
+    ]
+    sets.append(
+        WorkoutSet(
+            id=uuid.uuid4(), session_id=sid, exercise_id=ex_bench.id,
+            set_number=4, set_type="DROP_SET", weight_kg=40.0, reps=15, rpe=9.5,
+            completed_at=now_utc - timedelta(hours=24),
+        )
+    )
+    daily = [
+        DailyHealthLog(
+            id=uuid.uuid4(), user_id=user.id, log_date=today_vn - timedelta(days=i),
+            steps_count=8000, water_ml=2500, target_water_ml=2500, sleep_hours=7.8,
+        )
+        for i in range(5)
+    ]
+    routine = WorkoutRoutine(
+        id=uuid.uuid4(), user_id=user.id, name="Push",
+        split_type="CUSTOM", scheduled_weekdays=[today_vn.isoweekday()], is_template=False,
+    )
+    re_list = [
+        RoutineExercise(
+            id=uuid.uuid4(), routine_id=routine.id, exercise_id=ex_bench.id,
+            order_index=0, target_sets=3, target_rep_min=8, target_rep_max=12,
+        )
+    ]
+    fake_db = _FakeReadinessAsyncSession(
+        user=user, daily=daily, bio=[], meals=[],
+        sessions=sessions, sets=sets, routines=[routine], routine_exercises=re_list,
+        exercises=[ex_bench],
+    )
+    ctx_drop = asyncio.run(FeatureExtractor().extract_context(user.id, fake_db, user=user, now_utc=now_utc))
+    ex_ctx = ctx_drop.exercise_contexts[0]
+    assert ex_ctx.last_weight_kg == 60.0
+    assert ex_ctx.last_avg_reps == pytest.approx(8.0, abs=1e-4)  # DROP_SET 15 reps excluded!
+    assert ex_ctx.last_avg_rpe == pytest.approx(8.0, abs=1e-4)
+    assert ex_ctx.consecutive_struggle_sessions == 0
+    assert ctx_drop.muscle_fatigue_map["Mat_Muscle_Chest"] > 0.15  # fatigue still counted
+
+    # With fresh muscles + high readiness, Double Progression keeps 60 kg and pushes 9-12 reps
+    ctx_dp = ExtractedReadinessContext(
+        user_id="dp-drop", target_date=today_vn, is_new_user=False,
+        history_days_count=10, completed_workouts_28d=6,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.05),
+        muscle_fatigue_map={k: 0.05 for k in empty_fatigue_map()},
+        exercise_contexts=[ex_ctx],
+    )
+    rec_dp = svc.build_weight_recommendations(ctx_dp, 88.0)[0]
+    assert rec_dp["action"] == "MAINTAIN"
+    assert rec_dp["recommended_weight_kg"] == 60.0
+    assert rec_dp["recommended_reps"] == "9-12"
 
 
 # --------------------------------------------------------------------------- #

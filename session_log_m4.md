@@ -19,6 +19,29 @@
 
 ---
 
+## Phiên M4-28 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`
+- **Mục tiêu phiên:** Hoàn tất cả **4 nâng cấp AI Phân tích & Gợi ý mức tạ / Deload** cho **AI Model C** trong 1 lượt (tương thích ngược 100%, không đổi DB/Mobile schema, không chạm `.onnx`):
+  1. Sửa bẫy `DailyHealthLog.sleep_hours == 0.0` (chưa log giấc ngủ) và fallback `y_log` lấy nhầm dữ liệu dở dang buổi sáng hôm nay.
+  2. Chuyển mặc định tính ngày lịch (`target_date`, `MealLog`, `WorkoutSession`) sang múi giờ Việt Nam **`UTC+7` (`DEFAULT_APP_TZ`)** để không lệch ngày 00:00–06:59 sáng.
+  3. Mở rộng `build_insights(...)` cảnh báo đủ: thiếu nước (`<75%`), thiếu/thừa calo 3 ngày (`<80%` / `>130%`), và bài tập chững tạ / quá sức liên tiếp (`>=2` buổi).
+  4. Chặn `INCREASE` khi **cơ phụ (`secondary_muscles`) đang mỏi đỏ (`>65%`)**, làm tròn tạ `DELOAD` khớp kệ tạ VN (`round_deload_weight_kg`: Dumbbell chẵn `2 kg`, Kettlebell `2/4 kg`), tách `DROP_SET` khỏi tính Double Progression (vẫn tính độ mỏi), và bỏ cụm `"ở RPE ổn định"` khi không nhập RPE.
+- **Những file đã chỉnh sửa:**
+  - `backend/app/services/feature_extractor.py`: thêm `DEFAULT_APP_TZ`, `secondary_muscles` trong `ExerciseHistoryContext`, `_core_working_sets` (lọc `DROP_SET`); lọc `sleep_hours > 0.0`; sửa fallback `y_log` ưu tiên `log_date < t_date`; gom ngày `MealLog`/`WorkoutSession` theo `app_tz`.
+  - `backend/app/services/ai_readiness_ml.py`: thêm `round_deload_weight_kg(...)`; bổ sung cảnh báo nước/calo/plateau vào `build_insights`; thêm `secondary_blocked` guard; áp dụng `round_deload_weight_kg` cho cả local & global `DELOAD`; làm tự nhiên câu chữ khi `last_avg_rpe is None`.
+  - `backend/tests/test_ai_api.py`: cập nhật nhánh `DELOAD` trong `test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio`; thêm 3 test mới (`test_model_c_ignores_unlogged_zero_sleep_partial_today_and_uses_vn_timezone`, `test_model_c_insights_cover_hydration_calories_and_plateau_warnings`, `test_model_c_secondary_fatigue_guard_deload_rack_rounding_and_drop_set_filter`).
+- **Kết quả kiểm thử / KPI:**
+  - `pytest tests/test_ai_api.py -q` → **`68 passed in 26.62s`** (`0 failed`).
+  - `readiness_model_c.onnx` nguyên vẹn (`49,617` B, SHA-256 `ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`).
+  - `food_yolo_v1.onnx` nguyên vẹn (`44,958,290` B, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`).
+- **Quyết định kỹ thuật / Lưu ý:** Không sửa `session_log.md`, `mobile/`, DB migration. Đã deploy backend (`M4-28`) lên **Railway Production (`vigorai-api`)** ngày `2026-12-30` — Deployment ID **`5a4db49d-e032-4d8d-9152-62cd0ea9b16e`** (`SUCCESS`, không cần upload lại `.onnx`).
+- **Kiểm tra live sau deploy (`https://vigorai-api-production.up.railway.app`):**
+  - `GET /healthz` → HTTP `200` (`{"status":"ok","service":"VigorAI API"}`).
+  - `GET /api/v1/ai/food-model/info` → HTTP `200` (`available=true`, `backend=onnxruntime`, `model_version=yolov8s-gymfood-v2.8`, `136` classes, `stub_fallback_enabled=false`).
+  - `GET /api/v1/ai/readiness-and-overload` (không JWT) → HTTP `401` (`Not authenticated`).
+  - Logs khởi động sạch: Alembic migration OK, idempotent seed OK (`100` bài tập), `.glb` sync OK (`skipped=108, failed=0`), Uvicorn running không lỗi/traceback.
+
+---
+
 ## Phiên M4-27 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`
 - **Mục tiêu phiên:** Tinh chỉnh `compute_overload_step_kg` và `ISOLATION_CODE_TOKENS` sát kệ tạ phòng gym thực tế hệ mét Việt Nam, sửa 2 bài cô lập bị sót, loại bỏ hoàn toàn bước nhảy ảo `+1.5 kg`, và đặt ngưỡng tăng tạ an toàn hơn cho cả `100` bài tập seed (60 bài có tạ).
 - **Những file đã chỉnh sửa:**

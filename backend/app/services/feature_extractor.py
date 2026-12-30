@@ -66,6 +66,7 @@ SET_FATIGUE_UNIT = 0.11  # ~3 sets @ RPE 8.0 primary -> ~0.26; 9 sets -> ~0.79
 PRIMARY_MUSCLE_WEIGHT = 1.0
 SECONDARY_MUSCLE_WEIGHT = 0.5
 STABILIZER_MUSCLE_WEIGHT = 0.18
+DEFAULT_APP_TZ = timezone(timedelta(hours=7))  # Gio Viet Nam (ICT, UTC+7, khong DST)
 ISOMETRIC_HOLD_CODES: frozenset[str] = frozenset(
     {
         "PLANK",
@@ -227,6 +228,7 @@ class ExerciseHistoryContext:
     exercise_code: str
     exercise_name_vi: str
     primary_muscles: list[str] = field(default_factory=list)
+    secondary_muscles: list[str] = field(default_factory=list)
     equipment_type: str = "BARBELL"
     target_rep_min: int = 8
     target_rep_max: int = 12
@@ -343,6 +345,16 @@ def _muscle_involvement_from_exercise(exercise: Exercise | None) -> dict[str, fl
     return inv
 
 
+def _core_working_sets(ex_sets: list[WorkoutSet]) -> list[WorkoutSet]:
+    """Tach hiep chinh khoi DROP_SET cho tinh toan Double Progression / muc ta (van giu DROP_SET khi tinh moi co)."""
+    non_drop = [
+        ws
+        for ws in ex_sets
+        if str(ws.set_type or "NORMAL").upper() != "DROP_SET"
+    ]
+    return non_drop if non_drop else ex_sets
+
+
 # --------------------------------------------------------------------------- #
 # PostgreSQL Async Feature Extractor
 # --------------------------------------------------------------------------- #
@@ -365,10 +377,11 @@ class FeatureExtractor:
         user: User | None = None,
         target_date: date | None = None,
         now_utc: datetime | None = None,
+        app_tz: timezone = DEFAULT_APP_TZ,
     ) -> ExtractedReadinessContext:
         user_uuid = user_id if isinstance(user_id, uuid.UUID) else uuid.UUID(str(user_id))
         now = _ensure_utc(now_utc) or datetime.now(timezone.utc)
-        t_date = target_date or now.date()
+        t_date = target_date or now.astimezone(app_tz).date()
 
         # 1. User profile (neu caller chua truyen tu get_current_user)
         if user is None:
@@ -497,11 +510,11 @@ class FeatureExtractor:
         for r in meal_rows:
             logged = _ensure_utc(r.logged_at)
             if logged:
-                distinct_dates.add(logged.date())
+                distinct_dates.add(logged.astimezone(app_tz).date())
         for r in session_rows:
             st = _ensure_utc(r.started_at)
             if st:
-                distinct_dates.add(st.date())
+                distinct_dates.add(st.astimezone(app_tz).date())
 
         history_days = len(distinct_dates)
         completed_count = len(session_rows)
@@ -526,7 +539,12 @@ class FeatureExtractor:
         )
 
         # --- Daily health: sleep, hydration, steps ---
-        sleep_vals = [float(d.sleep_hours) for d in daily_rows if d.sleep_hours is not None]
+        # Bo qua sleep_hours <= 0.0 vi DailyHealthLog.sleep_hours mac dinh 0.0 khi chua log giac ngu
+        sleep_vals = [
+            float(d.sleep_hours)
+            for d in daily_rows
+            if d.sleep_hours is not None and float(d.sleep_hours) > 0.0
+        ]
         sleep_last = _clamp(
             sleep_vals[0] if sleep_vals else 7.5,
             *FEATURE_RANGES["sleep_hours_last_night"],
@@ -538,17 +556,33 @@ class FeatureExtractor:
 
         yesterday = t_date - timedelta(days=1)
         y_log = next((d for d in daily_rows if d.log_date == yesterday), None)
-        if y_log is None and daily_rows:
-            y_log = daily_rows[0]
-        if y_log is not None:
-            target_water = float(y_log.target_water_ml or 0) or (35.0 * current_weight)
-            hydration_ratio = _clamp(
-                float(y_log.water_ml or 0) / max(target_water, 1.0),
-                *FEATURE_RANGES["hydration_ratio_yesterday"],
+        if y_log is None:
+            past_logs = [
+                d
+                for d in daily_rows
+                if d.log_date is not None and d.log_date < t_date
+            ]
+            y_log = next(
+                (d for d in past_logs if (d.water_ml or 0) > 0 or (d.steps_count or 0) > 0),
+                past_logs[0] if past_logs else None,
             )
-            steps_ratio = _clamp(
-                float(y_log.steps_count or 0) / DEFAULT_TARGET_STEPS,
-                *FEATURE_RANGES["steps_ratio_yesterday"],
+        if y_log is not None and ((y_log.water_ml or 0) > 0 or (y_log.steps_count or 0) > 0):
+            target_water = float(y_log.target_water_ml or 0) or (35.0 * current_weight)
+            hydration_ratio = (
+                _clamp(
+                    float(y_log.water_ml or 0) / max(target_water, 1.0),
+                    *FEATURE_RANGES["hydration_ratio_yesterday"],
+                )
+                if (y_log.water_ml or 0) > 0
+                else 0.9
+            )
+            steps_ratio = (
+                _clamp(
+                    float(y_log.steps_count or 0) / DEFAULT_TARGET_STEPS,
+                    *FEATURE_RANGES["steps_ratio_yesterday"],
+                )
+                if (y_log.steps_count or 0) > 0
+                else 0.95
             )
         else:
             hydration_ratio = 0.9
@@ -564,7 +598,7 @@ class FeatureExtractor:
                 m_dt = _ensure_utc(m.logged_at)
                 if m_dt is None:
                     continue
-                md = m_dt.date()
+                md = m_dt.astimezone(app_tz).date()
                 by_day_prot[md] = by_day_prot.get(md, 0.0) + float(m.protein_g or 0.0)
                 by_day_kcal[md] = by_day_kcal.get(md, 0.0) + float(m.total_calories or 0.0)
             if by_day_prot:
@@ -864,11 +898,18 @@ class FeatureExtractor:
                 for m in (ex.primary_muscles or [])
                 if (mat := normalize_muscle_material(m)) is not None
             ]
+            primary_set = set(primary_mats)
+            secondary_mats = [
+                mat
+                for m in (ex.secondary_muscles or [])
+                if (mat := normalize_muscle_material(m)) is not None and mat not in primary_set
+            ]
             ex_code_upper = str(ex.code).upper()
             eq_upper = str(ex.equipment_type or "BARBELL").upper()
             is_isometric = ex_code_upper in ISOMETRIC_HOLD_CODES
 
             last_sets = latest_sets_by_ex.get(ex_id, [])
+            core_last_sets = _core_working_sets(last_sets) if last_sets else []
             last_w: float | None = None
             last_reps: float | None = None
             last_rpe: float | None = None
@@ -876,21 +917,24 @@ class FeatureExtractor:
             hit_target = False
             positive_reps: list[int] = []
             set_durs: list[int] = []
-            if last_sets:
-                weights = [float(ws.weight_kg) for ws in last_sets if ws.weight_kg is not None]
-                reps_list = [int(ws.reps) for ws in last_sets if ws.reps is not None]
+            if core_last_sets:
+                weights = [float(ws.weight_kg) for ws in core_last_sets if ws.weight_kg is not None]
+                reps_list = [int(ws.reps) for ws in core_last_sets if ws.reps is not None]
                 positive_reps = [r for r in reps_list if r > 0]
                 set_durs = [
                     int(getattr(ws, "duration_seconds", 0) or 0)
-                    for ws in last_sets
+                    for ws in core_last_sets
                     if int(getattr(ws, "duration_seconds", 0) or 0) > 0
                 ]
-                rpes = [float(ws.rpe) for ws in last_sets if ws.rpe is not None]
+                rpes = [float(ws.rpe) for ws in core_last_sets if ws.rpe is not None]
                 last_w = max(weights) if weights else None
-                last_reps = (sum(reps_list) / len(reps_list)) if reps_list else None
+                if positive_reps:
+                    last_reps = sum(positive_reps) / len(positive_reps)
+                elif reps_list:
+                    last_reps = sum(reps_list) / len(reps_list)
                 last_rpe = (sum(rpes) / len(rpes)) if rpes else None
 
-            all_zero_reps = bool(last_sets) and not positive_reps
+            all_zero_reps = bool(core_last_sets) and not positive_reps
             if set_durs:
                 last_dur_sec = max(set_durs)
             elif all_zero_reps and (is_isometric or eq_upper == "CARDIO"):
@@ -898,7 +942,7 @@ class FeatureExtractor:
                 sess_dur = _session_duration_seconds(sess) if sess is not None else 0
                 if sess_dur > 0:
                     if is_isometric:
-                        last_dur_sec = max(15, min(180, int(round(sess_dur / max(1, len(last_sets))))))
+                        last_dur_sec = max(15, min(180, int(round(sess_dur / max(1, len(core_last_sets))))))
                     else:
                         last_dur_sec = sess_dur
             elif is_isometric and positive_reps and max(positive_reps) >= 15:
@@ -916,10 +960,11 @@ class FeatureExtractor:
             recent_list = (recent_sessions_by_ex or {}).get(ex_id, [])
             sess_summaries: list[tuple[float, float, float | None, bool]] = []
             for _s, s_sets in recent_list:
-                s_weights = [float(ws.weight_kg) for ws in s_sets if ws.weight_kg is not None]
-                s_reps = [int(ws.reps) for ws in s_sets if ws.reps is not None]
+                core_s_sets = _core_working_sets(s_sets) if s_sets else []
+                s_weights = [float(ws.weight_kg) for ws in core_s_sets if ws.weight_kg is not None]
+                s_reps = [int(ws.reps) for ws in core_s_sets if ws.reps is not None]
                 s_pos_reps = [r for r in s_reps if r > 0]
-                s_rpes = [float(ws.rpe) for ws in s_sets if ws.rpe is not None]
+                s_rpes = [float(ws.rpe) for ws in core_s_sets if ws.rpe is not None]
                 s_avg_rpe = (sum(s_rpes) / len(s_rpes)) if s_rpes else None
                 s_avg_reps = (sum(s_pos_reps) / len(s_pos_reps)) if s_pos_reps else 0.0
                 s_max_w = max(s_weights) if s_weights else 0.0
@@ -953,6 +998,7 @@ class FeatureExtractor:
                     exercise_code=str(ex.code),
                     exercise_name_vi=str(ex.name_vi or ex.code),
                     primary_muscles=primary_mats,
+                    secondary_muscles=secondary_mats,
                     equipment_type=eq_upper,
                     target_rep_min=max(1, int(rep_min or 8)),
                     target_rep_max=max(max(1, int(rep_min or 8)), int(rep_max or 12)),
