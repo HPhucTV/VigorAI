@@ -63,6 +63,18 @@ DEFAULT_AGE_YEARS = 25
 MIN_HISTORY_DAYS_FOR_ML = 3
 MAX_RECOMMENDATION_EXERCISES = 8
 SET_FATIGUE_UNIT = 0.11  # ~3 sets @ RPE 8.0 primary -> ~0.26; 9 sets -> ~0.79
+PRIMARY_MUSCLE_WEIGHT = 1.0
+SECONDARY_MUSCLE_WEIGHT = 0.5
+STABILIZER_MUSCLE_WEIGHT = 0.18
+ISOMETRIC_HOLD_CODES: frozenset[str] = frozenset(
+    {
+        "PLANK",
+        "SIDE_PLANK",
+        "WALL_SIT",
+        "HOLLOW_BODY_HOLD",
+        "L_SIT_HOLD",
+    }
+)
 
 FEATURE_NAMES: tuple[str, ...] = (
     "sleep_hours_last_night",
@@ -222,6 +234,8 @@ class ExerciseHistoryContext:
     last_avg_reps: float | None = None
     last_avg_rpe: float | None = None
     last_session_hit_target_reps: bool = False
+    is_time_based: bool = False
+    last_duration_seconds: int | None = None
 
 
 @dataclass
@@ -242,8 +256,24 @@ class ExtractedReadinessContext:
     current_weight_kg: float = DEFAULT_WEIGHT_KG
 
 
-def _session_load(session: WorkoutSession, working_sets: list[WorkoutSet]) -> float:
-    """Tinh tai buoi tap theo volume_kg (fallback tu cac hiep neu total_volume_kg == 0)."""
+def _session_duration_seconds(session: WorkoutSession) -> int:
+    """Lay thoi luong buoi tap (giay), uu tien duration_seconds, fallback tu completed_at - started_at."""
+    dur = int(getattr(session, "duration_seconds", 0) or 0)
+    if dur > 0:
+        return dur
+    st = _ensure_utc(getattr(session, "started_at", None))
+    en = _ensure_utc(getattr(session, "completed_at", None))
+    if st is not None and en is not None and en > st:
+        return int((en - st).total_seconds())
+    return 0
+
+
+def _session_load(
+    session: WorkoutSession,
+    working_sets: list[WorkoutSet],
+    exercises_by_id: dict[uuid.UUID, Exercise] | None = None,
+) -> float:
+    """Tinh tai buoi tap theo volume_kg (fallback reps / thoi gian cho bodyweight, isometric, cardio)."""
     vol = float(session.total_volume_kg or 0.0)
     if vol <= 0.0 and working_sets:
         vol = sum(
@@ -251,8 +281,39 @@ def _session_load(session: WorkoutSession, working_sets: list[WorkoutSet]) -> fl
             for s in working_sets
         )
     if vol <= 0.0 and working_sets:
-        # Buoi bodyweight khong co kg: tinh tai tuong doi theo so hiep * rep * 25
-        vol = sum(max(1, int(s.reps or 1)) * 25.0 for s in working_sets)
+        # Buoi bodyweight / isometric / cardio khong co kg
+        rep_or_dur_load = 0.0
+        zero_rep_sets = 0
+        for s in working_sets:
+            s_dur = int(getattr(s, "duration_seconds", 0) or 0)
+            s_reps = int(s.reps or 0)
+            if s_dur > 0:
+                rep_or_dur_load += s_dur * 12.0
+            elif s_reps > 0:
+                ex = (
+                    exercises_by_id.get(s.exercise_id)
+                    if exercises_by_id and getattr(s, "exercise_id", None) is not None
+                    else None
+                )
+                ex_code = str(ex.code).upper() if ex is not None and getattr(ex, "code", None) else ""
+                if ex_code in ISOMETRIC_HOLD_CODES and s_reps >= 15:
+                    rep_or_dur_load += s_reps * 12.0
+                else:
+                    rep_or_dur_load += s_reps * 25.0
+            else:
+                zero_rep_sets += 1
+        if zero_rep_sets == len(working_sets):
+            dur_sec = _session_duration_seconds(session)
+            if dur_sec > 0:
+                vol = min(dur_sec, 7200) * 1.5
+            else:
+                vol = len(working_sets) * 250.0
+        else:
+            vol = rep_or_dur_load
+    if vol <= 0.0 and not working_sets:
+        dur_sec = _session_duration_seconds(session)
+        if dur_sec > 0:
+            vol = min(dur_sec, 7200) * 1.5
     if vol <= 0.0:
         return 0.0
     rpes = [float(s.rpe) if s.rpe is not None else DEFAULT_RPE for s in working_sets]
@@ -261,18 +322,22 @@ def _session_load(session: WorkoutSession, working_sets: list[WorkoutSet]) -> fl
 
 
 def _muscle_involvement_from_exercise(exercise: Exercise | None) -> dict[str, float]:
-    """Lay ty trong tham gia 11 co dong tu bang `exercises` (primary=1.0, secondary=0.5)."""
+    """Lay ty trong tham gia 11 co dong tu bang `exercises` (primary=1.0, secondary=0.5, stabilizer=0.18)."""
     if exercise is None:
         return {}
     inv: dict[str, float] = {}
     for raw in (exercise.primary_muscles or []):
         mat = normalize_muscle_material(raw)
         if mat:
-            inv[mat] = max(inv.get(mat, 0.0), 1.0)
+            inv[mat] = max(inv.get(mat, 0.0), PRIMARY_MUSCLE_WEIGHT)
     for raw in (exercise.secondary_muscles or []):
         mat = normalize_muscle_material(raw)
-        if mat and mat not in inv:
-            inv[mat] = 0.5
+        if mat:
+            inv[mat] = max(inv.get(mat, 0.0), SECONDARY_MUSCLE_WEIGHT)
+    for raw in (getattr(exercise, "stabilizer_muscles", None) or []):
+        mat = normalize_muscle_material(raw)
+        if mat:
+            inv[mat] = max(inv.get(mat, 0.0), STABILIZER_MUSCLE_WEIGHT)
     return inv
 
 
@@ -598,7 +663,7 @@ class FeatureExtractor:
             dt_start_h = (now - s_start).total_seconds() / 3600.0
             dt_end_h = (now - s_end).total_seconds() / 3600.0
             w_sets = working_sets_by_session.get(s.id, [])
-            s_load = _session_load(s, w_sets)
+            s_load = _session_load(s, w_sets, exercises_by_id=exercises_by_id)
 
             if 0.0 <= dt_start_h <= 672.0:
                 chronic_total_load += s_load
@@ -672,6 +737,7 @@ class FeatureExtractor:
 
         # --- Lich su tung bai tap & giao an de sinh weight_recommendations ---
         latest_sets_by_ex: dict[uuid.UUID, list[WorkoutSet]] = {}
+        latest_session_by_ex: dict[uuid.UUID, WorkoutSession] = {}
         sorted_sessions = sorted(
             session_rows,
             key=lambda s: _ensure_utc(s.completed_at or s.started_at) or now,
@@ -685,6 +751,7 @@ class FeatureExtractor:
             for ex_id, ex_sets in seen_in_session.items():
                 if ex_id not in latest_sets_by_ex:
                     latest_sets_by_ex[ex_id] = ex_sets
+                    latest_session_by_ex[ex_id] = s
 
         exercise_contexts = self._build_exercise_contexts(
             target_date=t_date,
@@ -693,6 +760,7 @@ class FeatureExtractor:
             exercises_by_id=exercises_by_id,
             latest_sets_by_ex=latest_sets_by_ex,
             muscle_fatigue_map=muscle_fatigue_map,
+            latest_session_by_ex=latest_session_by_ex,
         )
 
         features = ReadinessFeatures12(
@@ -736,6 +804,7 @@ class FeatureExtractor:
         exercises_by_id: dict[uuid.UUID, Exercise],
         latest_sets_by_ex: dict[uuid.UUID, list[WorkoutSet]],
         muscle_fatigue_map: dict[str, float],
+        latest_session_by_ex: dict[uuid.UUID, WorkoutSession] | None = None,
     ) -> list[ExerciseHistoryContext]:
         iso_wd = target_date.isoweekday()  # 1=Mon .. 7=Sun (seed_demo_history convention)
         py_wd = target_date.weekday()  # 0=Mon .. 6=Sun fallback
@@ -787,32 +856,68 @@ class FeatureExtractor:
                 for m in (ex.primary_muscles or [])
                 if (mat := normalize_muscle_material(m)) is not None
             ]
+            ex_code_upper = str(ex.code).upper()
+            eq_upper = str(ex.equipment_type or "BARBELL").upper()
+            is_isometric = ex_code_upper in ISOMETRIC_HOLD_CODES
+
             last_sets = latest_sets_by_ex.get(ex_id, [])
             last_w: float | None = None
             last_reps: float | None = None
             last_rpe: float | None = None
+            last_dur_sec: int | None = None
             hit_target = False
+            positive_reps: list[int] = []
+            set_durs: list[int] = []
             if last_sets:
                 weights = [float(ws.weight_kg) for ws in last_sets if ws.weight_kg is not None]
                 reps_list = [int(ws.reps) for ws in last_sets if ws.reps is not None]
+                positive_reps = [r for r in reps_list if r > 0]
+                set_durs = [
+                    int(getattr(ws, "duration_seconds", 0) or 0)
+                    for ws in last_sets
+                    if int(getattr(ws, "duration_seconds", 0) or 0) > 0
+                ]
                 rpes = [float(ws.rpe) for ws in last_sets if ws.rpe is not None]
                 last_w = max(weights) if weights else None
                 last_reps = (sum(reps_list) / len(reps_list)) if reps_list else None
                 last_rpe = (sum(rpes) / len(rpes)) if rpes else None
-                hit_target = bool(reps_list) and (min(reps_list) >= rep_min)
+
+            all_zero_reps = bool(last_sets) and not positive_reps
+            if set_durs:
+                last_dur_sec = max(set_durs)
+            elif all_zero_reps and (is_isometric or eq_upper == "CARDIO"):
+                sess = (latest_session_by_ex or {}).get(ex_id)
+                sess_dur = _session_duration_seconds(sess) if sess is not None else 0
+                if sess_dur > 0:
+                    if is_isometric:
+                        last_dur_sec = max(15, min(180, int(round(sess_dur / max(1, len(last_sets))))))
+                    else:
+                        last_dur_sec = sess_dur
+            elif is_isometric and positive_reps and max(positive_reps) >= 15:
+                last_dur_sec = max(positive_reps)
+
+            is_time_based = is_isometric or (eq_upper == "CARDIO" and (all_zero_reps or bool(set_durs)))
+            if positive_reps:
+                hit_target = min(positive_reps) >= rep_min
+            elif all_zero_reps and (is_time_based or eq_upper in {"BODYWEIGHT", "BAND", "CARDIO"}):
+                hit_target = (last_dur_sec is None or last_dur_sec >= 20) and (
+                    last_rpe is None or last_rpe <= 8.5
+                )
 
             contexts.append(
                 ExerciseHistoryContext(
                     exercise_code=str(ex.code),
                     exercise_name_vi=str(ex.name_vi or ex.code),
                     primary_muscles=primary_mats,
-                    equipment_type=str(ex.equipment_type or "BARBELL").upper(),
+                    equipment_type=eq_upper,
                     target_rep_min=max(1, int(rep_min or 8)),
                     target_rep_max=max(max(1, int(rep_min or 8)), int(rep_max or 12)),
                     last_weight_kg=last_w,
                     last_avg_reps=last_reps,
                     last_avg_rpe=last_rpe,
                     last_session_hit_target_reps=hit_target,
+                    is_time_based=is_time_based,
+                    last_duration_seconds=last_dur_sec,
                 )
             )
 

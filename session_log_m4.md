@@ -19,6 +19,91 @@
 
 ---
 
+## Phiên M4-25 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`
+- **Mục tiêu phiên:** Thực hiện 2 nâng cấp nhỏ, tương thích ngược 100% cho **AI Model C (phân tích bài tập & gợi ý quá tải)** — không đổi DB schema, không đổi Mobile schema, không chạm `readiness_model_c.onnx`:
+  1. Bổ sung trọng số mỏi nhẹ cho `stabilizer_muscles` (`STABILIZER_MUSCLE_WEIGHT = 0.18`).
+  2. Xử lý chuẩn bài **`CARDIO` và isometric hold** (`PLANK`, `SIDE_PLANK`, `WALL_SIT`, `HOLLOW_BODY_HOLD`, `L_SIT_HOLD`) khi log theo thời gian (`reps == 0`) ở cả `_session_load`, `hit_target`, và `build_weight_recommendations`.
+- **Những file đã chỉnh sửa:**
+  - `backend/app/services/feature_extractor.py`:
+    - Thêm `PRIMARY_MUSCLE_WEIGHT=1.0`, `SECONDARY_MUSCLE_WEIGHT=0.5`, `STABILIZER_MUSCLE_WEIGHT=0.18`, `ISOMETRIC_HOLD_CODES`.
+    - Cập nhật `_muscle_involvement_from_exercise` cộng mỏi nhẹ cho `stabilizer_muscles` mà không hạ bậc cơ chính/phụ nếu trùng tên.
+    - Thêm `_session_duration_seconds`, mở rộng `_session_load(..., exercises_by_id=None)` tính tải theo thời lượng cho cardio/isometric khi `weight_kg=0, reps=0` (và cả buổi cardio không có set).
+    - Mở rộng `ExerciseHistoryContext` thêm `is_time_based: bool = False`, `last_duration_seconds: int | None = None`; theo dõi `latest_session_by_ex`; tính `hit_target` theo thời lượng (`>= 20s`) & `RPE <= 8.5` khi `reps=0`.
+  - `backend/app/services/ai_readiness_ml.py`: cập nhật `build_weight_recommendations` gợi ý đơn vị thời gian tự nhiên (`45s` / `50-55s` / `36s` cho hold `<= 180s`, `20 phút` / `22-25 phút` / `16 phút` cho cardio `> 180s`), dùng cue `"thời gian giữ (giây)"` hoặc `"thời gian / nhịp độ cardio"`, khóa `recommended_weight_kg = 0.0`, không dùng từ `"mức tạ"`.
+  - `backend/tests/test_ai_api.py`: thêm 2 test mới `test_model_c_stabilizer_muscles_light_fatigue_and_all_100_seed_coverage` và `test_model_c_cardio_and_isometric_zero_rep_time_based_recommendations`.
+- **Kết quả kiểm thử / KPI:**
+  - `pytest tests/test_ai_api.py -q` → **`62 passed in 19.22s`** (`0 failed`).
+  - `readiness_model_c.onnx` nguyên vẹn (`49,617` B, SHA-256 `ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`).
+  - `food_yolo_v1.onnx` nguyên vẹn (`44,958,290` B, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`).
+- **Quyết định kỹ thuật / Lưu ý:** Không sửa `session_log.md`, `mobile/`, DB migration, hay đẩy lên GitHub. Cần deploy backend mới (khi sẵn sàng) để 2 cải tiến này có hiệu lực trên Railway.
+
+---
+
+## Phiên M4-24 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10`, `T-M4-12`
+- **Mục tiêu phiên:** Thu thập ảnh thật đa nguồn (`cơm hộp xốp` Flickr + đồ uống), xây dựng bộ ảnh quang học chai nhựa PET rỗng `v33-empty-pet-synth` (`Warrior`/`ABBEN`/`Sting`/`Number 1`/`Cozy`/`Không Độ`/`C2`/`Tea+`/`Boncha` trong suốt cả cổ & đáy trên nền gỗ/vải tối xanh lá/bàn/gạch) & `v33-foam-synth`, khôi phục **`myfoodrepo-v28-clean` + `v26-real`**, thay KD `SmoothL1` bằng **Active-Cell Temperature-Scaled BCE KD (`BG_GRAD=0.0`)**, huấn luyện **`v3.3-P1-KD`** (5 epochs trên Colab Tesla T4 `vubuffban12345@gmail.com`) và kiểm định bằng `eval_and_gate_v33.py`.
+- **Dữ liệu bổ sung (`model_b_v33_delta.zip`, `456,076,920` B / `434.95 MB`, SHA-256 `9b4c50f7c583bca4861deaf93299d701d17292ef0be2e05a6dcd2bf1d144e24b`, `6,055` ảnh, `bad_lbl=0`, tự loại `1` ảnh dHash gần trùng):**
+  - Khôi phục `myfoodrepo-v28-clean` (`2,939 train / 841 val`) & `v26-real` (`1,516 train / 471 val`) từ `model_b_v24`.
+  - Ảnh thật đã audit mắt: `v33-real-foam` (`39 train / 7 val` hộp xốp trắng + cơm tấm sườn Flickr), `v33-real-drinks` (`3 train`: `Sting`×2, trà đóng chai×1). *(Bing VN trả nhiều nhiễu, Openverse `429`, Tiki `403`; `image-generator` chạm quota `429`.)*
+  - Ảnh synth đã audit mắt (sau sửa 5 lỗi lon nhôm/Aquafina Soda/banner Vietcoco/lỗ chữ Cozy/khung vuông hộp xốp): `v33-empty-pet-synth` (`131 train / 24 val`), `v33-foam-synth` (`72 train / 12 val`).
+  - **2 ảnh holdout mới của người dùng (KHÔNG đưa vào train):** `media_1798564930597_6a4e6896.jpg` (`FOAM_NEW`) & `media_1798565144728_8c742f74.jpg` (`ABBEN_EMPTY`).
+- **Kết quả huấn luyện Colab (`vigorai_model_b_v3_3.zip`, `471,770,136` B, SHA-256 `35bbbb4c739f5c5db9f11c4a1ff3d52c533c9366874ee29538e49e37bfef89ce`):**
+  - Sửa lỗi gốc KD: `SMOKE2_BG_GRAD=0.0000000000`, `[KD step=1] kd_cls=0.3988 kd_box=0.1688 n_act=442` (giảm mạnh từ `2.4859` của `v3.2`).
+  - Mix: `34,824` train (`anchor=29,268`, `target=5,556 / 16.0%`, `mfr28_eff=1,890`, `v26real_eff=1,516`, `takeaway_eff=1,761`, `v33foam_eff=348`, `v33drink_eff=455`, `v31_eff=1,466`) / `11,449` val.
+  - Val curve (`results.csv`): `0.86898 → 0.87925 → 0.88185 → 0.88456 → 0.88650 (P=0.89801, R=0.81863)`.
+- **Kết quả kiểm định nghiêm ngặt (`eval_and_gate_v33.py`, `17` ứng viên Stage A, `2` ứng viên Stage B):**
+  - **Đột phá đạt `17/17` ứng viên:** **`ABBEN_EMPTY = PASS`** (`DRINK_ENERGY 0.382–0.878`, so với `v2.8` sai `DRINK_MINERAL_WATER 0.335`) và **`FOAM_NEW = PASS`**!
+  - **`v33_best`:** `new3 = 3/2` (**`JPEG=3/3`, `PNG=2/3`**: `Cozy_hand 0.855/0.880`, `Cozy_desk 0.670/0.531`, `Warrior_empty 0.224/0.142`), `P1-REAL-VAL = 17/23 (top1=16/23)`, `v24=3/3`, `v23=5/5`, `h25=48/59`, `h26=43/66`, `h27=34/80`, `real232=146/232`, `FOAM_OLD=False`, `Revive` sai (`DRINK_MILK_CARTON 0.559`).
+  - **`v33_last` (ep4):** `FOAM_OLD=PASS` (`card: WHITE_RICE 0.481, BBQ_GRILLED_MEAT 0.453` | `wide: WHITE_RICE 0.350`), `ABBEN=0.712`, `new3=2/1`.
+  - **`v33_epoch2`:** `FOAM_OLD=PASS` (`wide: GRILLED_CHICKEN_BREAST 0.341, WHITE_RICE 0.340`), `ABBEN=0.620`, `new3=2/2` (`Warrior_empty 0.337/0.325` PASS!), `P1=17/23 (top1=14/23)`, `real232=135/232`, `Revive` sai (`DRINK_MILK_CARTON 0.464`).
+  - **`x31e2v28_45_35_20`:** `FOAM_OLD=PASS` (`wide: WHITE_RICE 0.638, BBQ_GRILLED_MEAT 0.451`), `ABBEN=0.836`, `new3=1/1`.
+- **Quyết định an toàn & kiểm thử:**
+  - **`TIER_3_RESTORED_V28`** — chưa promote `v3.3` vì chưa có 1 checkpoint duy nhất vượt đồng thời `Revive` + `new3=3/3` + `FOAM_OLD=PASS` + `real232>=156`/`h27>=41`. Tự động khôi phục local `food_yolo_v1.onnx` về **`yolov8s-gymfood-v2.8`** (`44,958,290` B, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`) và giữ nguyên **live Railway Production** trên **`yolov8s-gymfood-v2.8`**.
+  - `readiness_model_c.onnx` nguyên vẹn (`49,617` B, SHA-256 `ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`).
+  - `pytest tests/test_ai_api.py -q` → **`60 passed in 23.55s`**.
+- **Bước tiếp theo đề xuất:** (1) Bảo vệ riêng replay cho `DRINK_SPORTS_ISOTONIC` (`Revive`) + kiểm tra **chọn checkpoint tốt hơn giữa `v33_last`/`v33_best`/`v31_ep2`/`v28` bằng quét soup tinh hơn** (`x31e2_v33last_*` / `v28` 25–40%), hoặc (2) chạy **1 vòng ngắn `v3.4` (2–3 epoch)** giữ `v33_last` (`FOAM=PASS, ABBEN=0.712`) làm base + replay `DRINK_SPORTS_ISOTONIC` & `mfr/h27`!
+
+---
+
+## Phiên M4-23 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10`, `T-M4-12`
+- **Mục tiêu phiên:** Chạy hoàn tất **Model B `v3.2-P1-KD`** (4 epoch non-mosaic selective `v2.8` KD với `takeaway-box-v27-clean` ×3, `v28-snack-protein-clean` ×2, `v31-p1-drinks-{real,synth}`, loại `myfoodrepo-v29-clean` & `v30-r3-delta`) trên Colab Tesla T4 (`vucoco1234@gmail.com`), chạy cổng kiểm định nghiêm ngặt `eval_and_gate_v32.py` (16 ứng viên + soup chéo với `v31_epoch2`).
+- **Kết quả huấn luyện Colab (`vigorai_model_b_v3_2.zip`, `471,755,346` B, SHA-256 `1900b5e997c3ba140adce63d6df978873843a86a1621eb5e46777f1cf70908f2`):**
+  - Mix dữ liệu: `34,325` train (`anchor=28,297`, `target=6,028 / 17.6%`, `takeaway_eff=2,585`, `v28snack_eff=548`, `v31_real_eff=650`, `v31_synth_eff=1,582`) / `10,094` val; KD `lam_cls=0.40, lam_box=0.12`, `[KD step=1] kd_cls=2.4859 kd_box=0.2809`.
+  - Val curve (`results.csv`): `ep1 mAP50=0.89794` → `ep2 mAP50=0.90169 (P=0.90091, R=0.83881)` → `ep3 mAP50=0.89871` → `ep4 mAP50=0.90136 (mAP50-95=0.79150, P=0.89542, R=0.84286)`.
+- **Kết quả kiểm định nghiêm ngặt (`eval_and_gate_v32.py`, `16` ứng viên Stage A, `3` ứng viên Stage B):**
+  - **Stage A (`new3` JPEG85/PNG):** `sa3 = 0`. Cao nhất là `v32_best`, `v32_last`, `v32_epoch3` đều đạt **`2/2`** (`Cozy_hand` `DRINK_BOTTLED_TEA 0.607/0.648`, `Cozy_desk` `DRINK_BOTTLED_TEA 0.716/0.312`, `Warrior_empty` miss — logit `DRINK_ENERGY` còn `0.100/0.108` dưới `DRINK_MINERAL_WATER 0.433/0.425`). Các bản blend `bi_*`, `tri27_*`, `x31e2*` chỉ đạt `0/0`–`1/1`.
+  - **Stage B (`v32_best` / `v32_last` / `v32_epoch3`):**
+    - **`P1-REAL-VAL` (`23` ảnh thật chưa từng thấy):** giữ vững **`hit=19/23 (top1=15/23)`** (`COFFEE_MILK_TEA 4/5`, `DRINK_BOTTLED_TEA 4/5`, `DRINK_ENERGY 5/6 [top1=5]`, `FRUIT_JUICE_SMOOTHIE 6/7 [top1=5]`), vượt xa `v2.8` (`10/23`).
+    - **Regression gate:** `v24=3/3` (JPEG/PNG), `v15=6/6 (e5=5/5)`, `v21=5/5`, `v22=3/4`, `v23=4/3`, **`u24=20/24`**, `h25=48/59`, `h26=44/66`, **`h27=34/80`**, **`real232=148/232`**.
+    - **`FOAM=False`:** `card_nopill` PASS (`WHITE_RICE 0.384`), nhưng **`wide` trả rỗng `[]`** (đã hết lỗi nhận nhầm `GREEN_SALAD` như `v3.1`, nhưng tụt dưới ngưỡng `conf`).
+- **Quyết định an toàn & kiểm thử:**
+  - **`TIER_3_RESTORED_V28`** — không promote `v3.2`, tự động khôi phục local `food_yolo_v1.onnx` về **`yolov8s-gymfood-v2.8`** (`44,958,290` B, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`) và **giữ nguyên live Railway Production trên `yolov8s-gymfood-v2.8`**.
+  - `readiness_model_c.onnx` nguyên vẹn (`49,617` B, SHA-256 `ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`).
+  - `pytest tests/test_ai_api.py -q` → **`60 passed in 5.44s`**.
+- **Bước tiếp theo đề xuất:**
+  1. Thu thập ảnh chụp thật đa góc độ cho **chai rỗng/nhựa trong suốt** (`Warrior`, `Cozy`, `Trà Xanh Không Độ`) và **hộp xốp cơm mang đi** (`wide` crop) từ người dùng để thay thế ảnh synth.
+  2. Thử nghiệm riêng: (a) quét thêm ngưỡng/Stage B trên các điểm soup giữa `v31_epoch2` (`new3=3/3`) và `v28` với `conf` đánh giá riêng cho `FOAM wide`, hoặc (b) train lại `v3.3` với replay mạnh hơn cho `h27`/`takeaway-box` (`conf` margin) + bổ sung ảnh thật chai nhựa rỗng.
+
+---
+
+## Phiên M4-22 — 2026-12-29 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10`, `T-M4-12`
+- **Mục tiêu phiên:** Hoàn tất thu thập & xây dựng bộ dữ liệu **Ưu tiên 1 (`v3.1-P1-KD`)** cho 4 lớp đồ uống yếu (`DRINK_BOTTLED_TEA`, `DRINK_ENERGY`, `FRUIT_JUICE_SMOOTHIE`, `COFFEE_MILK_TEA`), train 5 epoch selective `v2.8` KD distillation trên Tesla T4 Colab, kiểm định nghiêm ngặt, đồng bộ S3 và nâng cấp live **Railway Production (`vigorai-api` + `vigorai-production`)** từ `v2.7` → **`yolov8s-gymfood-v2.8`** (kèm xác minh `readiness_model_c.onnx`).
+- **Dữ liệu Priority-1 (`model_b_v31_p1_delta.zip`, `43,499,996` B, SHA-256 `538b5e9a...`, zero-leakage):**
+  - `v31-p1-drinks-real` (`153` ảnh thật đã lọc sạch 3 vòng): `COFFEE_MILK_TEA=54`, `FRUIT_JUICE_SMOOTHIE=42`, `DRINK_ENERGY=38`, `DRINK_BOTTLED_TEA=19` (đã loại bỏ banner Tiki, hộp trà khô, đồ thị infographic, ly trà đá hở, xe máy/nhiễu).
+  - `v31-p1-drinks-synth` (`390` ảnh bù lỗ hổng, không dính Nutriboost trong `FRUIT_JUICE_SMOOTHIE`): `DRINK_BOTTLED_TEA=150`, `DRINK_ENERGY=120`, `FRUIT_JUICE_SMOOTHIE=80`, `COFFEE_MILK_TEA=40` (`19` ly thương hiệu VN thật Highlands/Phúc Long/Mixue/Katinat + biến thể; `4` ảnh mẫu AI siêu thật + nền gỗ thật `v30_real_wood_bgs` với nhựa PET trong suốt).
+- **Kết quả thực nghiệm `v3.1-P1-KD` (Colab Tesla T4, `28,491` train / `10,156` val, `val mAP50: 0.8863 -> 0.8985`):**
+  - **Đột phá lớn ở nhóm đồ uống Ưu tiên 1:**
+    - **`v31_epoch2` là model đầu tiên đạt `new3 = 3/3` (cả JPEG85 & PNG):** `Cozy_hand` `DRINK_BOTTLED_TEA 0.746/0.784`, `Cozy_desk` `DRINK_BOTTLED_TEA 0.420/0.579`, `Warrior_empty` `DRINK_ENERGY 0.587/0.487`.
+    - **Tập ảnh thật chưa từng thấy `v31-p1-drinks-real/val` (`23` ảnh):** `v2.8` chỉ đạt `hit=10/23` (`top1=8/23`) → **`v3.1` (`best`/`epoch2`) tăng gần gấp đôi lên `hit=19/23` (`top1=17/23`)**.
+  - **Lý do chưa promote `v3.1` (giữ nghiêm cổng an toàn):** Toàn bộ `v3.1` và `23` tổ hợp simplex soup (`v31_epoch2`, `v31_best`, `r4_best`, `v28`, `v27`) đều tụt `FOAM=False` (`wide` nhận `GREEN_SALAD 0.311–0.346`, `card_nopill` vẫn đúng `BBQ_GRILLED_MEAT + WHITE_RICE`) và `real232 = 146–151/232` (thấp hơn `v2.8` `156/229`).
+- **Triển khai Railway Production (`yolov8s-gymfood-v2.8`):**
+  - **Dọn S3 (`gym3d-assets-5d0aytya2fro`):** Xóa `12` file zip tạm cũ `datasets/model_b_v4..v13_colab.zip` (giải phóng **`13.83 GB`**, còn `141` objects / `1,461.08 MB`, giữ nguyên `exercises/*.glb`, `releases/`, `readiness_model_c.onnx`).
+  - **Đồng bộ S3:** Upload `ai_models/food_yolo_v1.onnx` (`44,958,290` B, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`) và xác minh `ai_models/readiness_model_c.onnx` (`49,617` B, SHA-256 `ec850003...`).
+  - **Cập nhật env & Deploy:** Đặt `VIGOR_FOOD_MODEL_SHA256` & `VIGOR_FOOD_MODEL_VERSION=yolov8s-gymfood-v2.8` trên `vigorai-api`; `railway up` deployment **`f88f43a6-f7b9-4a5c-af1c-84c85fce105f`** đạt **`SUCCESS`**.
+  - **Live HTTPS Smoke-Test (CẢ 2 URL):** `vigorai-api-production.up.railway.app` & `vigorai-production.up.railway.app` đều trả `/healthz` `200`, `model_version="yolov8s-gymfood-v2.8"`, `136/136` lớp, `onnxruntime`, `stub_fallback_enabled=false`, `/readiness-and-overload` `401` (no JWT); `food-analyze`: **`v24=3/3`**, **`FOAM wide=PASS`** (`WHITE_RICE 0.718`, `BBQ_GRILLED_MEAT 0.607`), `latency=199–711 ms (avg 337 ms)`. *(Chẩn đoán `new3` trên `v2.8` còn `0/3`, do đó bước tiếp theo nên khóa `takeaway-box-v27-clean` replay mạnh hơn + giữ `v31` delta cho `v3.2`.)*
+- **Kiểm thử local:** `pytest tests/test_ai_api.py -q` → **`60 passed in 5.90s`**; không sửa `session_log.md`, `mobile/`, `readiness_model_c.onnx`.
+
+---
+
 ## Phiên M4-21 — 2026-12-22 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-10`, `T-M4-12` (`[x]`)
 - **Mục tiêu phiên:** Nâng cấp **AI Model B lên `yolov8s-gymfood-v2.7` (`136/136` lớp hoạt động)** để sửa triệt để lỗi nhận diện sai hộp xốp cơm mang đi thực tế (`media_1797840011659_7359a3c1.jpg`: `v2.6` nhận nhầm `Bánh bao 32%` / `ICE_CREAM_DESSERT 33–57%`), tăng cường **28 lớp yếu (`AP@0.5 < 0.78`)** bằng ảnh chụp điện thoại thật và món Việt thật, vượt toàn bộ cổng kiểm thử và deploy live lên **Railway Production (`vigorai-api`)**.
 - **Những file đã tạo / chỉnh sửa:**

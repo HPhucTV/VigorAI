@@ -425,8 +425,14 @@ class ReadinessMlService:
             is_lower = any(m in LOWER_BODY_MATERIALS for m in ex.primary_muscles)
             step_kg = 5.0 if is_lower else 2.5
             base_w = 0.0 if is_non_weighted else float(ex.last_weight_kg or 0.0)
+            is_time_based = bool(getattr(ex, "is_time_based", False))
+            last_dur = getattr(ex, "last_duration_seconds", None)
             eq_upper = str(ex.equipment_type or "").upper()
-            if eq_upper == "BAND":
+            if is_time_based and eq_upper == "CARDIO":
+                non_weighted_cue = "thời gian / nhịp độ cardio"
+            elif is_time_based:
+                non_weighted_cue = "thời gian giữ (giây)"
+            elif eq_upper == "BAND":
                 non_weighted_cue = "cường độ dây kháng lực / số lần lặp"
             elif eq_upper == "CARDIO":
                 non_weighted_cue = "nhịp độ cardio / số lần lặp"
@@ -434,13 +440,31 @@ class ReadinessMlService:
                 non_weighted_cue = "số reps"
 
             rep_range = f"{ex.target_rep_min}-{ex.target_rep_max}"
+            if is_time_based and last_dur is not None and last_dur > 0:
+                if last_dur <= 180:
+                    dur_maintain = f"{last_dur}s"
+                    dur_deload = f"{max(10, int(round(last_dur * 0.8)))}s"
+                    dur_increase = f"{last_dur + 5}-{last_dur + 10}s"
+                else:
+                    base_min = max(3, int(round(last_dur / 60.0)))
+                    dur_maintain = f"{base_min} phút"
+                    dur_deload = f"{max(3, int(round(base_min * 0.8)))} phút"
+                    dur_increase = f"{base_min + 2}-{base_min + 5} phút"
+                rep_range = dur_maintain
+            else:
+                dur_deload = None
+                dur_increase = None
+
             if readiness_score < deload_readiness or ex_fatigue > deload_fatigue or acwr > deload_acwr:
                 action = "DELOAD"
                 if is_non_weighted:
                     rec_w = 0.0
-                    low_r = max(1, int(round(ex.target_rep_min * 0.8)))
-                    high_r = max(low_r, int(round(ex.target_rep_max * 0.8)))
-                    rep_range = f"{low_r}-{high_r}"
+                    if dur_deload is not None:
+                        rep_range = dur_deload
+                    else:
+                        low_r = max(1, int(round(ex.target_rep_min * 0.8)))
+                        high_r = max(low_r, int(round(ex.target_rep_max * 0.8)))
+                        rep_range = f"{low_r}-{high_r}"
                 else:
                     rec_w = _round_half_kg(base_w * 0.875) if base_w > 0.0 else 0.0
                 if acwr > deload_acwr:
@@ -482,7 +506,10 @@ class ReadinessMlService:
                 rpe_txt = f"{ex.last_avg_rpe:.1f}" if ex.last_avg_rpe is not None else "ổn định"
                 if is_non_weighted:
                     rec_w = 0.0
-                    rep_range = f"{ex.target_rep_min + 1}-{ex.target_rep_max + 2}"
+                    if dur_increase is not None:
+                        rep_range = dur_increase
+                    else:
+                        rep_range = f"{ex.target_rep_min + 1}-{ex.target_rep_max + 2}"
                     reason = (
                         f"Cơ {primary_label} đã hồi phục {recovery_pct}% và buổi trước "
                         f"đạt RPE {rpe_txt}, thử tăng nhẹ {non_weighted_cue}."

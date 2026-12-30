@@ -1566,6 +1566,237 @@ def test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio():
                     assert rec["recommended_weight_kg"] == 52.5, rec
 
 
+def test_model_c_stabilizer_muscles_light_fatigue_and_all_100_seed_coverage():
+    import asyncio
+    import uuid
+    from datetime import datetime, timedelta, timezone
+    from app.db.seed_catalog_and_exercises import EXERCISES_SEED
+    from app.models.entities import DailyHealthLog, Exercise, WorkoutRoutine, WorkoutSession, WorkoutSet
+    from app.services.feature_extractor import (
+        PRIMARY_MUSCLE_WEIGHT,
+        SECONDARY_MUSCLE_WEIGHT,
+        STABILIZER_MUSCLE_WEIGHT,
+        FeatureExtractor,
+        _muscle_involvement_from_exercise,
+        normalize_muscle_material,
+    )
+
+    # 1) All 100 seeded exercises have clean stabilizer_muscles mapping
+    for item in EXERCISES_SEED:
+        for m in (item.get("stabilizer_muscles") or []):
+            assert normalize_muscle_material(m) is not None, f"{item['code']} stabilizer la: {m}"
+
+    # 2) Direct involvement weights & overlap never downgrades primary/secondary
+    ex_overlap = Exercise(
+        id=uuid.uuid4(),
+        code="BARBELL_SQUAT",
+        name_vi="Squat tạ đòn",
+        name_en="Barbell Squat",
+        equipment_type="BARBELL",
+        primary_muscles=["Mat_Muscle_Quads"],
+        secondary_muscles=["Mat_Muscle_Hamstrings"],
+        stabilizer_muscles=["Mat_Muscle_Abs_Core", "Mat_Muscle_Quads", "Mat_Muscle_Hamstrings"],
+        model_3d_glb_url="clips/squat.glb",
+        asset_checksum="abc",
+    )
+    inv = _muscle_involvement_from_exercise(ex_overlap)
+    assert inv["Mat_Muscle_Quads"] == PRIMARY_MUSCLE_WEIGHT
+    assert inv["Mat_Muscle_Hamstrings"] == SECONDARY_MUSCLE_WEIGHT
+    assert inv["Mat_Muscle_Abs_Core"] == STABILIZER_MUSCLE_WEIGHT == pytest.approx(0.18)
+
+    # 3) End-to-end fatigue ordering in FeatureExtractor
+    user = _make_demo_user()
+    now = datetime.now(timezone.utc)
+    today = now.date()
+    sid = uuid.uuid4()
+    daily = [
+        DailyHealthLog(
+            id=uuid.uuid4(), user_id=user.id, log_date=today - timedelta(days=i),
+            steps_count=8000, water_ml=2500, target_water_ml=2500, sleep_hours=7.5,
+        )
+        for i in range(5)
+    ]
+    sess = WorkoutSession(
+        id=sid, user_id=user.id, session_title="Leg Day",
+        started_at=now - timedelta(hours=13), completed_at=now - timedelta(hours=12),
+        duration_seconds=3600, total_volume_kg=3000.0, status="COMPLETED",
+    )
+    w_sets = [
+        WorkoutSet(
+            id=uuid.uuid4(), session_id=sid, exercise_id=ex_overlap.id,
+            set_number=i + 1, set_type="NORMAL", weight_kg=100.0, reps=10, rpe=8.0,
+            completed_at=now - timedelta(hours=12),
+        )
+        for i in range(3)
+    ]
+    fake_db = _FakeReadinessAsyncSession(
+        user=user, daily=daily, bio=[], meals=[],
+        sessions=[sess], sets=w_sets, routines=[], routine_exercises=[],
+        exercises=[ex_overlap],
+    )
+    ctx = asyncio.run(FeatureExtractor().extract_context(user.id, fake_db, user=user, now_utc=now))
+    fmap = ctx.muscle_fatigue_map
+    assert 0.0 < fmap["Mat_Muscle_Abs_Core"] < fmap["Mat_Muscle_Hamstrings"] < fmap["Mat_Muscle_Quads"]
+
+
+def test_model_c_cardio_and_isometric_zero_rep_time_based_recommendations():
+    import asyncio
+    import uuid
+    from datetime import date, datetime, timedelta, timezone
+    from app.models.entities import DailyHealthLog, Exercise, RoutineExercise, WorkoutRoutine, WorkoutSession, WorkoutSet
+    from app.services.ai_readiness_ml import ReadinessMlService
+    from app.services.feature_extractor import (
+        ExtractedReadinessContext,
+        FeatureExtractor,
+        ReadinessFeatures12,
+        _session_load,
+        empty_fatigue_map,
+    )
+
+    user = _make_demo_user()
+    now = datetime.now(timezone.utc)
+    today = now.date()
+
+    ex_plank = Exercise(
+        id=uuid.uuid4(), code="PLANK", name_vi="Plank", name_en="Plank",
+        equipment_type="BODYWEIGHT", primary_muscles=["Mat_Muscle_Abs_Core"],
+        secondary_muscles=["Mat_Muscle_Shoulders"], stabilizer_muscles=[],
+        model_3d_glb_url="clips/plank.glb", asset_checksum="p1",
+    )
+    ex_cardio = Exercise(
+        id=uuid.uuid4(), code="JUMP_ROPE", name_vi="Nhảy dây", name_en="Jump Rope",
+        equipment_type="CARDIO", primary_muscles=["Mat_Muscle_Calves"],
+        secondary_muscles=["Mat_Muscle_Shoulders"], stabilizer_muscles=["Mat_Muscle_Abs_Core"],
+        model_3d_glb_url="clips/jump_rope.glb", asset_checksum="c1",
+    )
+    ex_plank_hard = Exercise(
+        id=uuid.uuid4(), code="SIDE_PLANK", name_vi="Side Plank", name_en="Side Plank",
+        equipment_type="BODYWEIGHT", primary_muscles=["Mat_Muscle_Abs_Core"],
+        secondary_muscles=[], stabilizer_muscles=[],
+        model_3d_glb_url="clips/side_plank.glb", asset_checksum="p2",
+    )
+
+    sid_plank = uuid.uuid4()
+    sid_cardio = uuid.uuid4()
+    sid_hard = uuid.uuid4()
+    s_plank = WorkoutSession(
+        id=sid_plank, user_id=user.id, session_title="Core Hold",
+        started_at=now - timedelta(hours=72), completed_at=now - timedelta(hours=72) + timedelta(seconds=135),
+        duration_seconds=135, total_volume_kg=0.0, status="COMPLETED",
+    )
+    s_cardio = WorkoutSession(
+        id=sid_cardio, user_id=user.id, session_title="Cardio 20m",
+        started_at=now - timedelta(hours=48), completed_at=now - timedelta(hours=48) + timedelta(seconds=1200),
+        duration_seconds=1200, total_volume_kg=0.0, status="COMPLETED",
+    )
+    s_hard = WorkoutSession(
+        id=sid_hard, user_id=user.id, session_title="Hard Side Plank",
+        started_at=now - timedelta(hours=24), completed_at=now - timedelta(hours=24) + timedelta(seconds=120),
+        duration_seconds=120, total_volume_kg=0.0, status="COMPLETED",
+    )
+    sets_plank = [
+        WorkoutSet(
+            id=uuid.uuid4(), session_id=sid_plank, exercise_id=ex_plank.id,
+            set_number=i + 1, set_type="NORMAL", weight_kg=0.0, reps=0, rpe=7.0,
+            completed_at=now - timedelta(hours=72),
+        )
+        for i in range(3)
+    ]
+    sets_cardio = [
+        WorkoutSet(
+            id=uuid.uuid4(), session_id=sid_cardio, exercise_id=ex_cardio.id,
+            set_number=1, set_type="NORMAL", weight_kg=0.0, reps=0, rpe=7.0,
+            completed_at=now - timedelta(hours=48),
+        )
+    ]
+    sets_hard = [
+        WorkoutSet(
+            id=uuid.uuid4(), session_id=sid_hard, exercise_id=ex_plank_hard.id,
+            set_number=1, set_type="NORMAL", weight_kg=0.0, reps=0, rpe=9.5,
+            completed_at=now - timedelta(hours=24),
+        )
+    ]
+
+    # _session_load uses session duration cleanly for zero-rep cardio
+    assert _session_load(s_cardio, sets_cardio, {ex_cardio.id: ex_cardio}) > 1000.0
+    assert _session_load(s_plank, sets_plank, {ex_plank.id: ex_plank}) > 100.0
+
+    daily = [
+        DailyHealthLog(
+            id=uuid.uuid4(), user_id=user.id, log_date=today - timedelta(days=i),
+            steps_count=8500, water_ml=2500, target_water_ml=2500, sleep_hours=8.0,
+        )
+        for i in range(5)
+    ]
+    routine = WorkoutRoutine(
+        id=uuid.uuid4(), user_id=user.id, name="Core & Cardio",
+        split_type="CUSTOM", scheduled_weekdays=[today.isoweekday()], is_template=False,
+    )
+    re_list = [
+        RoutineExercise(id=uuid.uuid4(), routine_id=routine.id, exercise_id=ex_plank.id, order_index=0, target_sets=3, target_rep_min=30, target_rep_max=60),
+        RoutineExercise(id=uuid.uuid4(), routine_id=routine.id, exercise_id=ex_cardio.id, order_index=1, target_sets=1, target_rep_min=1, target_rep_max=1),
+        RoutineExercise(id=uuid.uuid4(), routine_id=routine.id, exercise_id=ex_plank_hard.id, order_index=2, target_sets=1, target_rep_min=30, target_rep_max=60),
+    ]
+    fake_db = _FakeReadinessAsyncSession(
+        user=user, daily=daily, bio=[], meals=[],
+        sessions=[s_plank, s_cardio, s_hard], sets=sets_plank + sets_cardio + sets_hard,
+        routines=[routine], routine_exercises=re_list,
+        exercises=[ex_plank, ex_cardio, ex_plank_hard],
+    )
+    ctx = asyncio.run(FeatureExtractor().extract_context(user.id, fake_db, user=user, now_utc=now))
+    by_code = {ec.exercise_code: ec for ec in ctx.exercise_contexts}
+
+    assert by_code["PLANK"].is_time_based is True
+    assert by_code["PLANK"].last_duration_seconds == 45  # 135s / 3 sets
+    assert by_code["PLANK"].last_session_hit_target_reps is True
+
+    assert by_code["JUMP_ROPE"].is_time_based is True
+    assert by_code["JUMP_ROPE"].last_duration_seconds == 1200  # 20 min
+    assert by_code["JUMP_ROPE"].last_session_hit_target_reps is True
+
+    assert by_code["SIDE_PLANK"].is_time_based is True
+    assert by_code["SIDE_PLANK"].last_session_hit_target_reps is False  # RPE 9.5 > 8.5
+
+    svc = ReadinessMlService()
+    # High readiness -> INCREASE with time units (no kg wording!)
+    hi_ctx = ExtractedReadinessContext(
+        user_id=str(user.id), target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=10, completed_workouts_28d=5,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.0, target_muscle_fatigue_raw=0.10),
+        muscle_fatigue_map={k: 0.10 for k in empty_fatigue_map()},
+        exercise_contexts=ctx.exercise_contexts,
+    )
+    hi_recs = {r["exercise_code"]: r for r in svc.build_weight_recommendations(hi_ctx, 88.0)}
+    assert hi_recs["PLANK"]["action"] == "INCREASE"
+    assert hi_recs["PLANK"]["recommended_weight_kg"] == 0.0
+    assert hi_recs["PLANK"]["recommended_reps"] == "50-55s"
+    assert "thời gian giữ" in hi_recs["PLANK"]["reason"].lower()
+    assert "mức tạ" not in hi_recs["PLANK"]["reason"].lower()
+
+    assert hi_recs["JUMP_ROPE"]["action"] == "INCREASE"
+    assert hi_recs["JUMP_ROPE"]["recommended_weight_kg"] == 0.0
+    assert hi_recs["JUMP_ROPE"]["recommended_reps"] == "22-25 phút"
+    assert "mức tạ" not in hi_recs["JUMP_ROPE"]["reason"].lower()
+
+    assert hi_recs["SIDE_PLANK"]["action"] == "MAINTAIN"
+
+    # Low readiness -> DELOAD with time units
+    lo_ctx = ExtractedReadinessContext(
+        user_id=str(user.id), target_date=date(2026, 12, 30), is_new_user=False,
+        history_days_count=10, completed_workouts_28d=5,
+        features=ReadinessFeatures12(acute_chronic_workload_ratio=1.7, target_muscle_fatigue_raw=0.75),
+        muscle_fatigue_map={k: 0.75 for k in empty_fatigue_map()},
+        exercise_contexts=ctx.exercise_contexts,
+    )
+    lo_recs = {r["exercise_code"]: r for r in svc.build_weight_recommendations(lo_ctx, 40.0)}
+    assert lo_recs["PLANK"]["action"] == "DELOAD"
+    assert lo_recs["PLANK"]["recommended_weight_kg"] == 0.0
+    assert lo_recs["PLANK"]["recommended_reps"] == "36s"
+    assert lo_recs["JUMP_ROPE"]["action"] == "DELOAD"
+    assert lo_recs["JUMP_ROPE"]["recommended_weight_kg"] == 0.0
+    assert lo_recs["JUMP_ROPE"]["recommended_reps"] == "16 phút"
+
+
 # --------------------------------------------------------------------------- #
 # Kiem thu tich hop ONNX Runtime that (chay khi co file food_yolo_v1.onnx)
 # --------------------------------------------------------------------------- #
