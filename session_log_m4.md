@@ -19,6 +19,23 @@
 
 ---
 
+## Phiên M4-27 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`
+- **Mục tiêu phiên:** Tinh chỉnh `compute_overload_step_kg` và `ISOLATION_CODE_TOKENS` sát kệ tạ phòng gym thực tế hệ mét Việt Nam, sửa 2 bài cô lập bị sót, loại bỏ hoàn toàn bước nhảy ảo `+1.5 kg`, và đặt ngưỡng tăng tạ an toàn hơn cho cả `100` bài tập seed (60 bài có tạ).
+- **Những file đã chỉnh sửa:**
+  - `backend/app/services/ai_readiness_ml.py`:
+    - Bổ sung `"STRAIGHT_ARM"` và `"CRUNCH"` vào `ISOLATION_CODE_TOKENS` (bao phủ `STRAIGHT_ARM_CABLE_PULLDOWN`, `CABLE_CRUNCH`).
+    - Thêm `SLOW_UPPER_BARBELL_TOKENS` (`OVERHEAD_PRESS`, `UPRIGHT_ROW`) và `HEAVY_SLED_MACHINE_CODES` (`LEG_PRESS`, `HACK_SQUAT_MACHINE`).
+    - Căn chỉnh lại `compute_overload_step_kg(...)` theo từng dụng cụ: `KETTLEBELL` (`+2/+4 kg`), `DUMBBELL` (`+1/+2 kg`, bỏ hoàn toàn `.5 kg`), `CABLE` (`+1/+2.5 kg`, bỏ `+1.5 kg`), `MACHINE` (`+1/+2.5 kg` cho cô lập/upper, `+1/+2.5/+5/+10 kg` cho đạp chân nặng), `BARBELL` (`+1/+2.5/+5 kg` đối xứng 2 bên, giữ `+1 kg` cho OHP/Upright Row `<30 kg` & cô lập `<25 kg`, `+2.5 kg` lower `<60 kg`).
+  - `backend/tests/test_ai_api.py`: cập nhật `test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio` và mở rộng `test_model_c_smart_overload_increments_by_equipment_and_isolation` (kiểm tra cả 60 bài có tạ không có `+1.5 kg`, Dumbbell không có `.5 kg`, `STRAIGHT_ARM_CABLE_PULLDOWN`, `CABLE_CRUNCH`, `KETTLEBELL_SWING`, `LEG_PRESS 160→170 kg`).
+- **Kết quả kiểm thử / KPI:**
+  - `pytest tests/test_ai_api.py -q` → **`65 passed in 5.94s`** (`0 failed`).
+  - Audit 100 bài seed: `TOTAL_SEED=100 WEIGHTED=60 BAD_1_5=0 BAD_DB_HALF=0 STRAIGHT_ARM_ISO=True CABLE_CRUNCH_ISO=True`.
+  - `readiness_model_c.onnx` nguyên vẹn (`49,617` B, SHA-256 `ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`).
+  - `food_yolo_v1.onnx` nguyên vẹn (`44,958,290` B, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`).
+- **Quyết định kỹ thuật / Lưu ý:** Chưa commit/push lên GitHub nhánh `vu` và chưa deploy lại lên Railway — chờ người dùng xác nhận sau khi xem bảng trước/sau.
+
+---
+
 ## Phiên M4-26 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`
 - **Mục tiêu phiên:** Hoàn tất cả **3 nâng cấp Progressive Overload & Deload** cho **AI Model C** — tương thích ngược 100%, không đổi DB schema, không đổi Mobile schema, không chạm `readiness_model_c.onnx`:
   1. Bước tăng tạ thông minh (`compute_overload_step_kg`) theo dụng cụ, compound/isolation và mức tạ hiện tại.

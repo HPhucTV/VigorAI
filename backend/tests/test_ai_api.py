@@ -1491,7 +1491,11 @@ def test_model_c_s3_auto_download_and_sha_verification(tmp_path, monkeypatch):
 def test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio():
     from datetime import date
     from app.db.seed_catalog_and_exercises import EXERCISES_SEED
-    from app.services.ai_readiness_ml import NON_WEIGHTED_EQUIPMENT, ReadinessMlService
+    from app.services.ai_readiness_ml import (
+        NON_WEIGHTED_EQUIPMENT,
+        ReadinessMlService,
+        compute_overload_step_kg,
+    )
     from app.services.feature_extractor import (
         ExerciseHistoryContext,
         ExtractedReadinessContext,
@@ -1559,7 +1563,14 @@ def test_model_c_covers_all_100_seeded_exercises_including_band_and_cardio():
                 assert "mức tạ" not in rec["reason"].lower(), rec
             else:
                 if expected_action == "INCREASE":
-                    assert rec["recommended_weight_kg"] in (62.5, 65.0), rec
+                    expected_step = compute_overload_step_kg(
+                        ex_ctx.exercise_code,
+                        ex_ctx.equipment_type,
+                        ex_ctx.primary_muscles,
+                        60.0,
+                    )
+                    assert expected_step in (2.0, 2.5, 4.0, 5.0), (ex_ctx.exercise_code, expected_step)
+                    assert rec["recommended_weight_kg"] == round(60.0 + expected_step, 1), rec
                 elif expected_action == "MAINTAIN":
                     assert rec["recommended_weight_kg"] == 60.0, rec
                 else:
@@ -1799,7 +1810,12 @@ def test_model_c_cardio_and_isometric_zero_rep_time_based_recommendations():
 
 def test_model_c_smart_overload_increments_by_equipment_and_isolation():
     from datetime import date
-    from app.services.ai_readiness_ml import ReadinessMlService, compute_overload_step_kg
+    from app.db.seed_catalog_and_exercises import EXERCISES_SEED
+    from app.services.ai_readiness_ml import (
+        NON_WEIGHTED_EQUIPMENT,
+        ReadinessMlService,
+        compute_overload_step_kg,
+    )
     from app.services.feature_extractor import (
         ExerciseHistoryContext,
         ExtractedReadinessContext,
@@ -1807,15 +1823,58 @@ def test_model_c_smart_overload_increments_by_equipment_and_isolation():
         empty_fatigue_map,
     )
 
+    # Missed isolations fixed: STRAIGHT_ARM_CABLE_PULLDOWN & CABLE_CRUNCH
+    assert compute_overload_step_kg("STRAIGHT_ARM_CABLE_PULLDOWN", "CABLE", ["Mat_Muscle_Back_Lats"], 15.0) == 1.0
+    assert compute_overload_step_kg("STRAIGHT_ARM_CABLE_PULLDOWN", "CABLE", ["Mat_Muscle_Back_Lats"], 20.0) == 2.5
+    assert compute_overload_step_kg("CABLE_CRUNCH", "CABLE", ["Mat_Muscle_Abs_Core"], 15.0) == 1.0
+    assert compute_overload_step_kg("CABLE_CRUNCH", "CABLE", ["Mat_Muscle_Abs_Core"], 25.0) == 2.5
+
+    # Zero phantom +1.5 kg across all 60 weighted seeded exercises and zero .5 steps for Dumbbell
+    checked_weighted = 0
+    for ex in EXERCISES_SEED:
+        eq = str(ex.get("equipment_type") or "").upper()
+        if eq in NON_WEIGHTED_EQUIPMENT:
+            continue
+        checked_weighted += 1
+        pm = list(ex.get("primary_muscles") or [])
+        for w in (6.0, 10.0, 15.0, 16.0, 20.0, 25.0, 30.0, 40.0, 50.0, 60.0, 100.0, 160.0):
+            step = compute_overload_step_kg(ex["code"], eq, pm, w)
+            assert step != 1.5, (ex["code"], eq, w, step)
+            if eq == "DUMBBELL":
+                assert step in (1.0, 2.0), (ex["code"], eq, w, step)
+    assert checked_weighted == 60
+
+    # Dumbbell metric rack
     assert compute_overload_step_kg("DUMBBELL_LATERAL_RAISE", "DUMBBELL", ["Mat_Muscle_Shoulders"], 6.0) == 1.0
-    assert compute_overload_step_kg("CABLE_GLUTE_KICKBACK", "CABLE", ["Mat_Muscle_Glutes"], 10.0) == 1.0
+    assert compute_overload_step_kg("DUMBBELL_LATERAL_RAISE", "DUMBBELL", ["Mat_Muscle_Shoulders"], 12.0) == 1.0
+    assert compute_overload_step_kg("INCLINE_DUMBBELL_PRESS", "DUMBBELL", ["Mat_Muscle_Chest"], 20.0) == 2.0
+    assert compute_overload_step_kg("INCLINE_DUMBBELL_PRESS", "DUMBBELL", ["Mat_Muscle_Chest"], 30.0) == 2.0
+    assert compute_overload_step_kg("GOBLET_SQUAT", "DUMBBELL", ["Mat_Muscle_Quads"], 20.0) == 2.0
     assert compute_overload_step_kg("BULGARIAN_SPLIT_SQUAT", "DUMBBELL", ["Mat_Muscle_Quads"], 16.0) == 2.0
+    assert compute_overload_step_kg("DUMBBELL_HAMMER_CURL", "DUMBBELL", ["Mat_Muscle_Biceps"], 24.0) == 2.0
+
+    # Kettlebell rack
+    assert compute_overload_step_kg("KETTLEBELL_SWING", "KETTLEBELL", ["Mat_Muscle_Glutes"], 16.0) == 2.0
+    assert compute_overload_step_kg("KETTLEBELL_SWING", "KETTLEBELL", ["Mat_Muscle_Glutes"], 20.0) == 4.0
+
+    # Barbell symmetric plates & safe thresholds
+    assert compute_overload_step_kg("BARBELL_BICEP_CURL", "BARBELL", ["Mat_Muscle_Biceps"], 20.0) == 1.0
+    assert compute_overload_step_kg("BARBELL_BICEP_CURL", "BARBELL", ["Mat_Muscle_Biceps"], 25.0) == 2.5
+    assert compute_overload_step_kg("BARBELL_OVERHEAD_PRESS", "BARBELL", ["Mat_Muscle_Shoulders"], 20.0) == 1.0
+    assert compute_overload_step_kg("BARBELL_OVERHEAD_PRESS", "BARBELL", ["Mat_Muscle_Shoulders"], 30.0) == 2.5
     assert compute_overload_step_kg("BARBELL_SQUAT", "BARBELL", ["Mat_Muscle_Quads"], 40.0) == 2.5
+    assert compute_overload_step_kg("BARBELL_SQUAT", "BARBELL", ["Mat_Muscle_Quads"], 50.0) == 2.5
+    assert compute_overload_step_kg("BARBELL_SQUAT", "BARBELL", ["Mat_Muscle_Quads"], 60.0) == 5.0
     assert compute_overload_step_kg("BARBELL_SQUAT", "BARBELL", ["Mat_Muscle_Quads"], 95.0) == 5.0
     assert compute_overload_step_kg("BARBELL_BENCH_PRESS", "BARBELL", ["Mat_Muscle_Chest"], 70.0) == 2.5
-    assert compute_overload_step_kg("DUMBBELL_HAMMER_CURL", "DUMBBELL", ["Mat_Muscle_Biceps"], 24.0) == 2.0
-    assert compute_overload_step_kg("CABLE_FACE_PULL", "CABLE", ["Mat_Muscle_Shoulders"], 25.0) == 1.5
+
+    # Cable / Machine
+    assert compute_overload_step_kg("CABLE_GLUTE_KICKBACK", "CABLE", ["Mat_Muscle_Glutes"], 10.0) == 1.0
+    assert compute_overload_step_kg("CABLE_FACE_PULL", "CABLE", ["Mat_Muscle_Shoulders"], 25.0) == 2.5
     assert compute_overload_step_kg("LEG_EXTENSION", "MACHINE", ["Mat_Muscle_Quads"], 40.0) == 2.5
+    assert compute_overload_step_kg("LEG_PRESS", "MACHINE", ["Mat_Muscle_Quads"], 50.0) == 2.5
+    assert compute_overload_step_kg("LEG_PRESS", "MACHINE", ["Mat_Muscle_Quads"], 120.0) == 5.0
+    assert compute_overload_step_kg("LEG_PRESS", "MACHINE", ["Mat_Muscle_Quads"], 160.0) == 10.0
 
     ex_contexts = [
         ExerciseHistoryContext(
@@ -1842,6 +1901,24 @@ def test_model_c_smart_overload_increments_by_equipment_and_isolation():
             target_rep_min=6, target_rep_max=8, last_weight_kg=95.0,
             last_avg_reps=8.0, last_avg_rpe=7.5, last_session_hit_target_reps=True,
         ),
+        ExerciseHistoryContext(
+            exercise_code="INCLINE_DUMBBELL_PRESS", exercise_name_vi="Đẩy ngực trên tạ đơn",
+            primary_muscles=["Mat_Muscle_Chest"], equipment_type="DUMBBELL",
+            target_rep_min=8, target_rep_max=12, last_weight_kg=20.0,
+            last_avg_reps=12.0, last_avg_rpe=7.5, last_session_hit_target_reps=True,
+        ),
+        ExerciseHistoryContext(
+            exercise_code="KETTLEBELL_SWING", exercise_name_vi="Vung tạ ấm",
+            primary_muscles=["Mat_Muscle_Glutes"], equipment_type="KETTLEBELL",
+            target_rep_min=12, target_rep_max=15, last_weight_kg=20.0,
+            last_avg_reps=15.0, last_avg_rpe=7.5, last_session_hit_target_reps=True,
+        ),
+        ExerciseHistoryContext(
+            exercise_code="LEG_PRESS", exercise_name_vi="Đạp đùi máy",
+            primary_muscles=["Mat_Muscle_Quads"], equipment_type="MACHINE",
+            target_rep_min=8, target_rep_max=12, last_weight_kg=160.0,
+            last_avg_reps=12.0, last_avg_rpe=7.5, last_session_hit_target_reps=True,
+        ),
     ]
     ctx = ExtractedReadinessContext(
         user_id="smart-step", target_date=date(2026, 12, 30), is_new_user=False,
@@ -1855,6 +1932,9 @@ def test_model_c_smart_overload_increments_by_equipment_and_isolation():
     assert recs["CABLE_GLUTE_KICKBACK"]["recommended_weight_kg"] == 11.0
     assert recs["BULGARIAN_SPLIT_SQUAT"]["recommended_weight_kg"] == 18.0
     assert recs["BARBELL_SQUAT"]["recommended_weight_kg"] == 100.0
+    assert recs["INCLINE_DUMBBELL_PRESS"]["recommended_weight_kg"] == 22.0
+    assert recs["KETTLEBELL_SWING"]["recommended_weight_kg"] == 24.0
+    assert recs["LEG_PRESS"]["recommended_weight_kg"] == 170.0
 
 
 def test_model_c_no_weight_history_starter_guidance():

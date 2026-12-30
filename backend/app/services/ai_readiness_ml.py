@@ -66,6 +66,20 @@ ISOLATION_CODE_TOKENS: tuple[str, ...] = (
     "PULLOVER",
     "ADDUCTOR",
     "ABDUCTOR",
+    "STRAIGHT_ARM",
+    "CRUNCH",
+)
+
+SLOW_UPPER_BARBELL_TOKENS: tuple[str, ...] = (
+    "OVERHEAD_PRESS",
+    "UPRIGHT_ROW",
+)
+
+HEAVY_SLED_MACHINE_CODES: frozenset[str] = frozenset(
+    {
+        "LEG_PRESS",
+        "HACK_SQUAT_MACHINE",
+    }
 )
 
 
@@ -75,29 +89,61 @@ def compute_overload_step_kg(
     primary_muscles: list[str],
     base_weight_kg: float,
 ) -> float:
-    """Tinh buoc tang ta (kg) theo dung cu, tinh chat compound/isolation va muc ta hien tai."""
+    """Tinh buoc tang ta (kg) sat thiet bi phong gym (he met VN), compound/isolation va muc ta."""
     code_u = str(exercise_code or "").upper()
     eq_u = str(equipment_type or "BARBELL").upper()
     is_lower = any(m in LOWER_BODY_MATERIALS for m in primary_muscles)
     is_iso = any(tok in code_u for tok in ISOLATION_CODE_TOKENS)
+    is_slow_upper_bb = any(tok in code_u for tok in SLOW_UPPER_BARBELL_TOKENS)
     w = max(0.0, float(base_weight_kg or 0.0))
 
-    if w < 10.0:
-        return 1.0
-    if is_iso:
-        if w < 20.0:
+    # 1) Ta am (Kettlebell): ke chuan 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32 kg
+    if eq_u == "KETTLEBELL":
+        return 2.0 if w < 20.0 else 4.0
+
+    # 2) Ta don (Dumbbell he met VN): 1..10 kg (+1 kg), 10..40+ kg (+2 kg); co lap < 20 kg giu +1 kg
+    if eq_u == "DUMBBELL":
+        if w < 10.0 or (is_iso and w < 20.0):
             return 1.0
-        if w < 35.0:
-            return 2.0 if eq_u == "DUMBBELL" else 1.5
-        return 2.5
-    if is_lower:
-        if eq_u in {"BARBELL", "MACHINE"} and w >= 50.0:
-            return 5.0
-        if eq_u in {"DUMBBELL", "KETTLEBELL"} and w < 20.0:
-            return 2.0
-        return 2.5
-    if eq_u in {"DUMBBELL", "KETTLEBELL"} and w < 20.0:
         return 2.0
+
+    # 3) Cap (Cable): bo buoc ao +1.5 kg; dung +1.0 kg o muc nhe va +2.5 kg theo chot / banh phu
+    if eq_u == "CABLE":
+        if is_iso:
+            return 1.0 if w < 20.0 else 2.5
+        return 1.0 if w < 15.0 else 2.5
+
+    # 4) May (Machine): co lap dung +1.0 / +2.5 kg; may dap chan nang (Leg Press / Hack Squat) co nac +5 / +10 kg
+    if eq_u == "MACHINE":
+        if is_iso:
+            return 1.0 if w < 20.0 else 2.5
+        if is_lower or code_u in HEAVY_SLED_MACHINE_CODES:
+            if w < 20.0:
+                return 1.0
+            if w < 60.0:
+                return 2.5
+            if w < 160.0:
+                return 5.0
+            return 10.0
+        return 1.0 if w < 15.0 else 2.5
+
+    # 5) Ta don / EZ-bar (Barbell): banh doi xung 2 ben (0.5x2=1.0 kg, 1.25x2=2.5 kg, 2.5x2=5.0 kg)
+    if eq_u == "BARBELL":
+        if is_iso:
+            return 1.0 if w < 25.0 else 2.5
+        if is_lower:
+            if w < 20.0:
+                return 1.0
+            if w < 60.0:
+                return 2.5
+            return 5.0
+        if is_slow_upper_bb:
+            return 1.0 if w < 30.0 else 2.5
+        return 1.0 if w < 20.0 else 2.5
+
+    # Fallback an toan cho dung cu khac
+    if w < 10.0 or (is_iso and w < 20.0):
+        return 1.0
     return 2.5
 
 MUSCLE_LABEL_VI: dict[str, str] = {
