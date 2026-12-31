@@ -1088,6 +1088,12 @@ PACKAGED_SNACK_CODES = frozenset({
     "GRANOLA_CEREAL",
 })
 
+CUP_BEVERAGE_CODES = frozenset({
+    "COFFEE_MILK_TEA",
+    "FRUIT_JUICE_SMOOTHIE",
+    "WHEY_SHAKE",
+})
+
 AI_MODELS_DIR = Path(__file__).resolve().parents[2] / "ai_models"
 DEFAULT_MANIFEST_PATH = AI_MODELS_DIR / "model_b_manifest.json"
 DEFAULT_WEIGHTS_DIR = AI_MODELS_DIR / "weights"
@@ -1303,6 +1309,11 @@ def build_items(
                 # Banh keo dong goi giu trong dai [0.75x, 1.30x] khau phan chuan goi/thanh VN
                 raw_grams = estimate_portion_grams(default_g, area)
                 grams = round(max(default_g * 0.75, min(default_g * 1.30, raw_grams)), 1)
+        elif code in CUP_BEVERAGE_CODES:
+            # Ly ca phe / tra sua / sinh to / whey shaker giu trong dai co ly S-M-L [0.70x, 1.45x]
+            default_g = float(entry["default_serving_g"])
+            raw_grams = estimate_portion_grams(default_g, area)
+            grams = round(max(default_g * 0.70, min(default_g * 1.45, raw_grams)), 1)
         else:
             grams = estimate_portion_grams(float(entry["default_serving_g"]), area)
         macros = compute_item_nutrition(entry, grams)
@@ -2101,6 +2112,99 @@ class FoodYoloService:
             return [Detection("CHIPS_POPCORN_SNACK", best_conf, d0.bbox_norm)]
         return detections
 
+    @staticmethod
+    def _enhance_low_light_image(image, *, max_mean_luma: float = 92.0, max_p90_luma: float = 145.0):
+        """Tang sang nhe (stretch 1%-98% + gamma) khi anh qua toi; tra (None, mean, p90) neu du sang."""
+        if np is None or min(image.size) < 96:
+            return None, 128.0, 200.0
+        try:
+            from PIL import Image
+        except ImportError:
+            return None, 128.0, 200.0
+
+        thumb = image.copy()
+        thumb.thumbnail((160, 160))
+        t_arr = np.asarray(thumb, dtype=np.float32)
+        if t_arr.ndim != 3 or t_arr.shape[2] < 3:
+            return None, 128.0, 200.0
+        luma = 0.299 * t_arr[:, :, 0] + 0.587 * t_arr[:, :, 1] + 0.114 * t_arr[:, :, 2]
+        mean_l = float(luma.mean())
+        p90_l = float(np.percentile(luma, 90))
+        if mean_l >= max_mean_luma and p90_l >= max_p90_luma:
+            return None, mean_l, p90_l
+
+        arr = np.asarray(image, dtype=np.float32)
+        if arr.ndim != 3 or arr.shape[2] < 3:
+            return None, mean_l, p90_l
+        lo = float(np.percentile(luma, 1))
+        hi = float(np.percentile(luma, 98))
+        span = max(32.0, hi - lo)
+        norm = np.clip((arr[:, :, :3] - lo) / span, 0.0, 1.0)
+        gamma = 0.62 if mean_l < 65.0 else 0.74
+        lifted = np.clip(np.power(norm, gamma) * 255.0, 0.0, 255.0).astype(np.uint8)
+        return Image.fromarray(lifted, mode="RGB"), mean_l, p90_l
+
+    def _detect_low_light_rescue(self, image, existing: list[Detection]) -> list[Detection]:
+        """Cuu anh chup trong quan toi / thieu sang ma khong ton chi phi tren anh du sang."""
+        if self._onnx_session is None or np is None or min(image.size) < 96:
+            return existing
+        if not existing:
+            enhanced, _mean_l, _p90_l = self._enhance_low_light_image(
+                image, max_mean_luma=92.0, max_p90_luma=145.0
+            )
+            if enhanced is None:
+                return existing
+            min_c = max(self.conf, 0.34)
+            rescued = [d for d in self._detect_onnx(enhanced) if d.confidence >= min_c]
+            if not rescued:
+                rescued = [
+                    d
+                    for d in self._detect_zoomout_closeup(enhanced, allow_rot=False)
+                    if d.confidence >= min_c
+                ]
+            return rescued if rescued else existing
+
+        max_conf = max(d.confidence for d in existing)
+        if max_conf >= 0.40:
+            return existing
+        enhanced, _mean_l, _p90_l = self._enhance_low_light_image(
+            image, max_mean_luma=60.0, max_p90_luma=120.0
+        )
+        if enhanced is None:
+            return existing
+        rescued = self._detect_onnx(enhanced)
+        if not rescued:
+            return existing
+        new_max = max(d.confidence for d in rescued)
+        if new_max >= max_conf + 0.12 and new_max >= 0.42:
+            return rescued
+        return existing
+
+    def _verify_closeup_lowconf_single(self, image, detections: list[Detection]) -> list[Detection]:
+        """Xac minh lai bang zoom-out khi anh can canh chi ra 1 box lon do tin cay thap (vi du hop com xop)."""
+        if self._onnx_session is None or np is None or len(detections) != 1 or min(image.size) < 96:
+            return detections
+        d0 = detections[0]
+        if (
+            d0.confidence >= 0.45
+            or bbox_area_ratio(d0.bbox_norm) < 0.48
+            or d0.class_code.startswith("DRINK_")
+            or d0.class_code == "BOTTLED_DRINK"
+        ):
+            return detections
+        zo = self._zoomout_single_pass(image, pad_scale=1.42)
+        if not zo:
+            return detections
+        if (
+            len(zo) >= 2
+            and max(d.confidence for d in zo) >= d0.confidence + 0.08
+            and min(d.confidence for d in zo) >= 0.32
+        ):
+            return zo
+        if len(zo) == 1 and zo[0].confidence >= max(0.52, d0.confidence + 0.15):
+            return zo
+        return detections
+
     def _detect_dominant_lowconf_fallback(self, image) -> list[Detection]:
         """Cuu vat the don doc ap dao lop thu 2 khi ca luot chinh va zoomout deu rong."""
         if self._onnx_session is None or np is None:
@@ -2153,15 +2257,16 @@ class FoodYoloService:
             "WHEY_SHAKE",
         }
         is_snack_pack = d0.class_code in PACKAGED_SNACK_CODES
-        if not (is_drink or is_snack_pack):
-            return detections
+        is_side_dish = (not is_drink) and (not is_snack_pack)
         x1, y1, x2, y2 = d0.bbox_norm
         bw, bh = x2 - x1, y2 - y1
         if is_drink and (bh < 0.62 or bw > 0.50):
             return detections
         if is_snack_pack and (bh < 0.24 or bw > 0.48):
             return detections
-        gap_thresh = 0.40 if is_snack_pack else 0.28
+        if is_side_dish and (bh < 0.28 or bw > 0.46):
+            return detections
+        gap_thresh = 0.44 if is_side_dish else (0.40 if is_snack_pack else 0.28)
         left_gap = x1
         right_gap = 1.0 - x2
         if max(left_gap, right_gap) < gap_thresh:
@@ -2178,9 +2283,12 @@ class FoodYoloService:
             r_std = float(np.asarray(r_sub, dtype=np.float32).std())
             sides.append(("right", right_gap, r_std, r_sub))
 
-        valid_sides = [
-            s for s in sides if (s[1] >= 0.44 and s[2] >= 32.0) or (s[1] < 0.44 and s[2] >= 46.0)
-        ]
+        if is_side_dish:
+            valid_sides = [s for s in sides if s[2] >= 40.0]
+        else:
+            valid_sides = [
+                s for s in sides if (s[1] >= 0.44 and s[2] >= 32.0) or (s[1] < 0.44 and s[2] >= 46.0)
+            ]
         if not valid_sides:
             return detections
 
@@ -2198,13 +2306,14 @@ class FoodYoloService:
             probes.append((max(0.0, x2 - 0.04), 0.06, 1.0, 0.94, full_sub))
 
         max_sub_w = 0.56 if is_snack_pack else 0.50
-        max_sub_area = 0.50 if is_snack_pack else 0.45
-        min_direct_conf = 0.30 if is_snack_pack else 0.34
-        min_box_area = 0.12 if is_snack_pack else 0.15
-        max_box_area = 0.88 if is_snack_pack else 0.85
+        max_sub_area = 0.46 if is_side_dish else (0.50 if is_snack_pack else 0.45)
+        min_direct_conf = 0.44 if is_side_dish else (0.30 if is_snack_pack else 0.34)
+        min_box_area = 0.10 if is_side_dish else (0.12 if is_snack_pack else 0.15)
+        max_box_area = 0.48 if is_side_dish else (0.88 if is_snack_pack else 0.85)
+        min_std = 40.0 if is_side_dish else 32.0
         for sx1, sy1, sx2, sy2, cached_sub in probes:
             sub = cached_sub if cached_sub is not None else image.crop((int(sx1 * w), int(sy1 * h), int(sx2 * w), int(sy2 * h)))
-            if float(np.asarray(sub, dtype=np.float32).std()) < 32.0:
+            if float(np.asarray(sub, dtype=np.float32).std()) < min_std:
                 continue
             sub_dets = [
                 sd
@@ -2297,11 +2406,16 @@ class FoodYoloService:
         self._ensure_loaded()
         started = time.perf_counter()
         detections = self.detect(image)
+        ran_zoomout = False
         if not detections:
             detections = self._detect_zoomout_closeup(image)
+            ran_zoomout = True
+        detections = self._detect_low_light_rescue(image, detections)
         if not detections:
             detections = self._detect_dominant_lowconf_fallback(image)
         detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)
+        if not ran_zoomout:
+            detections = self._verify_closeup_lowconf_single(image, detections)
         detections = self._disambiguate_sideways_snack_foil(image, detections)
         detections = self._detect_peripheral_strips(image, detections)
         detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)

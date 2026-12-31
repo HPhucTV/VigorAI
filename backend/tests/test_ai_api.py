@@ -2686,3 +2686,86 @@ def test_disambiguate_sideways_snack_foil_keeps_true_chocolate():
     assert out_kept == [d0]
 
 
+def test_cup_beverage_portion_clamped_to_realistic_cup_range():
+    from app.db.seed_catalog_and_exercises import FOOD_CATALOG_SEED
+
+    cat = {e["class_code"]: dict(e) for e in FOOD_CATALOG_SEED}
+    for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG:
+        cat.setdefault(e["class_code"], dict(e))
+
+    for code in ("COFFEE_MILK_TEA", "FRUIT_JUICE_SMOOTHIE", "WHEY_SHAKE"):
+        default_g = float(cat[code]["default_serving_g"])
+        small = build_items([Detection(code, 0.88, (0.40, 0.40, 0.60, 0.60))], cat)[0]  # area=0.04
+        large = build_items([Detection(code, 0.90, (0.04, 0.04, 0.96, 0.96))], cat)[0]  # area~0.85
+        assert small["estimated_grams"] == round(default_g * 0.70, 1)
+        assert large["estimated_grams"] == round(default_g * 1.45, 1)
+
+
+def test_low_light_rescue_activates_only_for_dark_images():
+    from PIL import Image
+
+    svc = FoodYoloService()
+    svc._onnx_session = object()
+    svc.conf = 0.30
+    calls = []
+
+    def _fake_onnx(im):
+        calls.append(im.size)
+        return [Detection("COM_TAM_SUON", 0.56, (0.15, 0.15, 0.85, 0.85))]
+
+    svc._detect_onnx = _fake_onnx
+
+    bright = Image.new("RGB", (240, 240), (200, 200, 200))
+    assert svc._detect_low_light_rescue(bright, []) == []
+    assert calls == []
+
+    dark = Image.new("RGB", (240, 240), (28, 26, 24))
+    rescued = svc._detect_low_light_rescue(dark, [])
+    assert len(rescued) == 1
+    assert rescued[0].class_code == "COM_TAM_SUON"
+    assert len(calls) == 1
+
+
+def test_verify_closeup_lowconf_single_rescues_meal_box_and_skips_confident_or_drinks():
+    from PIL import Image
+
+    svc = FoodYoloService()
+    svc._onnx_session = object()
+    img = Image.new("RGB", (240, 240), (210, 210, 210))
+
+    svc._zoomout_single_pass = lambda im, pad_scale=1.42: [
+        Detection("WHITE_RICE", 0.50, (0.10, 0.10, 0.90, 0.90)),
+        Detection("BBQ_GRILLED_MEAT", 0.44, (0.20, 0.25, 0.65, 0.70)),
+    ]
+
+    uncertain_box = [Detection("BANH_BAO", 0.32, (0.08, 0.08, 0.92, 0.92))]
+    out_rescued = svc._verify_closeup_lowconf_single(img, uncertain_box)
+    assert [d.class_code for d in out_rescued] == ["WHITE_RICE", "BBQ_GRILLED_MEAT"]
+
+    confident_box = [Detection("BANH_BAO", 0.70, (0.08, 0.08, 0.92, 0.92))]
+    assert svc._verify_closeup_lowconf_single(img, confident_box) == confident_box
+
+    drink_box = [Detection("DRINK_MINERAL_WATER", 0.34, (0.08, 0.08, 0.92, 0.92))]
+    assert svc._verify_closeup_lowconf_single(img, drink_box) == drink_box
+
+
+def test_detect_peripheral_strips_rescues_second_dish_on_wide_tray():
+    import numpy as np
+    from PIL import Image
+
+    svc = FoodYoloService()
+    svc._onnx_session = object()
+    svc.conf = 0.30
+    arr = np.random.default_rng(11).integers(15, 245, size=(240, 320, 3), dtype=np.uint8)
+    img = Image.fromarray(arr, mode="RGB")
+
+    d0 = Detection("WHITE_RICE", 0.72, (0.04, 0.30, 0.42, 0.76))  # bw=0.38, right_gap=0.58
+    svc._detect_onnx = lambda sub: [Detection("GRILLED_CHICKEN_BREAST", 0.55, (0.20, 0.25, 0.78, 0.78))]
+
+    out = svc._detect_peripheral_strips(img, [d0])
+    assert len(out) == 2
+    assert out[0].class_code == "WHITE_RICE"
+    assert out[1].class_code == "GRILLED_CHICKEN_BREAST"
+    assert out[1].bbox_norm[0] > 0.40
+
+

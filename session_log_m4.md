@@ -19,6 +19,25 @@
 
 ---
 
+## Phiên M4-29 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-04`, `T-M4-10`, `T-M4-12`
+- **Mục tiêu phiên:** Thực hiện **Phần (A)** (nâng cấp hậu xử lý & cân bằng sáng, khóa dải khẩu phần ly đồ uống, cứu hộp cơm cận cảnh & mâm 2 món trong `ai_food_yolo.py`) và **Phần (B)** (quét local 18 ứng viên layer-wise & class-selective Model Soup trên `v2.8 / v3.1 / v3.2 / v3.3`, không cần GPU Colab).
+- **Những file đã chỉnh sửa:**
+  - `backend/app/services/ai_food_yolo.py`:
+    - Thêm `CUP_BEVERAGE_CODES` (`COFFEE_MILK_TEA`, `FRUIT_JUICE_SMOOTHIE`, `WHEY_SHAKE`) khóa khẩu phần trong dải `[0.70x, 1.45x]` cỡ ly S–M–L.
+    - Thêm `_enhance_low_light_image` (`@staticmethod`, stretch 1%–98% + gamma `0.62`/`0.74`) & `_detect_low_light_rescue` (0–2 ms overhead trên ảnh đủ sáng).
+    - Thêm `_verify_closeup_lowconf_single` (zoom-out kiểm chứng khi chỉ có 1 box lớn độ tin cậy thấp `<0.45`, kèm cờ `ran_zoomout` tránh chạy trùng zoom-out).
+    - Mở rộng `_detect_peripheral_strips` hỗ trợ cứu món thứ 2 trên mâm rộng (`is_side_dish`).
+  - `backend/tests/test_ai_api.py`: thêm 4 unit test mới (`test_cup_beverage_portion_clamped_to_realistic_cup_range`, `test_low_light_rescue_activates_only_for_dark_images`, `test_verify_closeup_lowconf_single_rescues_meal_box_and_skips_confident_or_drinks`, `test_detect_peripheral_strips_rescues_second_dish_on_wide_tray`).
+  - Script nghiên cứu local (trong `scratch/`, không nằm trong repo): `sweep_layerwise_soup.py` & kết quả `v34_layerwise_soup_results.json`.
+- **Kết quả kiểm thử / KPI:**
+  - `pytest tests/test_ai_api.py -q` → **`72 passed in 5.68s`** (`0 failed`).
+  - **Phần (A) trên `v2.8` (trước → sau):** `real_229_exact`: **`156/229 → 157/229`** (`holdout_v26`: `48/66 → 49/66`, `0` hồi quy; giữ nguyên `FOAM=PASS`, `FOAM_NEW=PASS`, `v24=3/3`, `v15_e5=5/5`).
+  - **Phần (B) Layer-wise & Class-selective Soup (18 ứng viên):** **`TIER_3_RESTORED_V28`** (`0` Tier-1 / `0` Tier-2). Dù `lw4_v33bl_mix` (`u24=20/24`, `P1=13/23 top1=12/23`, `real232=153`) và `lw7_v33_v31_v32` (`ABBEN=True`, `u24=19/24`, `P1=14/23`, `real232=153`) cải thiện đáng kể `u24` & `P1`, cả 18 soup neo `backbone` vào `v2.8` đều giữ `new3=0/0` (chứng minh nhận diện `Cozy`/`Warrior` rỗng phụ thuộc vào feature tầng sâu `backbone+neck`, không thể cứu bằng trộn riêng `head`/`cls_final`).
+  - Cả 2 file trọng số `.onnx` đã giữ nguyên / khôi phục sạch: `food_yolo_v1.onnx` (`v2.8`, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`) & `readiness_model_c.onnx` (`49,617` B, SHA-256 `ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`).
+- **Quyết định kỹ thuật / Lưu ý:** Chưa commit/push lên nhánh `vu` và chưa deploy lại lên Railway — chờ người dùng xác nhận deploy **Phần (A)**.
+
+---
+
 ## Phiên M4-28 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-07`, `T-M4-08`
 - **Mục tiêu phiên:** Hoàn tất cả **4 nâng cấp AI Phân tích & Gợi ý mức tạ / Deload** cho **AI Model C** trong 1 lượt (tương thích ngược 100%, không đổi DB/Mobile schema, không chạm `.onnx`):
   1. Sửa bẫy `DailyHealthLog.sleep_hours == 0.0` (chưa log giấc ngủ) và fallback `y_log` lấy nhầm dữ liệu dở dang buổi sáng hôm nay.
