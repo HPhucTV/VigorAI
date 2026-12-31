@@ -1,5 +1,5 @@
 # [OWNER: M4] Pydantic Schemas cho AI Model B (Food) & AI Model C (Readiness)
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class DetectedFoodItem(BaseModel):
@@ -33,6 +33,38 @@ class FoodAnalyzeResponse(BaseModel):
     detected_items: list[DetectedFoodItem]
     total_nutrition: TotalNutritionSummary
     disclaimer: str
+    unmatched_items: list[str] = Field(default_factory=list)
+
+
+class FoodIngredientInput(BaseModel):
+    name: str = ""
+    class_code: str | None = None
+    amount: float | None = Field(default=None, gt=0, le=5000)
+    unit: str = "g"
+
+
+class FoodTextAnalyzeRequest(BaseModel):
+    dish_name: str = ""
+    ingredients_text: str = ""
+    ingredients: list[FoodIngredientInput] = Field(default_factory=list)
+    meal_type: str = "LUNCH"
+
+
+class FoodCatalogItemResponse(BaseModel):
+    class_code: str
+    name_vi: str
+    kcal_per_100g: float
+    protein_per_100g: float
+    carbs_per_100g: float
+    fat_per_100g: float
+    default_serving_g: float
+    unit_label: str
+    category: str  # FOOD | DRINK | INGREDIENT
+
+
+class FoodCatalogSearchResponse(BaseModel):
+    items: list[FoodCatalogItemResponse]
+    total: int
 
 
 class FoodModelInfoResponse(BaseModel):

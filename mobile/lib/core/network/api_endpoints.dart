@@ -50,6 +50,8 @@ class ApiEndpoints {
 
   // AI Models B & C (M4)
   static const String aiFoodAnalyze = '/api/v1/ai/food-analyze';
+  static const String aiFoodAnalyzeText = '/api/v1/ai/food-analyze-text';
+  static const String aiFoodCatalogSearch = '/api/v1/ai/food-catalog/search';
   static const String aiReadinessAndOverload =
       '/api/v1/ai/readiness-and-overload';
 }

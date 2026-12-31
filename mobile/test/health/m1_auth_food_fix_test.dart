@@ -21,6 +21,7 @@ import 'package:vigorai_app/features/gym3d/data/asset_cache_manager.dart';
 import 'package:vigorai_app/features/gym3d/data/exercise_repository.dart';
 import 'package:vigorai_app/features/gym3d/presentation/widgets/muscle_3d_viewer_widget.dart';
 import 'package:vigorai_app/features/health/food_scan/data/food_scan_repository.dart';
+import 'package:vigorai_app/features/health/food_scan/data/local_food_text_estimator.dart';
 import 'package:vigorai_app/features/health/food_scan/presentation/food_scan_screen.dart';
 
 class _MemorySecureStorage extends FlutterSecureStorage {
@@ -386,6 +387,102 @@ void main() {
         ctrl.state.errorMessage,
         'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.',
       );
+    });
+  });
+
+  group('Manual Food & Ingredient Calorie Estimator', () {
+    test('LocalFoodTextEstimator parses Vietnamese foods, drinks, zero-sugar and units', () {
+      final res = LocalFoodTextEstimator.estimateLocally(
+        dishName: 'Bữa trưa gym',
+        ingredientsText: '200g cơm trắng, 150g ức gà, 1 chai Coca Zero 330ml',
+      );
+      final items = (res['detected_items'] as List).cast<Map<String, dynamic>>();
+      expect(items.length, 3);
+      expect(items[0]['class_code'], 'WHITE_RICE');
+      expect(items[0]['estimated_grams'], 200.0);
+      expect(items[1]['class_code'], 'GRILLED_CHICKEN_BREAST');
+      expect(items[1]['estimated_grams'], 150.0);
+      expect(items[2]['class_code'], 'DRINK_COLA');
+      expect(items[2]['calories'], 0.0);
+      expect((items[2]['name_vi'] as String), contains('Không đường'));
+
+      final lessTea = LocalFoodTextEstimator.estimateLocally(
+        dishName: 'tra sua it duong 500ml',
+      );
+      final teaItem = (lessTea['detected_items'] as List).first as Map<String, dynamic>;
+      expect(teaItem['class_code'], 'ING_MILK_TEA');
+      expect(teaItem['estimated_grams'], 500.0);
+      expect((teaItem['name_vi'] as String), contains('Ít đường'));
+    });
+
+    testWidgets('FoodScanScreen switches to Nhập tên món tab and calculates calories at 360dp + 1.3x', (tester) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(360, 780);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final fakeDio = Dio(BaseOptions(baseUrl: 'https://test.local'));
+      fakeDio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (options.path == ApiEndpoints.aiFoodAnalyzeText) {
+              final body = options.data as Map<String, dynamic>;
+              handler.resolve(
+                Response<Map<String, dynamic>>(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: LocalFoodTextEstimator.estimateLocally(
+                    dishName: (body['dish_name'] ?? '').toString(),
+                    ingredientsText: (body['ingredients_text'] ?? '').toString(),
+                  ),
+                ),
+              );
+              return;
+            }
+            handler.next(options);
+          },
+        ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            foodScanRepositoryProvider.overrideWithValue(
+              FoodScanRepository(fakeDio, _NoopPhotoPickerService()),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: const TextScaler.linear(1.3),
+              ),
+              child: child!,
+            ),
+            home: const FoodScanScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Nhập tên món'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Nhập tên & thành phần đồ ăn, thức uống'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).at(0), 'Bữa trưa gym');
+      await tester.enterText(find.byType(TextField).at(1), '200g cơm trắng, 150g ức gà');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Tính Calo'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Ước tính:'), findsOneWidget);
+      expect(find.byType(Slider), findsNWidgets(2));
+      expect(find.textContaining('Lưu vào Nhật ký'), findsOneWidget);
     });
   });
 }

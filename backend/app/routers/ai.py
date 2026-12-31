@@ -6,7 +6,7 @@ from typing import Annotated
 from urllib.parse import urlsplit
 
 import httpx
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -19,11 +19,15 @@ from app.models.entities import AIReadinessLog, FoodNutritionCatalog, User
 from app.schemas.ai_schema import (
     DetectedFoodItem,
     FoodAnalyzeResponse,
+    FoodCatalogItemResponse,
+    FoodCatalogSearchResponse,
     FoodModelInfoResponse,
+    FoodTextAnalyzeRequest,
     ReadinessAndOverloadResponse,
     TotalNutritionSummary,
     WeightRecommendation,
 )
+from app.services.ai_food_text import analyze_food_text, search_food_catalog
 from app.services.ai_food_yolo import (
     EXTENDED_BEVERAGE_SNACK_CATALOG,
     PACKAGED_SNACK_CODES,
@@ -320,6 +324,64 @@ async def analyze_food_image(
         payload["inference_time_ms"],
     )
     return FoodAnalyzeResponse(**payload)
+
+
+@router.post("/food-analyze-text", response_model=FoodAnalyzeResponse)
+async def analyze_food_text_endpoint(
+    payload: FoodTextAnalyzeRequest,
+    db: AsyncSession = Depends(get_db),
+) -> FoodAnalyzeResponse:
+    """Tinh Calo & Macro tu ten mon an, thuc uong & danh sach thanh phan tieng Viet (0d, <10ms)."""
+    dish_name = (payload.dish_name or "").strip()
+    ingredients_text = (payload.ingredients_text or "").strip()
+    ingredients_list = [item.model_dump() for item in payload.ingredients]
+    has_structured = any(
+        (str(it.get("class_code") or "").strip() or str(it.get("name") or "").strip())
+        for it in ingredients_list
+    )
+    if not dish_name and not ingredients_text and not has_structured:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Vui lòng nhập tên món ăn hoặc danh sách thành phần để tính Calo.",
+        )
+
+    normalized_meal = (payload.meal_type or "LUNCH").strip().upper()
+    if normalized_meal not in VALID_MEAL_TYPES:
+        normalized_meal = "LUNCH"
+
+    catalog = await load_catalog_map(db)
+    result = await run_in_threadpool(
+        lambda: analyze_food_text(
+            dish_name=dish_name,
+            ingredients_text=ingredients_text,
+            ingredients=ingredients_list,
+            base_catalog=catalog,
+        )
+    )
+    logger.info(
+        "food-analyze-text meal=%s version=%s items=%d unmatched=%d ms=%d",
+        normalized_meal,
+        result["model_version"],
+        len(result["detected_items"]),
+        len(result["unmatched_items"]),
+        result["inference_time_ms"],
+    )
+    return FoodAnalyzeResponse(**result)
+
+
+@router.get("/food-catalog/search", response_model=FoodCatalogSearchResponse)
+async def search_food_catalog_endpoint(
+    q: str = Query(default="", max_length=120),
+    limit: int = Query(default=30, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+) -> FoodCatalogSearchResponse:
+    """Tim kiem mon an, do uong & nguyen lieu khong dau cho man hinh nhap thanh phan."""
+    catalog = await load_catalog_map(db)
+    items = search_food_catalog(q, catalog, limit=limit)
+    return FoodCatalogSearchResponse(
+        items=[FoodCatalogItemResponse(**it) for it in items],
+        total=len(items),
+    )
 
 
 def get_feature_extractor() -> FeatureExtractor:

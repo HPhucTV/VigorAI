@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../features/health/food_scan/data/local_food_text_estimator.dart';
 import 'api_endpoints.dart';
 
 /// Bo dem su kien phien dang nhap het han khi refresh token that bai (shared contract voi auth_controller).
@@ -186,6 +187,41 @@ class MockApiInterceptor extends Interceptor {
           data: Map<String, dynamic>.from(
             mockAi['food_analyze_mock'] as Map<String, dynamic>,
           ),
+        ),
+      );
+      return;
+    }
+
+    if (path == ApiEndpoints.aiFoodAnalyzeText && method == 'POST') {
+      final body = options.data as Map<String, dynamic>? ?? <String, dynamic>{};
+      final rawIngs = ((body['ingredients'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
+      final result = LocalFoodTextEstimator.estimateLocally(
+        dishName: (body['dish_name'] ?? '').toString(),
+        ingredientsText: (body['ingredients_text'] ?? '').toString(),
+        ingredients: rawIngs,
+      );
+      handler.resolve(
+        Response<Map<String, dynamic>>(
+          requestOptions: options,
+          statusCode: 200,
+          data: result,
+        ),
+      );
+      return;
+    }
+
+    if (path == ApiEndpoints.aiFoodCatalogSearch && method == 'GET') {
+      final q = (options.queryParameters['q'] ?? '').toString();
+      final limit = (options.queryParameters['limit'] as num?)?.toInt() ?? 30;
+      final items = LocalFoodTextEstimator.searchLocally(q, limit: limit);
+      handler.resolve(
+        Response<Map<String, dynamic>>(
+          requestOptions: options,
+          statusCode: 200,
+          data: <String, dynamic>{'items': items, 'total': items.length},
         ),
       );
       return;

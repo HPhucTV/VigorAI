@@ -1207,7 +1207,7 @@ class _NutritionAndSupplementsTab extends ConsumerWidget {
                 ),
               ),
               subtitle: const Text(
-                'Chụp ảnh khay cơm để ước tính Calo và Đạm/Carb/Fat tự động',
+                'Chụp ảnh hoặc nhập tên & thành phần món ăn, đồ uống để tính Calo và Macro',
                 style: TextStyle(color: AppColors.mutedSlate, fontSize: AppTypography.label),
               ),
               trailing: const Icon(

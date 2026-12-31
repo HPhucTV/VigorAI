@@ -2769,3 +2769,264 @@ def test_detect_peripheral_strips_rescues_second_dish_on_wide_tray():
     assert out[1].bbox_norm[0] > 0.40
 
 
+def test_drink_ocr_brand_zero_sugar_and_volume_matching():
+    from app.services.ai_drink_ocr import match_drink_label_text
+
+    cls, brand, zero, vol = match_drink_label_text("ABBEN BCAA ENERGY 330ml")
+    assert (cls, brand, zero, vol) == ("DRINK_ENERGY", "ABBEN", False, 330.0)
+
+    cls, brand, zero, vol = match_drink_label_text("ENENGY STRAW")
+    assert (cls, zero) == ("DRINK_ENERGY", False)
+
+    cls, brand, zero, vol = match_drink_label_text("Milo Active Energy 180ml")
+    assert (cls, brand, zero, vol) == ("DRINK_MILK_CARTON", "MILO", False, 180.0)
+
+    cls, brand, zero, vol = match_drink_label_text("Cozy Tra Tac Mat Ong")
+    assert (cls, brand, zero) == ("DRINK_BOTTLED_TEA", "COZY", False)
+
+    # Critical: "KHONG DO" (Tra Xanh Khong Do) must NOT be flagged as zero_sugar!
+    cls, brand, zero, vol = match_drink_label_text("TRA XANH KHONG DO 455ML")
+    assert (cls, brand, zero, vol) == ("DRINK_BOTTLED_TEA", "KHONG DO", False, 455.0)
+
+    cls, brand, zero, vol = match_drink_label_text("Coca-Cola Zero Sugar 1.5L")
+    assert (cls, brand, zero, vol) == ("DRINK_COLA", "COCA-COLA", True, 1500.0)
+
+    cls, brand, zero, vol = match_drink_label_text("AQUAFINA SODA 320ML")
+    assert (cls, brand, zero, vol) == ("DRINK_CITRUS_SODA", "AQUAFINA SODA", False, 320.0)
+
+    cls, brand, zero, vol = match_drink_label_text("AQUAFINA 1.5L")
+    assert (cls, brand, zero, vol) == ("DRINK_MINERAL_WATER", "AQUAFINA", False, 1500.0)
+
+    # Short unrelated noise must not trigger brand override
+    assert match_drink_label_text("HI OK 12")[0] is None
+
+
+def test_build_items_applies_ocr_volume_and_zero_sugar_override():
+    cat = {e["class_code"]: dict(e) for e in food.EXTENDED_BEVERAGE_SNACK_CATALOG}
+
+    det_zero = Detection(
+        "DRINK_COLA",
+        0.88,
+        (0.25, 0.10, 0.75, 0.90),
+        volume_ml_override=1500.0,
+        zero_sugar=True,
+    )
+    item = build_items([det_zero], cat)[0]
+    assert item["estimated_grams"] == 1500.0
+    assert item["calories"] == 0.0
+    assert item["carbs_g"] == 0.0
+    assert item["calories_range_label"] == "0 kcal"
+    assert "Không đường" in item["name_vi"]
+
+    det_water = Detection(
+        "DRINK_MINERAL_WATER",
+        0.90,
+        (0.25, 0.10, 0.75, 0.90),
+        volume_ml_override=1500.0,
+    )
+    w_item = build_items([det_water], cat)[0]
+    assert w_item["estimated_grams"] == 1500.0
+    assert w_item["calories"] == 0.0
+
+
+def test_drink_ocr_pure_numpy_connected_components_and_ctc_decode():
+    import numpy as np
+    from app.services.ai_drink_ocr import ctc_greedy_decode, extract_text_boxes_from_prob_map
+
+    prob = np.zeros((64, 128), dtype=np.float32)
+    prob[16:30, 20:70] = 0.85
+    boxes = extract_text_boxes_from_prob_map(prob, orig_w=256, orig_h=128, scaled_w=128, scaled_h=64)
+    assert len(boxes) == 1
+    x1, y1, x2, y2, score = boxes[0]
+    assert x1 < 40 and x2 > 140 and y1 < 32 and y2 > 60
+    assert score >= 0.80
+
+    # CTC: index 0=blank, 1='A', 2='B', 3='C' -> "ABBA"
+    chars = ["A", "B", "C"]
+    seq = np.zeros((1, 7, 4), dtype=np.float32)
+    for t, idx in enumerate((1, 1, 0, 2, 2, 0, 1)):
+        seq[0, t, idx] = 0.95
+    decoded = ctc_greedy_decode(seq, chars)
+    assert decoded[0][0] == "ABA"
+    assert decoded[0][1] == pytest.approx(0.95, abs=1e-3)
+
+
+def test_drink_ocr_disambiguation_hook_skips_non_drinks_and_overrides_bottle(monkeypatch):
+    from PIL import Image
+    from app.services import ai_drink_ocr as ocr_mod
+
+    class _FakeOcr:
+        available = True
+
+        def __init__(self):
+            self.calls = 0
+
+        def read_label(self, _crop):
+            self.calls += 1
+            return ocr_mod.OcrLabelResult(
+                lines=[("ABBEN", 0.99)],
+                normalized_text="ABBEN",
+                matched_class_code="DRINK_ENERGY",
+                matched_brand="ABBEN",
+                zero_sugar=False,
+                volume_ml=330.0,
+            )
+
+    fake_ocr = _FakeOcr()
+    monkeypatch.setattr(ocr_mod, "get_drink_ocr_service", lambda: fake_ocr)
+
+    svc = FoodYoloService()
+    img = Image.new("RGB", (300, 400), (220, 220, 220))
+    dets = [
+        Detection("WHITE_RICE", 0.85, (0.10, 0.20, 0.50, 0.80)),
+        Detection("DRINK_MINERAL_WATER", 0.34, (0.55, 0.10, 0.90, 0.90)),
+    ]
+    out = svc._disambiguate_drinks_with_ocr(img, dets)
+    assert fake_ocr.calls == 1
+    assert out[0] == dets[0]
+    assert out[1].class_code == "DRINK_ENERGY"
+    assert out[1].confidence >= 0.72
+    assert out[1].volume_ml_override == 330.0
+
+
+def test_food_text_vietnamese_meal_and_units():
+    from app.db.seed_catalog_and_exercises import FOOD_CATALOG_SEED
+    from app.services.ai_food_text import analyze_food_text
+    from app.services.ai_food_yolo import EXTENDED_BEVERAGE_SNACK_CATALOG
+
+    cat = {e["class_code"]: dict(e) for e in FOOD_CATALOG_SEED}
+    for e in EXTENDED_BEVERAGE_SNACK_CATALOG:
+        cat.setdefault(e["class_code"], dict(e))
+
+    res = analyze_food_text(
+        dish_name="Cơm gà tập gym",
+        ingredients_text="200g cơm trắng, 150g ức gà áp chảo, 2 quả trứng luộc, 1 muỗng canh dầu ăn",
+        base_catalog=cat,
+    )
+    assert res["model_version"] == "vn-nutrition-nlp-v1.0"
+    assert res["unmatched_items"] == []
+    codes = [it["class_code"] for it in res["detected_items"]]
+    assert codes == ["WHITE_RICE", "GRILLED_CHICKEN_BREAST", "BOILED_EGG", "ING_COOKING_OIL"]
+    grams = [it["estimated_grams"] for it in res["detected_items"]]
+    assert grams == [200.0, 150.0, 100.0, 14.0]
+    assert res["total_nutrition"]["calories"] == pytest.approx(260.0 + 247.5 + 155.0 + 123.8, abs=1.0)
+    assert res["total_nutrition"]["protein_g"] > 60.0
+
+
+def test_food_text_vn_drinks_brands_zero_sugar_and_khong_do_guard():
+    from app.db.seed_catalog_and_exercises import FOOD_CATALOG_SEED
+    from app.services.ai_food_text import analyze_food_text
+    from app.services.ai_food_yolo import EXTENDED_BEVERAGE_SNACK_CATALOG
+
+    cat = {e["class_code"]: dict(e) for e in FOOD_CATALOG_SEED}
+    for e in EXTENDED_BEVERAGE_SNACK_CATALOG:
+        cat.setdefault(e["class_code"], dict(e))
+
+    res = analyze_food_text(
+        ingredients_text="1 chai Sting 330ml, 1 lon Coca Zero 330ml, 1 chai Trà Xanh Không Độ 455ml",
+        base_catalog=cat,
+    )
+    items = res["detected_items"]
+    assert len(items) == 3
+    assert items[0]["class_code"] == "DRINK_ENERGY"
+    assert items[0]["estimated_grams"] == 330.0
+    assert items[0]["calories"] > 100.0
+
+    assert items[1]["class_code"] == "DRINK_COLA"
+    assert items[1]["estimated_grams"] == 330.0
+    assert items[1]["calories"] == 0.0
+    assert "Không đường" in items[1]["name_vi"]
+
+    assert items[2]["class_code"] == "DRINK_BOTTLED_TEA"
+    assert items[2]["estimated_grams"] == 455.0
+    assert items[2]["calories"] > 50.0
+    assert "Không đường" not in items[2]["name_vi"]
+
+
+def test_food_text_dish_only_accentless_and_less_sugar():
+    from app.db.seed_catalog_and_exercises import FOOD_CATALOG_SEED
+    from app.services.ai_food_text import analyze_food_text
+    from app.services.ai_food_yolo import EXTENDED_BEVERAGE_SNACK_CATALOG
+
+    cat = {e["class_code"]: dict(e) for e in FOOD_CATALOG_SEED}
+    for e in EXTENDED_BEVERAGE_SNACK_CATALOG:
+        cat.setdefault(e["class_code"], dict(e))
+
+    reg = analyze_food_text(dish_name="tra sua 500ml", base_catalog=cat)
+    less = analyze_food_text(dish_name="tra sua it duong 500ml", base_catalog=cat)
+    assert reg["detected_items"][0]["class_code"] == "ING_MILK_TEA"
+    assert less["detected_items"][0]["estimated_grams"] == 500.0
+    assert "Ít đường" in less["detected_items"][0]["name_vi"]
+    assert less["detected_items"][0]["calories"] < reg["detected_items"][0]["calories"]
+
+
+def test_food_text_prevents_double_count_and_reports_unmatched():
+    from app.db.seed_catalog_and_exercises import FOOD_CATALOG_SEED
+    from app.services.ai_food_text import analyze_food_text
+    from app.services.ai_food_yolo import EXTENDED_BEVERAGE_SNACK_CATALOG
+
+    cat = {e["class_code"]: dict(e) for e in FOOD_CATALOG_SEED}
+    for e in EXTENDED_BEVERAGE_SNACK_CATALOG:
+        cat.setdefault(e["class_code"], dict(e))
+
+    res = analyze_food_text(
+        dish_name="Phở bò đặc biệt",
+        ingredients_text="180g bánh phở tươi, 100g thịt bò nạc, món xyz bí mật",
+        base_catalog=cat,
+    )
+    codes = [it["class_code"] for it in res["detected_items"]]
+    assert "BEEF_PHO" not in codes
+    assert codes == ["ING_RICE_NOODLES", "ING_BEEF_LEAN"]
+    assert res["unmatched_items"] == ["món xyz bí mật"]
+    assert "món xyz bí mật" in res["disclaimer"]
+
+
+def test_food_text_api_endpoints_and_catalog_search():
+    from fastapi.testclient import TestClient
+    from app.db.session import get_db
+    from app.main import app
+
+    async def _no_db():
+        yield None
+
+    app.dependency_overrides[get_db] = _no_db
+    try:
+        client = TestClient(app)
+        # Empty input -> 400
+        r_empty = client.post("/api/v1/ai/food-analyze-text", json={"dish_name": "   "})
+        assert r_empty.status_code == 400
+
+        # Structured ingredients
+        r_struct = client.post(
+            "/api/v1/ai/food-analyze-text",
+            json={
+                "dish_name": "Bữa trưa tự chọn",
+                "ingredients": [
+                    {"class_code": "WHITE_RICE", "name": "Cơm trắng", "amount": 200, "unit": "g"},
+                    {"class_code": "DRINK_ENERGY", "name": "Sting", "amount": 330, "unit": "ml"},
+                ],
+                "meal_type": "LUNCH",
+            },
+        )
+        assert r_struct.status_code == 200
+        body = r_struct.json()
+        assert len(body["detected_items"]) == 2
+        assert body["total_nutrition"]["calories"] > 350.0
+        assert body["model_version"] == "vn-nutrition-nlp-v1.0"
+
+        # Accentless search & brand search
+        r_q1 = client.get("/api/v1/ai/food-catalog/search", params={"q": "uc ga"})
+        assert r_q1.status_code == 200
+        codes1 = [it["class_code"] for it in r_q1.json()["items"]]
+        assert "GRILLED_CHICKEN_BREAST" in codes1
+        assert all(it["unit_label"] in {"g", "ml"} for it in r_q1.json()["items"])
+
+        r_q2 = client.get("/api/v1/ai/food-catalog/search", params={"q": "sting"})
+        assert r_q2.status_code == 200
+        assert r_q2.json()["items"][0]["class_code"] == "DRINK_ENERGY"
+        assert r_q2.json()["items"][0]["unit_label"] == "ml"
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+
+

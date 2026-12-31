@@ -8,6 +8,66 @@ import 'package:path/path.dart' as p;
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/platform/photo_picker_service.dart';
+import 'local_food_text_estimator.dart';
+
+class FoodCatalogSuggestion {
+  final String classCode;
+  final String nameVi;
+  final double kcalPer100g;
+  final double proteinPer100g;
+  final double carbsPer100g;
+  final double fatPer100g;
+  final double defaultServingG;
+  final String unitLabel;
+  final String category;
+
+  const FoodCatalogSuggestion({
+    required this.classCode,
+    required this.nameVi,
+    required this.kcalPer100g,
+    required this.proteinPer100g,
+    required this.carbsPer100g,
+    required this.fatPer100g,
+    required this.defaultServingG,
+    required this.unitLabel,
+    required this.category,
+  });
+
+  factory FoodCatalogSuggestion.fromJson(Map<String, dynamic> json) {
+    return FoodCatalogSuggestion(
+      classCode: (json['class_code'] as String?) ?? '',
+      nameVi: (json['name_vi'] as String?) ?? 'Món ăn',
+      kcalPer100g: (json['kcal_per_100g'] as num?)?.toDouble() ?? 0.0,
+      proteinPer100g: (json['protein_per_100g'] as num?)?.toDouble() ?? 0.0,
+      carbsPer100g: (json['carbs_per_100g'] as num?)?.toDouble() ?? 0.0,
+      fatPer100g: (json['fat_per_100g'] as num?)?.toDouble() ?? 0.0,
+      defaultServingG: (json['default_serving_g'] as num?)?.toDouble() ?? 100.0,
+      unitLabel: (json['unit_label'] as String?) ?? 'g',
+      category: (json['category'] as String?) ?? 'FOOD',
+    );
+  }
+}
+
+class FoodIngredientDraft {
+  final String classCode;
+  final String nameVi;
+  final double amount;
+  final String unitLabel;
+
+  const FoodIngredientDraft({
+    required this.classCode,
+    required this.nameVi,
+    required this.amount,
+    required this.unitLabel,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'class_code': classCode,
+        'name': nameVi,
+        'amount': amount,
+        'unit': unitLabel,
+      };
+}
 
 class DetectedFoodItemModel {
   final String classCode;
@@ -47,6 +107,18 @@ class DetectedFoodItemModel {
         'BOTTLED_DRINK',
         'COFFEE_MILK_TEA',
         'FRUIT_JUICE_SMOOTHIE',
+        'WHEY_SHAKE',
+        'ING_FRESH_MILK_SWEET',
+        'ING_FRESH_MILK_UNSWEET',
+        'ING_OAT_NUT_MILK',
+        'ING_BLACK_COFFEE',
+        'ING_MILK_COFFEE',
+        'ING_PLAIN_TEA',
+        'ING_MILK_TEA',
+        'ING_COCONUT_MILK',
+        'ING_ORANGE_JUICE',
+        'ING_LEMON_TEA',
+        'ING_ICE_CUBES',
       }.contains(classCode);
 
   String get unitLabel => isBeverage ? 'ml' : 'g';
@@ -152,12 +224,14 @@ class FoodAnalyzeResultModel {
   final String modelVersion;
   final List<DetectedFoodItemModel> detectedItems;
   final String disclaimer;
+  final List<String> unmatchedItems;
 
   const FoodAnalyzeResultModel({
     required this.inferenceTimeMs,
     required this.modelVersion,
     required this.detectedItems,
     required this.disclaimer,
+    this.unmatchedItems = const [],
   });
 
   double get totalCalories =>
@@ -205,6 +279,30 @@ class FoodAnalyzeResultModel {
       modelVersion: modelVersion,
       detectedItems: updated,
       disclaimer: disclaimer,
+      unmatchedItems: unmatchedItems,
+    );
+  }
+
+  FoodAnalyzeResultModel copyWithRemovedItem(int index) {
+    final updated = List<DetectedFoodItemModel>.from(detectedItems)
+      ..removeAt(index);
+    return FoodAnalyzeResultModel(
+      inferenceTimeMs: inferenceTimeMs,
+      modelVersion: modelVersion,
+      detectedItems: updated,
+      disclaimer: disclaimer,
+      unmatchedItems: unmatchedItems,
+    );
+  }
+
+  FoodAnalyzeResultModel copyWithAddedItem(DetectedFoodItemModel item) {
+    final updated = List<DetectedFoodItemModel>.from(detectedItems)..add(item);
+    return FoodAnalyzeResultModel(
+      inferenceTimeMs: inferenceTimeMs,
+      modelVersion: modelVersion,
+      detectedItems: updated,
+      disclaimer: disclaimer,
+      unmatchedItems: unmatchedItems,
     );
   }
 
@@ -212,12 +310,17 @@ class FoodAnalyzeResultModel {
     final items = ((json['detected_items'] as List?) ?? const [])
         .map((e) => DetectedFoodItemModel.fromJson(e as Map<String, dynamic>))
         .toList();
+    final unmatched = ((json['unmatched_items'] as List?) ?? const [])
+        .map((e) => e.toString())
+        .where((s) => s.trim().isNotEmpty)
+        .toList();
     return FoodAnalyzeResultModel(
       inferenceTimeMs: (json['inference_time_ms'] as num?)?.toInt() ?? 0,
       modelVersion: (json['model_version'] as String?) ?? 'yolov8s-food',
       detectedItems: items,
       disclaimer: (json['disclaimer'] as String?) ??
           'Giá trị dinh dưỡng được AI ước tính dựa trên hình ảnh, vui lòng kiểm tra lại khẩu phần gram trước khi lưu.',
+      unmatchedItems: unmatched,
     );
   }
 }
@@ -257,6 +360,67 @@ class FoodScanRepository {
     return FoodAnalyzeResultModel.fromJson(
       response.data ?? const <String, dynamic>{},
     );
+  }
+
+  Future<FoodAnalyzeResultModel> analyzeFoodText({
+    String dishName = '',
+    String ingredientsText = '',
+    List<FoodIngredientDraft> ingredients = const [],
+    String mealType = 'LUNCH',
+  }) async {
+    final payload = <String, dynamic>{
+      'dish_name': dishName.trim(),
+      'ingredients_text': ingredientsText.trim(),
+      'ingredients': ingredients.map((e) => e.toJson()).toList(),
+      'meal_type': mealType,
+    };
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        ApiEndpoints.aiFoodAnalyzeText,
+        data: payload,
+      );
+      return FoodAnalyzeResultModel.fromJson(
+        response.data ?? const <String, dynamic>{},
+      );
+    } on DioException catch (err) {
+      final status = err.response?.statusCode;
+      if (status == null || status == 404 || status >= 500) {
+        final fallback = LocalFoodTextEstimator.estimateLocally(
+          dishName: dishName,
+          ingredientsText: ingredientsText,
+          ingredients: ingredients.map((e) => e.toJson()).toList(),
+        );
+        return FoodAnalyzeResultModel.fromJson(fallback);
+      }
+      rethrow;
+    }
+  }
+
+  Future<List<FoodCatalogSuggestion>> searchFoodCatalog(
+    String query, {
+    int limit = 30,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiEndpoints.aiFoodCatalogSearch,
+        queryParameters: <String, dynamic>{'q': query.trim(), 'limit': limit},
+      );
+      final rawItems = (response.data?['items'] as List?) ?? const [];
+      return rawItems
+          .whereType<Map>()
+          .map(
+            (e) => FoodCatalogSuggestion.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList();
+    } on DioException catch (err) {
+      final status = err.response?.statusCode;
+      if (status == null || status == 404 || status >= 500) {
+        return LocalFoodTextEstimator.searchLocally(query, limit: limit)
+            .map(FoodCatalogSuggestion.fromJson)
+            .toList();
+      }
+      rethrow;
+    }
   }
 }
 

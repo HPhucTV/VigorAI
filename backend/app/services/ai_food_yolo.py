@@ -1113,6 +1113,8 @@ class Detection:
     class_code: str
     confidence: float
     bbox_norm: tuple[float, float, float, float]  # x1, y1, x2, y2 trong [0, 1]
+    volume_ml_override: float | None = None
+    zero_sugar: bool = False
 
 
 # --------------------------------------------------------------------------- #
@@ -1298,8 +1300,11 @@ def build_items(
     for det, code, entry, box in valid:
         area = bbox_area_ratio(box)
         if code.startswith("DRINK_") or code == "BOTTLED_DRINK":
-            # Do uong dong chai/lon dung dung the tich quy chuan tren bao bi VN (khong phong dai theo cu ly chup)
-            grams = round(float(entry["default_serving_g"]), 1)
+            # Do uong dong chai/lon dung dung the tich bao bi VN (hoac OCR doc duoc 1.5L/500ml/...)
+            if det.volume_ml_override is not None:
+                grams = round(float(det.volume_ml_override), 1)
+            else:
+                grams = round(float(entry["default_serving_g"]), 1)
         elif code in PACKAGED_SNACK_CODES:
             default_g = float(entry["default_serving_g"])
             if code in {"GUMMY_HARD_CANDY", "CHOCOLATE_CANDY"} and area < 0.09:
@@ -1316,17 +1321,24 @@ def build_items(
             grams = round(max(default_g * 0.70, min(default_g * 1.45, raw_grams)), 1)
         else:
             grams = estimate_portion_grams(float(entry["default_serving_g"]), area)
-        macros = compute_item_nutrition(entry, grams)
-        c_min, c_max, range_label = compute_calorie_range(
-            macros["calories"],
-            min_span=item_min_span,
-            max_span=item_max_span,
-            step_override=item_step,
-        )
+        name_vi = entry["name_vi"]
+        if det.zero_sugar and code.startswith("DRINK_") and float(entry["kcal_per_100g"]) > 0.0:
+            macros = {"calories": 0.0, "protein_g": 0.0, "carbs_g": 0.0, "fat_g": 0.0}
+            c_min, c_max, range_label = 0, 0, "0 kcal"
+            if "không đường" not in name_vi.lower():
+                name_vi = f"{name_vi} (Không đường)"
+        else:
+            macros = compute_item_nutrition(entry, grams)
+            c_min, c_max, range_label = compute_calorie_range(
+                macros["calories"],
+                min_span=item_min_span,
+                max_span=item_max_span,
+                step_override=item_step,
+            )
         items.append(
             {
                 "class_code": code,
-                "name_vi": entry["name_vi"],
+                "name_vi": name_vi,
                 "confidence": round(float(det.confidence), 3),
                 "bbox_norm": [round(v, 4) for v in box],
                 "estimated_grams": grams,
@@ -2394,6 +2406,54 @@ class FoodYoloService:
                 refined.append(det)
         return refined
 
+    def _disambiguate_drinks_with_ocr(self, image, detections: list[Detection]) -> list[Detection]:
+        """Doc chu nhan do uong bang OCR ONNX nhe de sua chai rong / nham nhan / Zero Sugar / 1.5L."""
+        if not detections:
+            return detections
+        from app.services.ai_drink_ocr import get_drink_ocr_service
+
+        ocr = get_drink_ocr_service()
+        if not ocr.available:
+            return detections
+
+        w, h = image.size
+        out: list[Detection] = []
+        checked = 0
+        for det in detections:
+            is_drink = det.class_code.startswith("DRINK_") or det.class_code == "BOTTLED_DRINK"
+            if not is_drink or checked >= 3:
+                out.append(det)
+                continue
+            x1, y1, x2, y2 = det.bbox_norm
+            mx = (x2 - x1) * 0.04
+            my = (y2 - y1) * 0.04
+            cx1 = int(max(0.0, x1 - mx) * w)
+            cy1 = int(max(0.0, y1 - my) * h)
+            cx2 = int(min(1.0, x2 + mx) * w)
+            cy2 = int(min(1.0, y2 + my) * h)
+            if (cx2 - cx1) < 48 or (cy2 - cy1) < 64:
+                out.append(det)
+                continue
+            checked += 1
+            crop = image.crop((cx1, cy1, cx2, cy2))
+            res = ocr.read_label(crop)
+            new_cls = det.class_code
+            new_conf = det.confidence
+            if res.matched_class_code and res.matched_class_code != det.class_code:
+                new_cls = res.matched_class_code
+                if det.class_code in {"BOTTLED_DRINK", "DRINK_MINERAL_WATER"} and det.confidence < 0.72:
+                    new_conf = max(det.confidence, 0.72)
+            out.append(
+                Detection(
+                    new_cls,
+                    new_conf,
+                    det.bbox_norm,
+                    volume_ml_override=res.volume_ml if res.volume_ml is not None else det.volume_ml_override,
+                    zero_sugar=bool(res.zero_sugar or det.zero_sugar),
+                )
+            )
+        return out
+
     def detect(self, image) -> list[Detection]:
         self._ensure_loaded()
         if self._onnx_session is not None:
@@ -2421,6 +2481,7 @@ class FoodYoloService:
         detections = suppress_cross_class_duplicates(detections, self.cross_class_iou)
         detections = self._refine_uncertain_items(image, detections)
         detections = self._disambiguate_crimson_energy_pet(image, detections)
+        detections = self._disambiguate_drinks_with_ocr(image, detections)
         inference_ms = int(round((time.perf_counter() - started) * 1000))
         return build_response_payload(
             detections,

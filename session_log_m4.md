@@ -19,6 +19,52 @@
 
 ---
 
+## Phiên M4-31 — 2026-12-31 13:38 | Thành viên: M4 (cùng UI Mobile trên nhánh `vu` theo yêu cầu người dùng) | Task: `T-M4-04`, `T-M1-10`
+- **Mục tiêu phiên:** Bổ sung chức năng **nhập tên & thành phần đồ ăn, thức uống để tính Calo & Macro** (bên cạnh quét ảnh camera) theo đúng 3 chốt của người dùng: (1) làm trọn gói Backend + Flutter Mobile trên nhánh `vu`; (2) gộp 2 tab ngay trong `FoodScanScreen` (`Quét ảnh` | `Nhập tên món`); (3) engine tiếng Việt nội bộ 0đ `<10 ms` (không cần API key LLM).
+- **Những file đã tạo / chỉnh sửa:**
+  - **Backend (0 thư viện mới, giữ nguyên `requirements.txt` & `Dockerfile.railway`):**
+    - `backend/app/schemas/ai_schema.py`: thêm `unmatched_items` (tương thích ngược) trên `FoodAnalyzeResponse` và thêm `FoodIngredientInput`, `FoodTextAnalyzeRequest`, `FoodCatalogItemResponse`, `FoodCatalogSearchResponse`.
+    - `backend/app/services/ai_food_text.py` (mới): `vn-nutrition-nlp-v1.0` — mở rộng 136+ món/đồ uống gốc với 42 nguyên liệu/gia vi/topping/đồ uống pha chế (`INGREDIENT_EXTRA_CATALOG`), tái sử dụng `VN_DRINK_OCR_RULES` & `_ZERO_SUGAR_RE` (bảo vệ không coi `"Không Độ"` là `zero_sugar`), hỗ trợ đơn vị Việt (`g`, `kg`, `ml`, `L`, `quả`, `chén`, `tô`, `chai`, `lon`, `ly`, `muỗng canh`, `muỗng cà phê`, `lát`, `miếng`), `ít đường` / `không đường` / `chiên/rán` / `size S/L` / `nửa`, chống đếm trùng `dish_name` khi đã nhập thành phần, và `search_food_catalog` không dấu.
+    - `backend/app/routers/ai.py`: thêm `POST /api/v1/ai/food-analyze-text` và `GET /api/v1/ai/food-catalog/search`.
+    - `backend/tests/test_ai_api.py`: thêm 5 unit & API test cho nhập text, đồ uống VN/Zero/`Không Độ`, `ít đường`, chống đếm trùng, `unmatched_items`, và tìm kiếm không dấu.
+  - **Flutter Mobile (`mobile/`):**
+    - `mobile/lib/core/network/api_endpoints.dart`: thêm `aiFoodAnalyzeText` & `aiFoodCatalogSearch`.
+    - `mobile/lib/features/health/food_scan/data/local_food_text_estimator.dart` (mới): bộ ước tính & tìm kiếm offline/fallback tiếng Việt thuần Dart.
+    - `mobile/lib/core/network/dio_client.dart`: `MockApiInterceptor` xử lý 2 endpoint mới bằng `LocalFoodTextEstimator`.
+    - `mobile/lib/features/health/food_scan/data/food_scan_repository.dart`: thêm `FoodCatalogSuggestion`, `FoodIngredientDraft`, mở rộng `isBeverage`, `unmatchedItems`, `copyWithRemovedItem`/`copyWithAddedItem`, và `analyzeFoodText`/`searchFoodCatalog` (tự fallback offline khi gặp lỗi mạng/404/5xx).
+    - `mobile/lib/features/health/food_scan/presentation/food_scan_screen.dart`: thêm thanh chuyển 2 tab (`Quét ảnh` | `Nhập tên món`), form nhập tên & thành phần + chip gợi ý nhanh + modal chọn thành phần tìm kiếm không dấu + cảnh báo `unmatched_items` + nút xóa từng mục; đổi `ListView` sang `SingleChildScrollView`; bọc nhãn calo trong `Flexible` + `FittedBox` chống tràn ngang ở `360dp + 1.3x`.
+    - `mobile/lib/features/health/presentation/health_dashboard_screen.dart`: cập nhật `subtitle` card `"Quét món ăn bằng AI"` để phản ánh cả chụp ảnh và nhập tên & thành phần.
+    - `mobile/test/health/m1_auth_food_fix_test.dart`: thêm unit & widget test cho `LocalFoodTextEstimator` và tab `Nhập tên món` ở `360dp + 1.3x`.
+- **Kết quả kiểm thử / KPI:**
+  - Backend: `pytest tests/test_ai_api.py -v` → **`81 passed in 22.10s`**.
+  - Flutter: `flutter test design_system_guard_test.dart m1_auth_food_fix_test.dart ui_layout_and_copy_test.dart` → **`31/31 passed`** (`TEST_RC=0`).
+  - `flutter analyze` trên các file đã chạm: `0` error/warning (chỉ 2 info deprecated `material.dart` có sẵn của Flutter 3.47).
+- **Quyết định kỹ thuật / Lưu ý:**
+  - Giữ nguyên `food_yolo_v1.onnx`, `readiness_model_c.onnx`, `ocr_det_ppv4.onnx`, `ocr_rec_en_ppv3.onnx`, `session_log.md`, `requirements.txt`, `Dockerfile.railway`.
+  - Do đã sửa thêm file trong `mobile/lib/`, cần nhắc người dùng báo team `M1` khi merge `vu -> main`. Chưa commit/push Git.
+- **Bước tiếp theo:** Deploy backend lên Railway `vigorai-api` và smoke-test live `food-analyze-text` + `food-catalog/search`.
+
+---
+
+## Phiên M4-30 — 2026-12-31 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-04`, `T-M4-10`
+- **Mục tiêu phiên:** Xây dựng và tích hợp **tầng OCR nhẹ thuần ONNX** đọc chữ nhãn đồ uống VN (thương hiệu, `Zero / Không đường`, dung tích `ml/L`) vào `FoodYoloService.analyze(...)` mà **không thêm bất kỳ thư viện mới nào** (`requirements.txt` & `Dockerfile.railway` giữ nguyên 100%).
+- **Những file đã tạo / chỉnh sửa:**
+  - `backend/ai_models/ocr_manifest.json` (mới): manifest cho 2 model chính thức `SWHL/RapidOCR` (`ocr_det_ppv4.onnx` `4,745,517` B, IR 8, SHA-256 `d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9`; `ocr_rec_en_ppv3.onnx` `8,967,018` B, IR 7, SHA-256 `ef7abd8bd3629ae57ea2c28b425c1bd258a871b93fd2fe7c433946ade9b5d9ea`; `det.max_side=480`, `rec.max_width=224`).
+  - `backend/app/services/ai_drink_ocr.py` (mới): `DrinkLabelOcrService` thuần `onnxruntime + numpy + PIL + boto3` (`0` `cv2`/`scipy`/`rapidocr`); run-length union-find DBNet connected components; batched CTC greedy decoder; `VN_DRINK_OCR_RULES` (không match `"KHONG DO"` là `zero_sugar`; xếp `MILO`/`OVALTINE`/tea/water trước generic `ENERGY`; xử lý biến thể OCR `COZI`, `ENENGY`, `AB8EN`).
+  - `backend/app/services/ai_food_yolo.py`: mở rộng `Detection` thêm `volume_ml_override` & `zero_sugar` (tương thích ngược); `build_items` áp dụng thể tích thực tế OCR và `0 kcal` + `"(Không đường)"`; thêm `_disambiguate_drinks_with_ocr` (chỉ chạy trên vùng đồ uống, tối đa `3` chai/ảnh, `0 ms` overhead cho món ăn).
+  - `backend/tests/test_ai_api.py`: thêm 4 unit test mới cho OCR (`test_drink_ocr_brand_zero_sugar_and_volume_matching`, `test_build_items_applies_ocr_volume_and_zero_sugar_override`, `test_drink_ocr_pure_numpy_connected_components_and_ctc_decode`, `test_drink_ocr_disambiguation_hook_skips_non_drinks_and_overrides_bottle`).
+- **Kết quả kiểm thử / KPI (so sánh trên `v2.8` gốc — không cần train lại `.onnx`):**
+  - `pytest tests/test_ai_api.py -q` → **`76 passed`** (`0 failed`).
+  - **`NEW3_DRINKS` (`Cozy_hand`, `Cozy_desk`, `Warrior_empty`):** `0/3 →` **`3/3` JPEG85 & `3/3` PNG** (`100%` sau chỉnh `C[O0]Z[YVI1]`).
+  - **`ABBEN_EMPTY`:** `❌ (DRINK_MINERAL_WATER 0.335)` → **`✅ DRINK_ENERGY 0.72` (`44 ms`)**.
+  - **`user_24_exact`:** `18/24 → 19/24` (`v22: 2→3/4`); **`user_25_legacy`:** `18/25 → 19/25`.
+  - **`holdout_v26`:** `48/66 → 49/66`; giữ nguyên `h25=47/59`, `h27=43/80`, `v24=3/3`, `v15_e5=5/5`, `FOAM=PASS`, `FOAM_NEW=PASS`.
+  - **`real_232_exact`:** `156/232` (live cũ) → `157/232` (Phần A) → **`160/232`** (trước sửa `COZI`, cộng `Cozy_hand` JPEG85 là **`161/232`**, `+5`, `0` hồi quy).
+  - **Trọng số `.onnx` giữ nguyên:** `food_yolo_v1.onnx` (`v2.8`, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`) & `readiness_model_c.onnx` (`49,617` B, SHA-256 `ec850003ee225f32f32d6b3a7d9b15641ff9c7f0bc5091540a3566d9012dfe40`).
+- **Quyết định kỹ thuật / Lưu ý:** Chưa upload 2 file OCR `.onnx` (`13.1 MB`) lên Railway S3 (`put_object`), chưa commit/push lên `vu` và chưa deploy lại Railway — chờ người dùng xác nhận.
+
+---
+
 ## Phiên M4-29 — 2026-12-30 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-04`, `T-M4-10`, `T-M4-12`
 - **Mục tiêu phiên:** Thực hiện **Phần (A)** (nâng cấp hậu xử lý & cân bằng sáng, khóa dải khẩu phần ly đồ uống, cứu hộp cơm cận cảnh & mâm 2 món trong `ai_food_yolo.py`) và **Phần (B)** (quét local 18 ứng viên layer-wise & class-selective Model Soup trên `v2.8 / v3.1 / v3.2 / v3.3`, không cần GPU Colab).
 - **Những file đã chỉnh sửa:**
