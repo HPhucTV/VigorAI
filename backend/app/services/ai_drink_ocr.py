@@ -690,10 +690,7 @@ class DrinkLabelOcrService:
             out = self._rec_sess.run(None, {self._rec_input_name: batch})[0]
         return ctc_greedy_decode(out, self._characters)
 
-    def read_label(self, crop_image, *, min_line_conf: float = 0.50) -> OcrLabelResult:
-        """Doc toan bo nhan chai/lon -> khop thuong hieu VN, khong duong va dung tich ml."""
-        if not self._ensure_loaded():
-            return OcrLabelResult(lines=[], normalized_text="")
+    def _read_label_once(self, crop_image, *, min_line_conf: float = 0.50) -> OcrLabelResult:
         boxes = self.detect_text_boxes(crop_image)
         if not boxes:
             return OcrLabelResult(lines=[], normalized_text="")
@@ -713,6 +710,36 @@ class DrinkLabelOcrService:
             zero_sugar=zero_sugar,
             volume_ml=vol_ml,
         )
+
+    @staticmethod
+    def _enhance_label_crop_for_ocr(crop_image):
+        """Tang tuong phan & do net nhan chai rong / bi choi sang (0 dependency ngoai Pillow)."""
+        from PIL import ImageEnhance, ImageOps
+
+        rgb = crop_image.convert("RGB")
+        boosted = ImageOps.autocontrast(rgb, cutoff=2)
+        boosted = ImageEnhance.Contrast(boosted).enhance(1.45)
+        boosted = ImageEnhance.Sharpness(boosted).enhance(1.6)
+        return boosted
+
+    def read_label(self, crop_image, *, min_line_conf: float = 0.50) -> OcrLabelResult:
+        """Doc toan bo nhan chai/lon -> khop thuong hieu VN, khong duong va dung tich ml."""
+        if not self._ensure_loaded():
+            return OcrLabelResult(lines=[], normalized_text="")
+        res1 = self._read_label_once(crop_image, min_line_conf=min_line_conf)
+        if res1.matched_class_code is not None:
+            return res1
+        # Pass 2 (chi chay khi pass 1 chua khop nhan): tang tuong phan cho chai rong / loa sang
+        try:
+            enhanced = self._enhance_label_crop_for_ocr(crop_image)
+        except Exception:
+            return res1
+        res2 = self._read_label_once(enhanced, min_line_conf=min_line_conf)
+        if res2.matched_class_code is not None:
+            return res2
+        if len(res2.normalized_text) > len(res1.normalized_text):
+            return res2
+        return res1
 
 
 _ocr_service: DrinkLabelOcrService | None = None

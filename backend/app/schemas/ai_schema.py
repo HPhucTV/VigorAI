@@ -83,6 +83,7 @@ class FoodModelInfoResponse(BaseModel):
 
 class WeightRecommendation(BaseModel):
     exercise_code: str
+    exercise_name_vi: str | None = None
     action: str  # INCREASE | MAINTAIN | DELOAD
     recommended_weight_kg: float
     recommended_reps: str

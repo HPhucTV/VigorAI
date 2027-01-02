@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/ai_cache_tables.drift.dart';
+import '../../../core/database/workout_tables.drift.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../gym3d/data/exercise_repository.dart';
 import '../../gym3d/presentation/widgets/muscle_3d_viewer_widget.dart';
@@ -84,6 +85,11 @@ class _ReadinessRecovery3DViewState
   Widget build(BuildContext context) {
     final readinessAsync = ref.watch(aiReadinessProvider);
     final avatarPreset = ref.watch(bodyAvatarPresetProvider);
+    final exercises =
+        ref.watch(exercisesListProvider).valueOrNull ?? const <ExerciseModel>[];
+    final exerciseNameByCode = <String, String>{
+      for (final ex in exercises) ex.code.toUpperCase(): ex.nameVi,
+    };
 
     return readinessAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -103,7 +109,12 @@ class _ReadinessRecovery3DViewState
           ),
         ),
       ),
-      data: (snapshot) => _buildContent(context, snapshot, avatarPreset),
+      data: (snapshot) => _buildContent(
+        context,
+        snapshot,
+        avatarPreset,
+        exerciseNameByCode,
+      ),
     );
   }
 
@@ -111,6 +122,7 @@ class _ReadinessRecovery3DViewState
     BuildContext context,
     AiReadinessSnapshotModel snapshot,
     BodyAvatarPreset avatarPreset,
+    Map<String, String> exerciseNameByCode,
   ) {
     final scoreColor = _scoreColor(snapshot.readinessScore);
     final muscleColors =
@@ -121,7 +133,9 @@ class _ReadinessRecovery3DViewState
         : null;
 
     return RefreshIndicator(
-      onRefresh: () async => ref.invalidate(aiReadinessProvider),
+      onRefresh: () async {
+        await ref.refresh(aiReadinessProvider.future);
+      },
       child: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.lg),
         children: [
@@ -401,6 +415,10 @@ class _ReadinessRecovery3DViewState
             ...snapshot.weightRecommendations.map((rec) {
               final isDeload = rec.action == 'DELOAD';
               final isIncrease = rec.action == 'INCREASE';
+              final displayName = (rec.exerciseNameVi?.trim().isNotEmpty ?? false)
+                  ? rec.exerciseNameVi!
+                  : (exerciseNameByCode[rec.exerciseCode.toUpperCase()] ??
+                      rec.exerciseCode);
               return Card(
                 color: isDeload
                     ? AppColors.tintedSurface(context, AppColors.warningRed)
@@ -433,11 +451,14 @@ class _ReadinessRecovery3DViewState
                     ),
                   ),
                   title: Text(
-                    '${rec.exerciseCode} · ${rec.action}',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppTypography.body),
+                    '$displayName · ${rec.actionLabelVi}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: AppTypography.body,
+                    ),
                   ),
                   subtitle: Text(
-                    'Đề xuất: ${rec.recommendedWeightKg} kg × ${rec.recommendedReps} reps\n${rec.reason}',
+                    'Đề xuất: ${rec.formatPrescriptionVi()}\n${rec.reason}',
                   ),
                   trailing: TextButton(
                     onPressed: () => context

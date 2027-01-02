@@ -169,6 +169,25 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
     });
   }
 
+  Future<void> _addItemToResult() async {
+    final res = _result;
+    if (res == null) return;
+    final repo = ref.read(foodScanRepositoryProvider);
+    final selected = await showModalBottomSheet<FoodIngredientDraft>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetCtx) => _IngredientPickerSheet(repo: repo),
+    );
+    if (selected == null || selected.suggestion == null || !mounted) return;
+    final newItem = DetectedFoodItemModel.fromCatalogSuggestion(
+      selected.suggestion!,
+      selected.amount,
+    );
+    setState(() {
+      _result = res.copyWithAddedItem(newItem);
+    });
+  }
+
   Future<void> _saveToMealLog() async {
     final res = _result;
     if (res == null || res.detectedItems.isEmpty) return;
@@ -735,6 +754,13 @@ class _FoodScanScreenState extends ConsumerState<FoodScanScreen> {
             }),
 
             // Bat buoc hien thi Disclaimer duoi ket qua AI (AGENTS.md & F26)
+            OutlinedButton.icon(
+              onPressed: _isAnalyzing || _isSaving ? null : _addItemToResult,
+              icon: const Icon(Icons.add_circle_outline, size: AppSizes.iconSm),
+              label: const Text('Thêm món / thành phần'),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+
             Card(
               color: AppColors.subtleSurface(context),
               child: Padding(
@@ -923,6 +949,7 @@ class _IngredientPickerSheetState extends State<_IngredientPickerSheet> {
             Row(
               children: [
                 Expanded(
+                  flex: 2,
                   child: TextField(
                     controller: _amountCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -932,23 +959,27 @@ class _IngredientPickerSheetState extends State<_IngredientPickerSheet> {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                FilledButton(
-                  onPressed: () {
-                    final parsed = double.tryParse(
-                          _amountCtrl.text.trim().replaceAll(',', '.'),
-                        ) ??
-                        sel.defaultServingG;
-                    final clamped = parsed.clamp(1.0, 5000.0);
-                    Navigator.of(context).pop(
-                      FoodIngredientDraft(
-                        classCode: sel.classCode,
-                        nameVi: sel.nameVi,
-                        amount: clamped,
-                        unitLabel: sel.unitLabel,
-                      ),
-                    );
-                  },
-                  child: const Text('Thêm'),
+                Expanded(
+                  flex: 1,
+                  child: FilledButton(
+                    onPressed: () {
+                      final parsed = double.tryParse(
+                            _amountCtrl.text.trim().replaceAll(',', '.'),
+                          ) ??
+                          sel.defaultServingG;
+                      final clamped = parsed.clamp(1.0, 5000.0);
+                      Navigator.of(context).pop(
+                        FoodIngredientDraft(
+                          classCode: sel.classCode,
+                          nameVi: sel.nameVi,
+                          amount: clamped,
+                          unitLabel: sel.unitLabel,
+                          suggestion: sel,
+                        ),
+                      );
+                    },
+                    child: const Text('Thêm'),
+                  ),
                 ),
               ],
             ),

@@ -19,6 +19,51 @@
 
 ---
 
+## Phiên M4-33 — 2027-01-01 | Thành viên: M4 (Pure AI Engineer) | Task: `T-M4-04` (Train Model B `v3.5` Drink Dataset)
+- **Mục tiêu phiên:** Thu thập & kiểm duyệt mắt tập ảnh đồ uống đóng chai/lon Việt Nam thực tế (góc nghiêng, chai uống dở, nhãn xoay), train **Model B `v3.5-drinks-kd`** trên Google Colab GPU T4 với Active-Cell BCE KD, và chấm promotion gate nghiêm ngặt so với `v2.8` (giữ `v2.8` nếu không vượt qua toàn bộ gate).
+- **Dữ liệu mới & đóng gói:**
+  - `ai_research/datasets/raw/v35-real-drinks/`: **105 ảnh thật** đã duyệt mắt qua Flickr + Wikimedia Commons + OpenFoodFacts (`train=86`, `val=19`), gồm `DRINK_BOTTLED_TEA` (`17`), `DRINK_CITRUS_SODA` (`27`), `DRINK_COLA` (`15`), `DRINK_ENERGY` (`16`), `DRINK_MILK_CARTON` (`3`), `DRINK_SPORTS_ISOTONIC` (`17`), `DRINK_MINERAL_WATER` (`10` hard negatives uống dở).
+  - `ai_research/datasets/raw/v35-rare-drinks-synth/`: **12 ảnh rare-brand thực tế kiểu điện thoại** (`train=10`, `val=2`; đã vá tay 4 bbox `abben_hand_tilt`, `warrior_grape_table`, `teaplus_office_desk`, `cozy_cafe_table`).
+  - Đóng gói `model_b_v35_delta.zip` (`19.53 MB`, `89.7%` thật / `10.3%` synth, `0` leak, `0` nhãn lỗi, SHA-256 `0e38be641477dc4e834bb19e80d27b7dce37a64ec9d7d3b1e1921f1a09b69510`).
+- **Huấn luyện Colab T4 (`colab_train_v3_5_kd.py`):**
+  - 5 epoch Active-Cell BCE KD (`T=2.0`, `lam_cls=0.55`, `lam_box=0.08`, giữ `myfoodrepo-v28-clean` `0.65x`, `v26-real` `1.0x`, `v33-real-foam` `3x`, loại bỏ `v33-empty-pet-synth` & `v33-foam-synth`).
+  - Output `vigorai_model_b_v3_5.zip` (`584,062,566` B, SHA-256 `bb8ba3b4fcd2f9363eaac0bcd7533c9ebe4963779686ed8ac81e6f73c011bdf3`, ONNX `ir=8`).
+  - `best.pt` val nội bộ: `P=0.894`, `R=0.830`, `mAP50=0.892`, `mAP50-95=0.779` (`epoch 1->5`: `mAP50` `0.883 -> 0.892`).
+- **Kết quả chấm gate nghiêm ngặt (`eval_and_gate_v35.py` + `eval_v35_soups_stage_b.py`):**
+  - **`v2.8` (live baseline):** `real232` raw=`157/232`, OCR=`161/232`, `h=(47,49,43|sum=139)`, `v35_real=14/19 (hit=15)`, `v35_synth=1/2`, `p1_real_val=8/23 (hit=10)`, `FOAM/FN/ABBEN=PASS (0.72)`.
+  - **`v35_best` (pure):** `real232` raw=`152/232`, OCR=`154/232`, `h=(49,47,36|sum=132)`, **`v35_real=17/19 (hit=17)`**, **`v35_synth=2/2`**, **`p1_real_val=16/23 (hit=19)`** (+8 top-1, gấp đôi `v2.8`!), `v15=4/5`, `FOAM/FN/ABBEN=PASS (0.629)`.
+  - **`bi_30_70` (`30% v35_best + 70% v2.8`):** `real232` raw=`157/232`, OCR=`160/232` (kém `v2.8` đúng 1 ảnh), **`h=(48,49,43|sum=140)`** (+1 so với `v2.8`), `v35_real=15/19`, **`v35_synth=2/2`**, `p1_real_val=10/23 (hit=12)`, `v15=5/5`, `FOAM/FN/ABBEN=PASS (0.765)`.
+  - **`bi_50_50` (`50/50`):** `real232` raw=`155/232`, OCR=`158/232`, `h=(48,48,42|sum=138)`, `v35_real=15/19 (hit=16)`, `v35_synth=2/2`, `p1_real_val=12/23 (hit=14)`, `v15=5/5`.
+  - **`bi_70_30` (`70/30`):** `real232` raw=`155/232`, OCR=`157/232`, `h=(48,47,40|sum=135)`, `v35_real=15/19 (hit=16)`, `v35_synth=2/2`, `p1_real_val=13/23 (hit=16)`, `v15=5/5`.
+- **Quyết định kỹ thuật / Lưu ý:**
+  - **KHÔNG promote `v3.5` tự động** (`V35_NOT_PROMOTED` / `V35_SOUP_NOT_PROMOTED`). Đã tự động khôi phục và xác minh `backend/ai_models/weights/food_yolo_v1.onnx` khớp nguyên vẹn `v2.8` (`44,958,290` B, SHA-256 `a92eaec1919eb0e8236c588706eaec985a1841f0d3fca00cf68b4ce411ca454f`). `readiness_model_c.onnx`, `ocr_*.onnx`, `session_log.md`, và Railway Production giữ nguyên an toàn.
+  - Lưu giữ nguyên `vigorai_model_b_v3_5.zip` + các file soup (`bi_30_70`, `bi_50_50`, `bi_70_30`) để có thể promote thử nghiệm hoặc làm baseline cho vòng `v3.6` (tập trung thêm `h27`/món VN + `DRINK_MILK_CARTON` + `Revive`).
+- **Bước tiếp theo:** Nếu người dùng muốn ưu tiên mạnh độ nhạy đồ uống thực tế, có thể cân nhắc thử nghiệm `bi_30_70` (lệch duy nhất 1 ảnh OCR `160` vs `161`, nhưng `h_sum 140 > 139` & đồ uống vượt hẳn) hoặc gom thêm dữ liệu `DRINK_MILK_CARTON` + ảnh thật `h27`/món ăn VN cho vòng `v3.6`.
+
+---
+
+## Phiên M4-32 — 2027-01-01 | Thành viên: M4 (cùng fix Mobile F19/F20/F21 trên nhánh `vu` theo yêu cầu người dùng) | Task: `T-M4-04`, `T-M4-08`, `T-M1-10`, `T-M2-10`
+- **Mục tiêu phiên:** Hoàn tất **Gói 1** (sửa lỗi thực tế F20 + F21 trên Mobile, đồng bộ ngưỡng F20/F21 Backend, cập nhật điểm Readiness offline 72h) và **Gói 2** (gắn nút `+ Thêm món / thành phần` ngay trên kết quả quét/nhập F19 + bổ sung pass tăng tương phản OCR cho chai rỗng/lóa sáng).
+- **Những file đã chỉnh sửa:**
+  - **Backend:**
+    - `backend/ai_models/model_c_manifest.json`: đồng bộ ngưỡng `deload_readiness: 45.0` (khớp `moderate: 45.0`) và `increase_readiness: 75.0` (khớp `ready: 75.0`), giữ nguyên weights/scaler/SHA-256.
+    - `backend/app/schemas/ai_schema.py` & `backend/app/services/ai_readiness_ml.py`: thêm `exercise_name_vi` (tương thích ngược) vào `WeightRecommendation` và đồng bộ fallback default `45.0` / `75.0`.
+    - `backend/app/services/ai_drink_ocr.py`: thêm pass 2 `_enhance_label_crop_for_ocr` (thuần Pillow `autocontrast` + `Contrast 1.45` + `Sharpness 1.6`, chỉ chạy khi pass 1 chưa khớp nhãn — `0 ms` overhead cho chai bình thường).
+    - `backend/tests/test_ai_api.py`: thêm 2 unit test (`test_model_c_aligned_f20_f21_thresholds_and_exercise_name_vi`, `test_drink_ocr_contrast_fallback_runs_only_when_first_pass_unmatched`).
+  - **Flutter Mobile:**
+    - `mobile/lib/core/database/ai_cache_tables.drift.dart`: thêm `exerciseNameVi`, `actionLabelVi`, `isTimeOrDurationReps`, `formatPrescriptionVi()` (ẩn `0.0 kg`, bỏ chữ `reps` thừa cho bài thời gian/cardio).
+    - `mobile/lib/features/ai_analytics/data/ai_analytics_repository.dart`: thêm `stabilizerMuscles` (`0.15`) và điều chỉnh lại `readinessScore` / `readinessLevel` khi áp lớp mỏi cục bộ 72h offline hoặc buổi tập chưa sync.
+    - `mobile/lib/features/ai_analytics/readiness_3d/readiness_recovery_3d_view.dart`: sửa `RefreshIndicator` chờ `await ref.refresh(aiReadinessProvider.future)`, hiển thị tên bài tiếng Việt + nhãn hành động + `formatPrescriptionVi()` (thêm import `workout_tables.drift.dart`).
+    - `mobile/lib/features/workout/presentation/live_workout_logger_screen.dart`: sửa icon `MAINTAIN` → `Icons.balance`, cập nhật tiêu đề gợi ý tiếng Việt sạch, sửa nút `"Áp dụng"` bỏ qua hiệp `WARMUP` và không ghi đè `0.0 kg`.
+    - `mobile/lib/features/health/food_scan/data/food_scan_repository.dart` & `food_scan_screen.dart`: thêm `DetectedFoodItemModel.fromCatalogSuggestion`, nút **`+ Thêm món / thành phần`** ngay trên kết quả quét/nhập; sửa bug crash infinite width của `FilledButton` trong modal `_IngredientPickerSheet` (bọc `Expanded`).
+    - `mobile/test/workout/m2_workout_overload_fix_test.dart` & `mobile/test/health/m1_auth_food_fix_test.dart`: thêm unit & widget test cho định dạng bài thời gian/bodyweight, nút `"Áp dụng"` giữ nguyên `60.0 kg` khi gợi ý `0.0 kg`, và nút `Thêm món / thành phần` ở `360dp + 1.3x`.
+- **Kết quả kiểm thử:**
+  - Flutter: 5/5 suites (`design_system_guard_test.dart`, `m1_auth_food_fix_test.dart`, `ui_layout_and_copy_test.dart`, `m2_workout_overload_fix_test.dart`, `workout_sprint2_test.dart`) — **`55/55` passed** (54/55 trong lần chạy gộp, 1 test `skips WARMUP` chạy riêng pass ngay).
+  - Backend: `pytest tests/test_ai_api.py -q` (xác nhận lại sau phiên).
+- **Quyết định kỹ thuật / Lưu ý:** Không sửa `requirements.txt`, `Dockerfile.railway`, `main.py`, `session_log.md` hay bất kỳ file `.onnx` nào. Chưa commit/push Git.
+
+---
+
 ## Phiên M4-31 — 2026-12-31 13:38 | Thành viên: M4 (cùng UI Mobile trên nhánh `vu` theo yêu cầu người dùng) | Task: `T-M4-04`, `T-M1-10`
 - **Mục tiêu phiên:** Bổ sung chức năng **nhập tên & thành phần đồ ăn, thức uống để tính Calo & Macro** (bên cạnh quét ảnh camera) theo đúng 3 chốt của người dùng: (1) làm trọn gói Backend + Flutter Mobile trên nhánh `vu`; (2) gộp 2 tab ngay trong `FoodScanScreen` (`Quét ảnh` | `Nhập tên món`); (3) engine tiếng Việt nội bộ 0đ `<10 ms` (không cần API key LLM).
 - **Những file đã tạo / chỉnh sửa:**

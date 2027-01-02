@@ -35,6 +35,7 @@ class LocalProgressPhotosTable extends Table {
 
 class WeightRecommendationModel {
   final String exerciseCode;
+  final String? exerciseNameVi;
   final String action; // INCREASE | MAINTAIN | DELOAD
   final double recommendedWeightKg;
   final String recommendedReps;
@@ -42,15 +43,48 @@ class WeightRecommendationModel {
 
   const WeightRecommendationModel({
     required this.exerciseCode,
+    this.exerciseNameVi,
     required this.action,
     required this.recommendedWeightKg,
     required this.recommendedReps,
     required this.reason,
   });
 
+  String get actionLabelVi {
+    switch (action.toUpperCase()) {
+      case 'INCREASE':
+        return 'Tăng tạ';
+      case 'DELOAD':
+        return 'Giảm tải';
+      default:
+        return 'Giữ mức';
+    }
+  }
+
+  bool get isTimeOrDurationReps => RegExp(
+        r'(?:\d\s*s\b|giây|phút|sec|min|vòng|hiệp|\d\s*m\b)',
+      ).hasMatch(recommendedReps.trim().toLowerCase());
+
+  String formatPrescriptionVi() {
+    final repsRaw = recommendedReps.trim();
+    final isTime = isTimeOrDurationReps;
+    final repsPart = isTime ? repsRaw : '$repsRaw reps';
+    if (recommendedWeightKg <= 0) {
+      return repsPart;
+    }
+    final isInt = (recommendedWeightKg - recommendedWeightKg.roundToDouble())
+            .abs() <
+        0.001;
+    final wStr = isInt
+        ? '${recommendedWeightKg.round()} kg'
+        : '${recommendedWeightKg.toStringAsFixed(1)} kg';
+    return isTime ? '$wStr · $repsPart' : '$wStr × $repsPart';
+  }
+
   factory WeightRecommendationModel.fromJson(Map<String, dynamic> json) {
     return WeightRecommendationModel(
       exerciseCode: json['exercise_code'] as String,
+      exerciseNameVi: json['exercise_name_vi'] as String?,
       action: json['action'] as String,
       recommendedWeightKg: (json['recommended_weight_kg'] as num).toDouble(),
       recommendedReps: json['recommended_reps'] as String,
@@ -60,6 +94,7 @@ class WeightRecommendationModel {
 
   Map<String, dynamic> toJson() => {
         'exercise_code': exerciseCode,
+        if (exerciseNameVi != null) 'exercise_name_vi': exerciseNameVi,
         'action': action,
         'recommended_weight_kg': recommendedWeightKg,
         'recommended_reps': recommendedReps,

@@ -229,5 +229,169 @@ void main() {
         );
       },
     );
+
+    test('WeightRecommendationModel formats Vietnamese labels and non-weighted prescriptions cleanly', () {
+      const inc = WeightRecommendationModel(
+        exerciseCode: 'BARBELL_BENCH_PRESS',
+        exerciseNameVi: 'Đẩy ngực ngang tạ đòn',
+        action: 'INCREASE',
+        recommendedWeightKg: 72.5,
+        recommendedReps: '8-10',
+        reason: 'r',
+      );
+      expect(inc.actionLabelVi, 'Tăng tạ');
+      expect(inc.formatPrescriptionVi(), '72.5 kg × 8-10 reps');
+
+      const maintInt = WeightRecommendationModel(
+        exerciseCode: 'BARBELL_SQUAT',
+        action: 'MAINTAIN',
+        recommendedWeightKg: 70.0,
+        recommendedReps: '8-12',
+        reason: 'r',
+      );
+      expect(maintInt.actionLabelVi, 'Giữ mức');
+      expect(maintInt.formatPrescriptionVi(), '70 kg × 8-12 reps');
+
+      const bw = WeightRecommendationModel(
+        exerciseCode: 'PUSH_UP',
+        action: 'DELOAD',
+        recommendedWeightKg: 0.0,
+        recommendedReps: '12-15',
+        reason: 'r',
+      );
+      expect(bw.actionLabelVi, 'Giảm tải');
+      expect(bw.formatPrescriptionVi(), '12-15 reps');
+
+      const plank = WeightRecommendationModel(
+        exerciseCode: 'PLANK',
+        action: 'INCREASE',
+        recommendedWeightKg: 0.0,
+        recommendedReps: '50-55s',
+        reason: 'r',
+      );
+      expect(plank.isTimeOrDurationReps, isTrue);
+      expect(plank.formatPrescriptionVi(), '50-55s');
+
+      const cardio = WeightRecommendationModel(
+        exerciseCode: 'JUMP_ROPE',
+        action: 'DELOAD',
+        recommendedWeightKg: 0.0,
+        recommendedReps: '16 phút',
+        reason: 'r',
+      );
+      expect(cardio.isTimeOrDurationReps, isTrue);
+      expect(cardio.formatPrescriptionVi(), '16 phút');
+    });
+
+    testWidgets(
+      'tapping Áp dụng skips WARMUP rows and does not overwrite weightKg with 0.0',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final dio = Dio();
+        final exRepo = ExerciseRepository(db, dio, useMockApi: true);
+        final workoutRepo = WorkoutRepository(db, dio, exRepo);
+
+        final prevDt = DateTime.utc(2026, 11, 30, 9, 0);
+        await db.into(db.workoutSessionsTable).insert(
+              WorkoutSessionsTableCompanion.insert(
+                id: 'prev-starter-sess',
+                sessionTitle: 'Previous Push',
+                startedAt: prevDt,
+                completedAt: Value(prevDt.add(const Duration(minutes: 40))),
+                durationSeconds: const Value(2400),
+                totalVolumeKg: const Value(600.0),
+                status: const Value('COMPLETED'),
+                updatedAt: prevDt,
+              ),
+            );
+        await db.into(db.workoutSetsTable).insert(
+              WorkoutSetsTableCompanion.insert(
+                id: 'prev-starter-set-1',
+                sessionId: 'prev-starter-sess',
+                exerciseId: 'BARBELL_BENCH_PRESS',
+                setNumber: 1,
+                setType: const Value('NORMAL'),
+                weightKg: 60.0,
+                reps: 10,
+                rpe: const Value(7.0),
+                estimated1rm: Value(
+                  WorkoutCalculators.calculateEstimated1Rm(60.0, 10),
+                ),
+                completedAt: prevDt,
+                updatedAt: prevDt,
+              ),
+            );
+
+        // Starter / bodyweight recommendation with 0.0 kg
+        const aiZeroSnapshot = AiReadinessSnapshotModel(
+          targetDateIso: '2027-01-01',
+          modelVersion: 'test-model',
+          readinessScore: 76.0,
+          readinessLevel: 'READY',
+          weightRecommendations: [
+            WeightRecommendationModel(
+              exerciseCode: 'BARBELL_BENCH_PRESS',
+              exerciseNameVi: 'Đẩy ngực ngang tạ đòn',
+              action: 'MAINTAIN',
+              recommendedWeightKg: 0.0,
+              recommendedReps: '12-15',
+              reason: 'Chọn mức tạ khởi điểm vừa sức.',
+            ),
+          ],
+          disclaimer: 'Test disclaimer',
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              exerciseRepositoryProvider.overrideWithValue(exRepo),
+              workoutRepositoryProvider.overrideWithValue(workoutRepo),
+              aiReadinessProvider.overrideWith((ref) async => aiZeroSnapshot),
+            ],
+            child: const MaterialApp(
+              home: LiveWorkoutLoggerScreen(
+                initialExerciseCode: 'BARBELL_BENCH_PRESS',
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump();
+        for (var i = 0; i < 40 && find.text('Áp dụng').evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.textContaining('AI Gợi ý (Giữ mức): 12-15 reps'), findsOneWidget);
+
+        await tester.tap(find.text('Áp dụng'));
+        await tester.pump();
+
+        // Must preserve 60.0 kg instead of overwriting with 0.0 kg
+        expect(
+          find.descendant(
+            of: find.byType(TextFormField),
+            matching: find.text('60.0'),
+          ),
+          findsNWidgets(3),
+        );
+        expect(
+          find.descendant(
+            of: find.byType(TextFormField),
+            matching: find.text('12'),
+          ),
+          findsNWidgets(3),
+        );
+      },
+    );
   });
 }

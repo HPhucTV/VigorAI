@@ -57,10 +57,10 @@
   "thresholds": {
     "ready": 75.0,
     "moderate": 45.0,
-    "deload_readiness": 50.0,
+    "deload_readiness": 45.0,
     "deload_fatigue": 0.65,
     "deload_acwr": 1.5,
-    "increase_readiness": 80.0,
+    "increase_readiness": 75.0,
     "increase_fatigue": 0.25,
     "increase_max_rpe": 8.0
   },

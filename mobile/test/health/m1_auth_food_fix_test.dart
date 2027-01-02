@@ -484,5 +484,109 @@ void main() {
       expect(find.byType(Slider), findsNWidgets(2));
       expect(find.textContaining('Lưu vào Nhật ký'), findsOneWidget);
     });
+
+    testWidgets('FoodScanScreen allows adding missing item directly on result section at 360dp + 1.3x', (tester) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(360, 780);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final fakeDio = Dio(BaseOptions(baseUrl: 'https://test.local'));
+      fakeDio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            if (options.path == ApiEndpoints.aiFoodCatalogSearch) {
+              handler.resolve(
+                Response<Map<String, dynamic>>(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: <String, dynamic>{
+                    'items': [
+                      {
+                        'class_code': 'BOILED_EGG',
+                        'name_vi': 'Trứng gà luộc',
+                        'kcal_per_100g': 155.0,
+                        'protein_per_100g': 12.6,
+                        'carbs_per_100g': 1.1,
+                        'fat_per_100g': 10.6,
+                        'default_serving_g': 50.0,
+                        'unit_label': 'g',
+                        'category': 'FOOD',
+                      },
+                    ],
+                    'total': 1,
+                  },
+                ),
+              );
+              return;
+            }
+            handler.next(options);
+          },
+        ),
+      );
+
+      const initial = FoodAnalyzeResultModel(
+        inferenceTimeMs: 20,
+        modelVersion: 'yolov8s-gymfood-v2.8',
+        disclaimer: 'Tham khảo.',
+        detectedItems: [
+          DetectedFoodItemModel(
+            classCode: 'WHITE_RICE',
+            nameVi: 'Cơm trắng',
+            confidence: 0.92,
+            bboxNorm: [0.1, 0.1, 0.8, 0.8],
+            baseEstimatedGrams: 150.0,
+            baseCalories: 195.0,
+            baseCaloriesMin: 170,
+            baseCaloriesMax: 220,
+            baseProteinG: 4.0,
+            baseCarbsG: 42.3,
+            baseFatG: 0.5,
+            adjustedGrams: 150.0,
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            foodScanRepositoryProvider.overrideWithValue(
+              FoodScanRepository(fakeDio, _NoopPhotoPickerService()),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: const TextScaler.linear(1.3),
+              ),
+              child: child!,
+            ),
+            home: const FoodScanScreen(initialResult: initial),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Slider), findsOneWidget);
+      final addBtn = find.text('Thêm món / thành phần');
+      expect(addBtn, findsOneWidget);
+
+      await tester.ensureVisible(addBtn);
+      await tester.tap(addBtn);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Trứng gà luộc'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Thêm'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Slider), findsNWidgets(2));
+      expect(find.textContaining('Trứng gà luộc'), findsOneWidget);
+    });
   });
 }

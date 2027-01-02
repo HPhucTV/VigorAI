@@ -567,10 +567,10 @@ class ReadinessMlService:
         readiness_score: float,
     ) -> list[dict[str, Any]]:
         thresholds = self._manifest.get("thresholds") or {}
-        deload_readiness = float(thresholds.get("deload_readiness", 50.0))
+        deload_readiness = float(thresholds.get("deload_readiness", 45.0))
         deload_fatigue = float(thresholds.get("deload_fatigue", 0.65))
         deload_acwr = float(thresholds.get("deload_acwr", 1.5))
-        inc_readiness = float(thresholds.get("increase_readiness", 80.0))
+        inc_readiness = float(thresholds.get("increase_readiness", 75.0))
         inc_fatigue = float(thresholds.get("increase_fatigue", 0.25))
         inc_max_rpe = float(thresholds.get("increase_max_rpe", 8.0))
 
@@ -821,6 +821,7 @@ class ReadinessMlService:
             recs.append(
                 {
                     "exercise_code": ex.exercise_code,
+                    "exercise_name_vi": ex.exercise_name_vi,
                     "action": action,
                     "recommended_weight_kg": round(rec_w, 1),
                     "recommended_reps": rep_range,

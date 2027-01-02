@@ -897,7 +897,7 @@ class _LiveWorkoutLoggerScreenState
                           ? Icons.warning_amber_rounded
                           : aiRec.action == 'INCREASE'
                               ? Icons.trending_up
-                              : Icons.trending_up_rounded,
+                              : Icons.balance,
                       color: aiRec.action == 'DELOAD'
                           ? AppColors.warningRed
                           : aiRec.action == 'INCREASE'
@@ -911,7 +911,7 @@ class _LiveWorkoutLoggerScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'AI Gợi ý (${aiRec.action}): ${aiRec.recommendedWeightKg} kg × ${aiRec.recommendedReps} reps',
+                            'AI Gợi ý (${aiRec.actionLabelVi}): ${aiRec.formatPrescriptionVi()}',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: AppTypography.label,
@@ -928,12 +928,17 @@ class _LiveWorkoutLoggerScreenState
                       onPressed: () {
                         setState(() {
                           for (final r in block.rows) {
-                            if (!r.isCompleted) {
-                              r.weightKg = aiRec.recommendedWeightKg;
-                              r.reps = _parseRecommendedReps(
-                                aiRec.recommendedReps,
-                                r.reps,
-                              );
+                            if (!r.isCompleted &&
+                                r.setType.toUpperCase() != 'WARMUP') {
+                              if (aiRec.recommendedWeightKg > 0) {
+                                r.weightKg = aiRec.recommendedWeightKg;
+                              }
+                              if (!aiRec.isTimeOrDurationReps) {
+                                r.reps = _parseRecommendedReps(
+                                  aiRec.recommendedReps,
+                                  r.reps,
+                                );
+                              }
                               r.estimated1rm =
                                   WorkoutCalculators.calculateEstimated1Rm(
                                 r.weightKg,

@@ -53,12 +53,14 @@ class FoodIngredientDraft {
   final String nameVi;
   final double amount;
   final String unitLabel;
+  final FoodCatalogSuggestion? suggestion;
 
   const FoodIngredientDraft({
     required this.classCode,
     required this.nameVi,
     required this.amount,
     required this.unitLabel,
+    this.suggestion,
   });
 
   Map<String, dynamic> toJson() => {
@@ -176,6 +178,33 @@ class DetectedFoodItemModel {
       baseCarbsG: baseCarbsG,
       baseFatG: baseFatG,
       adjustedGrams: grams.clamp(1.0, 1500.0),
+    );
+  }
+
+  factory DetectedFoodItemModel.fromCatalogSuggestion(
+    FoodCatalogSuggestion suggestion,
+    double grams,
+  ) {
+    final safeGrams = grams.clamp(1.0, 5000.0);
+    final factor = safeGrams / 100.0;
+    final cal = ((suggestion.kcalPer100g * factor) * 10).round() / 10.0;
+    final cMin = cal <= 0 ? 0 : ((cal * 0.85) / 5).floor() * 5;
+    final cMax = cal <= 0
+        ? 0
+        : (((cal * 1.15) / 5).ceil() * 5).clamp(cMin + 5, 99999);
+    return DetectedFoodItemModel(
+      classCode: suggestion.classCode,
+      nameVi: suggestion.nameVi,
+      confidence: 1.0,
+      bboxNorm: const [0.0, 0.0, 1.0, 1.0],
+      baseEstimatedGrams: safeGrams,
+      baseCalories: cal,
+      baseCaloriesMin: cMin,
+      baseCaloriesMax: cMax,
+      baseProteinG: ((suggestion.proteinPer100g * factor) * 10).round() / 10.0,
+      baseCarbsG: ((suggestion.carbsPer100g * factor) * 10).round() / 10.0,
+      baseFatG: ((suggestion.fatPer100g * factor) * 10).round() / 10.0,
+      adjustedGrams: safeGrams,
     );
   }
 

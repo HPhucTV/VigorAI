@@ -3029,4 +3029,99 @@ def test_food_text_api_endpoints_and_catalog_search():
         app.dependency_overrides.pop(get_db, None)
 
 
+def test_model_c_aligned_f20_f21_thresholds_and_exercise_name_vi():
+    from datetime import date
+    from app.services.ai_readiness_ml import ReadinessMlService
+    from app.services.feature_extractor import (
+        ExerciseHistoryContext,
+        ExtractedReadinessContext,
+        ReadinessFeatures12,
+        empty_fatigue_map,
+    )
+
+    svc = ReadinessMlService()
+    ex = ExerciseHistoryContext(
+        exercise_code="BARBELL_BENCH_PRESS",
+        exercise_name_vi="Đẩy ngực ngang tạ đòn",
+        primary_muscles=["Mat_Muscle_Chest"],
+        equipment_type="BARBELL",
+        target_rep_min=8,
+        target_rep_max=12,
+        last_weight_kg=70.0,
+        last_avg_reps=12.0,
+        last_avg_rpe=7.0,
+        last_session_hit_target_reps=True,
+    )
+
+    def _ctx(score_acwr: float = 1.0, fatigue: float = 0.10):
+        return ExtractedReadinessContext(
+            user_id="u-align",
+            target_date=date(2027, 1, 1),
+            is_new_user=False,
+            history_days_count=14,
+            completed_workouts_28d=8,
+            features=ReadinessFeatures12(
+                acute_chronic_workload_ratio=score_acwr,
+                target_muscle_fatigue_raw=fatigue,
+            ),
+            muscle_fatigue_map={k: fatigue for k in empty_fatigue_map()},
+            exercise_contexts=[ex],
+        )
+
+    assert svc.classify_readiness_level(47.0) == "MODERATE"
+    rec_47 = svc.build_weight_recommendations(_ctx(), 47.0)[0]
+    assert rec_47["action"] == "MAINTAIN"
+    assert rec_47["exercise_name_vi"] == "Đẩy ngực ngang tạ đòn"
+
+    assert svc.classify_readiness_level(44.0) == "REST_RECOMMENDED"
+    rec_44 = svc.build_weight_recommendations(_ctx(), 44.0)[0]
+    assert rec_44["action"] == "DELOAD"
+
+    assert svc.classify_readiness_level(76.0) == "READY"
+    rec_76 = svc.build_weight_recommendations(_ctx(), 76.0)[0]
+    assert rec_76["action"] == "INCREASE"
+
+
+def test_drink_ocr_contrast_fallback_runs_only_when_first_pass_unmatched(monkeypatch):
+    from PIL import Image
+    from app.services.ai_drink_ocr import DrinkLabelOcrService, OcrLabelResult
+
+    svc = DrinkLabelOcrService()
+    monkeypatch.setattr(svc, "_ensure_loaded", lambda: True)
+    img = Image.new("RGB", (120, 200), (210, 210, 210))
+
+    # Case 1: pass 1 matches -> only 1 call
+    calls_1 = []
+    def _match_first(_crop, min_line_conf=0.50):
+        calls_1.append(1)
+        return OcrLabelResult(
+            lines=[("ABBEN", 0.99)],
+            normalized_text="ABBEN",
+            matched_class_code="DRINK_ENERGY",
+            matched_brand="ABBEN",
+        )
+    monkeypatch.setattr(svc, "_read_label_once", _match_first)
+    out1 = svc.read_label(img)
+    assert len(calls_1) == 1
+    assert out1.matched_class_code == "DRINK_ENERGY"
+
+    # Case 2: pass 1 misses -> contrast pass 2 rescues
+    calls_2 = []
+    def _match_second(_crop, min_line_conf=0.50):
+        calls_2.append(1)
+        if len(calls_2) == 1:
+            return OcrLabelResult(lines=[], normalized_text="")
+        return OcrLabelResult(
+            lines=[("WARRIOR", 0.88)],
+            normalized_text="WARRIOR",
+            matched_class_code="DRINK_ENERGY",
+            matched_brand="WARRIOR",
+        )
+    monkeypatch.setattr(svc, "_read_label_once", _match_second)
+    out2 = svc.read_label(img)
+    assert len(calls_2) == 2
+    assert out2.matched_class_code == "DRINK_ENERGY"
+    assert out2.matched_brand == "WARRIOR"
+
+
 

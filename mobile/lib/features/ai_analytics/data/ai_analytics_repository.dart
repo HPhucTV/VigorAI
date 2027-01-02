@@ -307,13 +307,47 @@ class AiAnalyticsRepository {
       for (final m in ex.secondaryMuscles) {
         addDose(m, 0.5);
       }
+      for (final m in ex.stabilizerMuscles) {
+        addDose(m, 0.15);
+      }
+    }
+
+    var addedMaxDelta = 0.0;
+    for (final m in MuscleMaterialIds.all) {
+      final delta = (localFatigue[m] ?? 0.0) - (base.muscleFatigueMap[m] ?? 0.0);
+      if (delta > addedMaxDelta) addedMaxDelta = delta;
+    }
+
+    var adjustedScore = base.readinessScore;
+    var adjustedLevel = base.readinessLevel;
+    if ((base.modelVersion == 'offline-local-72h' || unsyncedOnly) &&
+        addedMaxDelta >= 0.05) {
+      final sortedValues = localFatigue.values.toList()
+        ..sort((a, b) => b.compareTo(a));
+      final top3 = sortedValues.take(3).toList();
+      final top3Avg = top3.isEmpty
+          ? 0.0
+          : top3.fold<double>(0.0, (s, v) => s + v) / top3.length;
+      final maxFatigue = sortedValues.isEmpty ? 0.0 : sortedValues.first;
+
+      if (base.modelVersion == 'offline-local-72h') {
+        adjustedScore =
+            (85.0 - top3Avg * 42.0 - maxFatigue * 18.0).clamp(25.0, 95.0);
+      } else {
+        adjustedScore = (base.readinessScore - addedMaxDelta * 25.0)
+            .clamp(25.0, base.readinessScore);
+      }
+      adjustedScore = (adjustedScore * 10.0).round() / 10.0;
+      adjustedLevel = adjustedScore >= 75.0
+          ? 'READY'
+          : (adjustedScore >= 45.0 ? 'MODERATE' : 'REST_RECOMMENDED');
     }
 
     return AiReadinessSnapshotModel(
       targetDateIso: base.targetDateIso,
       modelVersion: base.modelVersion,
-      readinessScore: base.readinessScore,
-      readinessLevel: base.readinessLevel,
+      readinessScore: adjustedScore,
+      readinessLevel: adjustedLevel,
       insights: base.insights,
       muscleFatigueMap: localFatigue,
       weightRecommendations: base.weightRecommendations,
